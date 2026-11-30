@@ -12,7 +12,7 @@ namespace NpcMinds
         public static int HealCycleFriend(string hereR, string hereT)
         {
             int n = 0, okTowns = 0;
-            string sample = "";
+            string sample = "", bad = "";   // bad: the first town that did not pass, and why
             if (NpcSimStore.State == null || NpcSimStore.State.Towns == null)
                 return 0;
             foreach (TownSim ots in NpcSimStore.State.Towns)
@@ -90,16 +90,16 @@ namespace NpcMinds
                     if (sample.Length == 0)
                         sample = ots.Town + " " + hurt.Name + " friend=" + carer.Name;
                 }
-                else if (sample.Length == 0)
-                    sample = ots.Town + " before=" + before + " tended=" + tended +
-                             " friend=" + friend + " doing=" + (lk.Doing ?? "");
+                else if (bad.Length == 0)
+                    bad = ots.Town + " before=" + before + " tended=" + tended +
+                          " friend=" + friend + " doing=" + (lk.Doing ?? "") + " hurt=" + hurt.Status;
             }
             try
             {
                 string dir = Path.Combine(Application.persistentDataPath, "NpcMinds");
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "cycle_friend_test.txt"),
-                    "towns=" + n + " ok=" + okTowns + " sample=" + sample +
+                    "towns=" + n + " ok=" + okTowns + " sample=" + sample + " bad=" + bad +
                     " pass=" + (okTowns > 0 && okTowns * 2 >= n));
             }
             catch { }

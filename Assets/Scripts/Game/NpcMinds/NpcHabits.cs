@@ -122,6 +122,7 @@ namespace NpcMinds
             Save();
             return StorePath;
         }
+        public static string FilePath { get { return StorePath; } }
 
         /// <summary>Test sandbox: forget RAM so the next read loads the restored file.</summary>
         public static void DropCache()

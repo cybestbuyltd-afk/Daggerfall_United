@@ -16,8 +16,13 @@ namespace NpcMinds
             TownSim ts = NpcSimStore.Town(t.Region, t.Town);
             if (ts == null || ts.Projects == null)
                 return Write("occupants ok=False needTown");
-            Project home = ts.Projects.Find(p => p != null && p.Status == "done" && p.TemplateKey != 0 &&
-                (p.Kind == "house" || p.Kind == NpcPublicWorks.TownHouse));
+            System.Predicate<Project> built = p => p != null && p.Status == "done" && p.TemplateKey != 0 &&
+                (p.Kind == "house" || p.Kind == NpcPublicWorks.TownHouse);
+            // Reason: the first built house may stand empty (its owner died or left); the door check needs a
+            // house somebody lives in, so one with a household is taken when the town has it.
+            Project home = ts.Projects.Find(p => built(p) && (NpcProfileStore.FindByKey(p.OwnerKey) != null ||
+                               folk.Exists(x => x != null && x.HomeKey == p.TemplateKey && x.HomeName == p.Name))) ??
+                           ts.Projects.Find(built);
             Project hall = NpcHallPlace.Hall(ts);
             if (home == null)
                 return Write("occupants ok=False needHome");

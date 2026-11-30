@@ -51,6 +51,7 @@ namespace NpcMinds
                 LifeState lk = NpcSimStore.Life(kin);
                 if (lk.Vows != null) lk.Vows.Clear();
                 // Reason: Protector alone would ask_help; low Courage must force private watch.
+                NpcPersonSelfHeal.Neutral(kin);
                 NpcSelfImage.Set(kin, NpcSelfImage.Protector, 80);
                 lk.DriveValue = "";
                 lk.DriveFear = "";
@@ -67,7 +68,8 @@ namespace NpcMinds
                     if (hx != null && hx.Source == "cycle")
                         NpcHabits.State.Habits.Remove(hx);
                 }
-                NpcTiesRich.Shift(kin, hurt, 10, 10, 5, 0, 5, 10, "courage heal baseline");
+                // Reason: a tie of 70 forces open care whatever the courage (D18 ties); earlier checks left such ties.
+                NpcTiesRich.Set(kin, hurt, 40, 50, 50, 5, 40, 50, "courage heal baseline");
                 if (kin.Goods == null) kin.Goods = new List<string>();
                 while (kin.Goods.Count >= NpcInventory.MaxUnits)
                     kin.Goods.RemoveAt(0);

@@ -99,6 +99,8 @@ namespace NpcMinds
         {
             if (t == null || folk == null || rng == null)
                 return;
+            // Reason: pleas already taken are seen through (or handed back) before a new one is taken.
+            NpcQuestLocal.Day(t, NpcSimStore.Town(t.Region, t.Town), folk, day, rng);
             foreach (NpcProfile need in folk)
             {
                 if (!NpcNeeds.Has(need) || !string.IsNullOrEmpty(need.NeedQuest))

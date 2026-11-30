@@ -11,7 +11,7 @@ namespace NpcMinds
         public static int HealMeetStart(string hereR, string hereT)
         {
             int n = 0, okTowns = 0;
-            string sample = "";
+            string sample = "", bad = "";   // bad: the first town that did not pass, and why
             if (NpcSimStore.State == null || NpcSimStore.State.Towns == null)
                 return 0;
             int day = NpcWorldStore.Today();
@@ -59,15 +59,16 @@ namespace NpcMinds
                     if (sample.Length == 0)
                         sample = ots.Town + " " + got.Name + " hi=" + hi + " lo=" + lo;
                 }
-                else if (sample.Length == 0)
-                    sample = ots.Town + " got=" + (got != null ? got.Name : "?") + " hi=" + hi + " lo=" + lo;
+                else if (bad.Length == 0)
+                    bad = ots.Town + " got=" + (got != null ? got.Name : "?") + " hi=" + hi + " lo=" + lo +
+                          " eager=" + eager.Name + " warm=" + warm.Name;
             }
             try
             {
                 string dir = Path.Combine(Application.persistentDataPath, "NpcMinds");
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "meet_start_test.txt"),
-                    "towns=" + n + " ok=" + okTowns + " sample=" + sample +
+                    "towns=" + n + " ok=" + okTowns + " sample=" + sample + " bad=" + bad +
                     " pass=" + (okTowns > 0 && okTowns * 2 >= n));
             }
             catch { }

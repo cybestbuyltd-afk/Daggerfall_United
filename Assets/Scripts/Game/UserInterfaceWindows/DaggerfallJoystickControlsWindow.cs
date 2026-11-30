@@ -233,7 +233,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             InputManager.Instance.SetAxisActionInversion(InputManager.AxisActions.CameraVertical, (bool)UnsavedSettingsDict["InvertCameraVertical"]);
 
             DaggerfallUnity.Settings.SaveSettings();
-            GameManager.Instance.StartGameBehaviour.ApplyStartSettings();
+            // Reason: this window also opens from the start screen, where no game is running; asking for the
+            // GameManager there would create one. The settings are applied anyway when the game starts.
+            if (GameManager.HasInstance)
+                GameManager.Instance.StartGameBehaviour.ApplyStartSettings();
 
             SaveAllKeybindValues();
             InputManager.Instance.SaveKeyBinds();

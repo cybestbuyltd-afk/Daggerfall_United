@@ -1,4 +1,4 @@
-// Reason: Additionals page of the live sky (VRSky): on/off for play on a monitor, and the distant land on the
+// Reason: add-on page of the live sky (VRSky): on/off for play on a monitor, and the distant land on the
 // horizon, which the headset shares. Kept apart so the main Additionals file stays a screenful of page plumbing.
 using DaggerfallWorkshop.Game.UserInterface;
 using DaggerfallWorkshop.Game.VR;
@@ -10,18 +10,11 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox addonLiveSkyEnabled;
         Checkbox addonLiveSkyLand;
 
-        void BuildLiveSkyPage(Panel panel)
+        void BuildLiveSkyPage()
         {
-            float localY = 0;
-            localY = AddAddonSectionTitle(panel, "addonLiveSky", localY);
-            localY = AddAddonInfo(panel, GetText("addonLiveSkyBlurb"), localY);
-
-            float prevY = y;
-            y = localY;
-            addonLiveSkyEnabled = AddCheckbox(panel, "addonEnabled", DaggerfallUnity.Settings.LiveSky);
-            addonLiveSkyEnabled.ToolTipText = GetText("liveSkyEnabledInfo");
-            addonLiveSkyLand = AddCheckbox(panel, "liveSkyLand", VRSession.Config.SkyDistantLand);
-            y = prevY;
+            addonLiveSkyEnabled = BeginAddonPage("addonLiveSky", "key", DaggerfallUnity.Settings.LiveSky);
+            addonLiveSkyLand = AddCheckbox("liveSkyLand", VRSession.Config.SkyDistantLand);
+            AddNote(GetText("addonLiveSkyBlurb") + " " + GetText("liveSkyEnabledInfo"));
         }
 
         /// <summary>

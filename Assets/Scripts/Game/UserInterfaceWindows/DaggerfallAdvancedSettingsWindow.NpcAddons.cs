@@ -1,4 +1,4 @@
-// Reason: Additionals pages of the two core mods (NPC Minds, NPC Voices): on/off, the AI key, and a button to the
+// Reason: add-on pages of the two core mods (NPC Minds, NPC Voices): on/off, the AI key, and a button to the
 // full settings, which open in the game's own mod settings window. Kept apart from the other Additionals pages
 // so neither file grows past a screenful of unrelated options.
 using System;
@@ -12,65 +12,37 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
     {
         Checkbox addonNpcMindsEnabled;
         Checkbox addonNpcVoicesEnabled;
-        TextLabel addonNpcMindsKeyState;
+        // What the "AI key" line shows; changed by a paste
+        string addonNpcMindsKeyText;
 
-        void BuildNpcMindsPage(Panel panel)
+        void BuildNpcMindsPage()
         {
-            float localY = 0;
-            localY = AddAddonSectionTitle(panel, "addonNpcMinds", localY);
-            localY = AddAddonInfo(panel, GetText("addonNpcMindsBlurb"), localY);
-
-            float prevY = y;
-            y = localY;
-            addonNpcMindsEnabled = AddCheckbox(panel, "addonEnabled", DaggerfallUnity.Settings.NpcMindsEnabled);
-            addonNpcMindsKeyState = AddInfo(panel, NpcMindsKeyState(), GetInfo("npcMindsPasteKey"));
-            AddAddonButton(panel, "npcMindsPasteKey", PasteNpcMindsKey);
-            AddAddonButton(panel, "addonAllSettings", () => OpenCoreModSettings(CoreMods.NpcMindsTitle));
-            localY = y;
-            y = prevY;
-
-            AddAddonInfo(panel, GetText("npcMindsKeyHint"), localY);
+            addonNpcMindsEnabled = BeginAddonPage("addonNpcMinds", "helm", DaggerfallUnity.Settings.NpcMindsEnabled);
+            addonNpcMindsKeyText = NpcMindsKeyState();
+            AddInfo(GetText("npcMindsKey"), GetText("npcMindsKeyHint"), () => addonNpcMindsKeyText);
+            AddLink(GetText("npcMindsPasteKey"), GetInfo("npcMindsPasteKey"), "unitedPaste", PasteNpcMindsKey);
+            AddLink(GetText("npcMindsAllSettings"), GetInfo("addonAllSettings"), "unitedConfigure", () => OpenCoreModSettings(CoreMods.NpcMindsTitle));
+            AddNote(GetText("addonNpcMindsBlurb") + " " + GetText("npcMindsKeyHint"));
         }
 
-        void BuildNpcVoicesPage(Panel panel)
+        void BuildNpcVoicesPage()
         {
-            float localY = 0;
-            localY = AddAddonSectionTitle(panel, "addonNpcVoices", localY);
-            localY = AddAddonInfo(panel, GetText("addonNpcVoicesBlurb"), localY);
-
-            float prevY = y;
-            y = localY;
-            addonNpcVoicesEnabled = AddCheckbox(panel, "addonEnabled", DaggerfallUnity.Settings.NpcVoicesEnabled);
+            addonNpcVoicesEnabled = BeginAddonPage("addonNpcVoices", "horn", DaggerfallUnity.Settings.NpcVoicesEnabled);
             // Reason: tells at a glance whether the voice came with the game or still has to be downloaded
-            AddInfo(panel, GetText(global::NpcVoices.PiperEngine.IsInstalled ? "npcVoicesReady" : "npcVoicesMissing"),
-                GetInfo("addonNpcVoices"));
-            AddAddonButton(panel, "addonAllSettings", () => OpenCoreModSettings(CoreMods.NpcVoicesTitle));
-            y = prevY;
+            string engine = GetText(global::NpcVoices.PiperEngine.IsInstalled ? "npcVoicesReady" : "npcVoicesMissing");
+            AddInfo(GetText("npcVoicesEngine"), GetInfo("addonNpcVoices"), () => engine);
+            AddLink(GetText("npcVoicesAllSettings"), GetInfo("addonAllSettings"), "unitedConfigure", () => OpenCoreModSettings(CoreMods.NpcVoicesTitle));
+            AddNote(GetText("addonNpcVoicesBlurb"));
         }
 
-        /// <summary>A full-width button on an addon page, placed at the running row.</summary>
-        Button AddAddonButton(Panel panel, string textKey, Action onClick)
-        {
-            Button button = DaggerfallUI.AddButton(new Vector2(0, y), new Vector2(panel.Size.x, 9), panel);
-            button.Label.Text = GetText(textKey);
-            button.Label.TextScale = itemTextScale;
-            button.BackgroundColor = new Color(0f, 0.5f, 0f, 0.4f);
-            button.Outline.Enabled = true;
-            button.ToolTip = defaultToolTip;
-            button.ToolTipText = GetInfo(textKey);
-            button.OnMouseClick += (sender, position) => onClick();
-            y += itemSpacing + 2;
-            return button;
-        }
-
-        /// <summary>"AI key: sk-or...1a2b" or "AI key: not set". Only the masked key is ever shown.</summary>
+        /// <summary>"sk-or...1a2b" or "not set". Only the masked key is ever shown.</summary>
         static string NpcMindsKeyState()
         {
             string shown = global::NpcMinds.NpcMindsConfig.MaskedKey();
             // Reason: the pictures a "-uishot" test run saves must not hold even a part of the key
             if (shown != "not set" && DaggerfallWorkshop.Game.Utility.SceneControl.HasLaunchArg(DaggerfallWorkshop.Game.Utility.LaunchUiShot.Switch))
                 shown = "saved";
-            return string.Format(GetText("npcMindsKeyState"), shown);
+            return shown == "not set" ? GetText("npcMindsKeyNotSet") : (shown == "saved" ? GetText("npcMindsKeySaved") : shown);
         }
 
         /// <summary>Takes the AI key from the clipboard (the game's text boxes cannot paste) and stores it in the player's data folder.</summary>
@@ -81,20 +53,20 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             if (key.Length > 8 && key.IndexOfAny(new char[] { ' ', '\t', '\r', '\n' }) < 0)
             {
                 global::NpcMinds.NpcMindsConfig.SetApiKey(key);
-                addonNpcMindsKeyState.Text = NpcMindsKeyState();
+                addonNpcMindsKeyText = NpcMindsKeyState();
+                shell.Note(GetText("npcMindsKeyPasted"));
             }
             else
-                addonNpcMindsKeyState.Text = GetText("npcMindsKeyNoClipboard");
+                shell.Note(GetText("npcMindsKeyNoClipboard"));
         }
 
-        /// <summary>Number of pages on the Additionals tab.</summary>
-        public int AdditionalsPageCount { get { return addonPages.Count; } }
+        /// <summary>Number of built-in add-on pages.</summary>
+        public int AdditionalsPageCount { get { return CountOf(groupAddons); } }
 
-        /// <summary>Opens the Additionals tab on one of its pages ("-uishot" test runs).</summary>
+        /// <summary>Opens one of the built-in add-on pages ("-uishot" test runs).</summary>
         public void ShowAdditionalsPage(int index)
         {
-            SelectPage(GetText("additionals"));
-            SelectAddonPage(index);
+            shell.Show(PageOf(groupAddons, index));
         }
 
         /// <summary>Opens the settings window of a built-in mod; false when it has none ("-uishot" test runs).</summary>

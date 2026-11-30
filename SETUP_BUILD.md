@@ -1,4 +1,4 @@
-﻿# daggerfall-unity-master — local build
+# daggerfall-unity-master — local build
 
 Unity: 2019.4.40f1 (project retargeted from 2019.4.41f2).
 Arena2: uses existing settings.ini MyDaggerfallPath (Steam DAGGER folder).
@@ -21,10 +21,34 @@ robocopy C:\dfu-out Build /E
 .\Build\DaggerfallUnity.exe -vrmode None
 ```
 
-## Core features folded in (Additionals tab)
+## Start screen and settings window
 
-Open launcher **Advanced** → top tab **Additionals**. Left list picks an addon page;
-each page has **Enabled** (default on) plus that addon's settings.
+The start screen is a menu over a painted backdrop, under the **Daggerfall United** logo: **Play**, **Gameplay
+settings**, **Controls & hotkeys**, **Audio & video**, **Built-in add-ons**, **Mod manager**, **Exit game**.
+Every entry but Play and Exit opens the same settings window on a different page.
+
+- Window layout: page list on the left, the lines of the open page on the right, **Esc Back** and **Save changes**
+  at the bottom. The explanation of the line under the mouse is shown in the footer.
+- A line is clicked to change it: On/Off flips; on a choice or a number the right part raises and the left part
+  (or the right mouse button) lowers, and holding the button keeps counting. Mouse wheel and PageUp/PageDown
+  scroll; Tab goes to the next page.
+- **Esc Back** saves and closes (as the old Close button did). **Save changes** saves and stays.
+- The options that used to sit on the start screen (vertical sync, invert mouse, mouse smoothing, left-handed,
+  swing mode, controller, SDF fonts, nudity, health/fatigue colours, "always show this window") are lines of the
+  settings pages now. "Always show this window" is under **Launcher options**.
+- Code: `Assets/Scripts/Game/UserInterface/United/` (`UnitedTheme` colours and frames, `UnitedBox`/`UnitedButton`,
+  `UnitedRow` one settings line, `UnitedShell` the window, `UnitedTitlePanel` the start menu) and
+  `DaggerfallAdvancedSettingsWindow*.cs` (`.Pages` settings pages, `.Rows` line makers, `.Save`, `.Additionals`,
+  `.NpcAddons`, `.HotkeyBar`, `.SkyAddon`). Art: `Assets/Resources/United/`. The window is drawn in a 512x288
+  space and scaled to the screen; frames are painted from coloured rectangles, not textures.
+- The mod list, a mod's settings window and the key bindings window keep their classic look; on the start screen
+  they are drawn over the same backdrop.
+
+## Core features folded in (Built-in add-ons)
+
+Start screen **Built-in add-ons**. The left list picks an add-on page; each page has **Enable ...** (default on)
+plus that add-on's settings. Built-in add-ons are listed only there, not on the start menu. ("Additionals" in the
+notes below and in the code is the same list.)
 
 ### Custom Class Library
 - Setting: `[Enhancements] CustomClassLibrary` (toggled on its Additionals page).
@@ -113,12 +137,17 @@ Switches for unattended test runs (results are read from `Player.log`):
 | `-skipsetup` | goes straight to the main menu even when the options screen is set to show |
 | `-continue` | loads the most recent saved game from the main menu |
 | `-windowed` | 1280x720 window whatever the settings say |
-| `-uishot` | saves pictures of every Additionals page and both NPC settings windows to `UiShots` in the data folder, then quits (the AI key is replaced by "saved") |
+| `-uishot` | saves pictures to `UiShots` in the data folder, then quits: `title.png` (start menu), `page-N.png` (settings pages), `page-0-hover.png`, `page-0-scrolled.png`, `mods.png`, `keybindings.png`, `modlist.png`, `additionals-N.png` (add-on pages), `settings-*.png` (both NPC settings windows). The AI key is shown as "Saved". Changes no settings file. Needs the start screen: run without `-skipsetup` |
 | `-uishot -uitoggle` | no pictures: flips every box and moves every slider of the Additionals tab, closes the window with Close, quits |
 | `-uishot -uiclick` | no pictures: clicks every box and moves every slider, then quits without Close (checks that changes save at once) |
+| `-uishot -uimenu` | no pictures: presses the five settings entries of the start menu and logs the page each one opened ("LaunchUiShot: menu entry N -> header / page"). Changes nothing. Play and Exit are not pressed |
+| `-uishot -uirows` | no pictures: clicks every On/Off and every choice line of every page the way the mouse does, presses Save changes, quits (`Player.log`: "LaunchUiShot: rows changed N, not changed M"). Like the two above it changes the real settings: back up `settings.ini`, `settings.bak`, `settings.keep`, `DaggerfallVR.json`, `StatRollHelper\settings.json` and `Mods\GameData` first and put them back after |
 | `-worldshot` | with `-continue`: after the save is loaded, saves six pictures of the view (level, up 25, up 60; classic sky and live sky) to `UiShots`, then quits |
 | `-vrskytest` | shows the live sky on a monitor whatever the Live Sky setting says |
 | `-hotkeyshot` | with `-continue`: after the save is loaded, presses slot 1 and saves `UiShots/hotkey-bar.png`, then quits |
+| `-loadsave N` | loads the save in folder `SAVEN` from the main menu (a test that needs one certain save) |
+| `-npcproof1` / `-npcproof2` / `-npcproof3` | with `-continue`: proof that NPC state belongs to the save. 1: mark, save, mark again, load, check, mark, quit. 2: after the restart only the saved mark is there; removes its test save. 3: the player's own save holds no mark. Lines `NPC proof N: ... PASS/FAIL` |
+| `-npcchord` | after the save is loaded: runs the NPC society tests and all town checks in a sandbox, writes `NpcMinds\chord_result.txt` and `*_test.txt`, quits |
 
 ```powershell
 .\Build\DaggerfallUnity.exe -batchmode -vrmode None -skipsetup -continue   # no window; kill it when done
@@ -126,4 +155,10 @@ Switches for unattended test runs (results are read from `Player.log`):
 .\Build\DaggerfallUnity.exe -windowed -skipsetup -continue -worldshot      # no -vrmode: also shows that SteamVR stays off
 # The same with checks (refuses while the game or SteamVR runs, reports whether SteamVR was started, lists the pictures)
 powershell -ExecutionPolicy Bypass -File ..\tools\test_worldshot.ps1
+# Pictures of the start menu and every settings page (-Setup leaves out -skipsetup so the start screen shows)
+powershell -ExecutionPolicy Bypass -File ..\tools\run_core_test.ps1 -Setup -Switches "-uishot -screen-width 1280 -screen-height 720" -Seconds 120 -Pattern "LaunchUiShot|Exception|TextError"
+# NPC tests without touching the keyboard: the window starts minimised and never becomes the active window
+powershell -ExecutionPolicy Bypass -File ..\tools\run_core_test.ps1 -Switches "-loadsave 14 -npcchord" -Seconds 600 -Pattern "Start window|NPC chord|NPC Minds load:"
+powershell -ExecutionPolicy Bypass -File ..\tools\npc_test_report.ps1 -Minutes 6     # what passed, what did not
+powershell -ExecutionPolicy Bypass -File ..\tools\run_core_test.ps1 -Switches "-continue -npcproof1" -Seconds 240 -Pattern "NPC proof"
 ```

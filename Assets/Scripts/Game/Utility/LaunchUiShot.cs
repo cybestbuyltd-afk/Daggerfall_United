@@ -14,9 +14,10 @@ using DaggerfallWorkshop.Game.Utility.ModSupport;
 namespace DaggerfallWorkshop.Game.Utility
 {
     /// <summary>
-    /// Started by <see cref="SceneControl"/> when the game is launched with "-uishot". It opens Advanced Settings on
-    /// the start screen, shows each page of the Additionals tab and the settings window of both built-in NPC mods,
-    /// saves a picture of each to "UiShots" in the game's data folder, then quits.
+    /// Started by <see cref="SceneControl"/> when the game is launched with "-uishot". It takes a picture of the start
+    /// menu, opens the settings window, shows each settings page, the mod manager page, each built-in add-on page
+    /// and the settings window of both built-in NPC mods, saves a picture of each to "UiShots" in the game's data
+    /// folder, then quits.
     /// Reason: the pages can be checked after a change without anyone clicking through them.
     /// </summary>
     public class LaunchUiShot : MonoBehaviour
@@ -36,6 +37,20 @@ namespace DaggerfallWorkshop.Game.Utility
         /// </summary>
         public const string ClickSwitch = "-uiclick";
 
+        /// <summary>
+        /// With "-uishot -uirows" every On/Off line and every choice line of every page is clicked the way the mouse
+        /// does it, "Save changes" is pressed, and the game quits: checks that the lines of the new window still
+        /// change and save the settings behind them. It changes the real settings, so back them up first.
+        /// </summary>
+        public const string RowsSwitch = "-uirows";
+
+        /// <summary>
+        /// With "-uishot -uimenu" the settings entries of the start menu are pressed: each must open the settings
+        /// window on its page. Changes nothing; results are log lines. Play and Exit are not pressed: Play enters
+        /// the real game (full screen when the settings say so), where this test no longer exists to close it.
+        /// </summary>
+        public const string MenuSwitch = "-uimenu";
+
         IEnumerator Start()
         {
             string folder = Path.Combine(Application.persistentDataPath, "UiShots");
@@ -44,17 +59,69 @@ namespace DaggerfallWorkshop.Game.Utility
             // The setup screen needs a moment to reach its options page
             yield return new WaitForSecondsRealtime(4f);
 
+            if (SceneControl.HasLaunchArg(MenuSwitch))
+            {
+                yield return PressMenuEntries();
+                Application.Quit();
+                yield break;
+            }
+
+            bool click = SceneControl.HasLaunchArg(ClickSwitch);
+            bool rows = SceneControl.HasLaunchArg(RowsSwitch);
+            bool change = click || rows || SceneControl.HasLaunchArg(ToggleSwitch);
+
+            // The start menu itself, before any window is opened over it
+            if (!change)
+                yield return Shot(Path.Combine(folder, "title.png"));
+
             AdvancedSettingsWindow window = new AdvancedSettingsWindow(DaggerfallUI.UIManager);
             DaggerfallUI.UIManager.PushWindow(window);
             yield return new WaitForSecondsRealtime(1f);
 
-            bool click = SceneControl.HasLaunchArg(ClickSwitch);
-            if (click || SceneControl.HasLaunchArg(ToggleSwitch))
+            if (rows)
+            {
+                ClickEveryRow(window);
+                yield return new WaitForSecondsRealtime(1.5f);
+                Application.Quit();
+                yield break;
+            }
+
+            if (change)
             {
                 ChangeEverything(window, click);
                 yield return new WaitForSecondsRealtime(click ? 1.5f : 0.5f);
                 Application.Quit();
                 yield break;
+            }
+
+            for (int page = 0; page < window.SettingsPageCount; page++)
+            {
+                window.ShowSettingsPage(page);
+                yield return Shot(Path.Combine(folder, "page-" + page + ".png"));
+            }
+
+            // A line under the mouse (lit, with its explanation in the footer), then the same page scrolled down
+            window.ShowSettingsPage(0);
+            DaggerfallUI.Instance.CustomMousePosition = new Vector2(Screen.width * 0.6f, Screen.height * 0.43f);
+            yield return Shot(Path.Combine(folder, "page-0-hover.png"));
+            DaggerfallUI.Instance.CustomMousePosition = null;
+            window.ScrollPage(4);
+            yield return Shot(Path.Combine(folder, "page-0-scrolled.png"));
+
+            window.ShowModsPage();
+            yield return Shot(Path.Combine(folder, "mods.png"));
+
+            // The two classic windows the new pages lead to: they must still open from here
+            DaggerfallUI.UIManager.PushWindow(new DaggerfallControlsWindow(DaggerfallUI.UIManager, window));
+            yield return Shot(Path.Combine(folder, "keybindings.png"));
+            DaggerfallUI.UIManager.PopWindow();
+            yield return new WaitForSecondsRealtime(0.3f);
+            if (ModManager.Instance != null)
+            {
+                DaggerfallUI.UIManager.PushWindow(new ModLoaderInterfaceWindow(DaggerfallUI.UIManager));
+                yield return Shot(Path.Combine(folder, "modlist.png"));
+                DaggerfallUI.UIManager.PopWindow();
+                yield return new WaitForSecondsRealtime(0.3f);
             }
 
             for (int page = 0; page < window.AdditionalsPageCount; page++)
@@ -110,6 +177,77 @@ namespace DaggerfallWorkshop.Game.Utility
             typeof(AdvancedSettingsWindow).GetMethod("CloseButton_OnMouseClick", flags)
                 .Invoke(window, new object[] { null, Vector2.zero });
             Debug.Log("LaunchUiShot: Additionals changed and the window closed with Close");
+        }
+
+        // Presses the start menu entries the way Enter or a click does (all but the first, Play, and the last, Exit)
+        static IEnumerator PressMenuEntries()
+        {
+            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            IUserInterfaceWindow start = DaggerfallUI.UIManager.TopWindow;
+            FieldInfo panelField = start.GetType().GetField("titlePanel", flags);
+            UnitedTitlePanel panel = panelField != null ? panelField.GetValue(start) as UnitedTitlePanel : null;
+            if (panel == null)
+            {
+                Debug.Log("LaunchUiShot: menu FAIL - no start menu on " + start.GetType().Name);
+                yield break;
+            }
+            var entries = (System.Collections.Generic.List<UnitedButton>)typeof(UnitedTitlePanel).GetField("entries", flags).GetValue(panel);
+            FieldInfo shellField = typeof(AdvancedSettingsWindow).GetField("shell", flags);
+            for (int i = 1; i < entries.Count - 1; i++)
+            {
+                entries[i].TriggerMouseClick();
+                yield return new WaitForSecondsRealtime(0.8f);
+                AdvancedSettingsWindow opened = DaggerfallUI.UIManager.TopWindow as AdvancedSettingsWindow;
+                UnitedPage page = opened != null ? ((UnitedShell)shellField.GetValue(opened)).Current : null;
+                Debug.Log("LaunchUiShot: menu entry " + i + " -> " + (page != null ? page.Header + " / " + page.Title : "FAIL nothing opened"));
+                if (opened != null)
+                    DaggerfallUI.UIManager.PopWindow();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+        }
+
+        // Reason: goes through the line's own click code (not the hidden control), which is what the player uses
+        static void ClickEveryRow(AdvancedSettingsWindow window)
+        {
+            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            UnitedShell shell = (UnitedShell)typeof(AdvancedSettingsWindow).GetField("shell", flags).GetValue(window);
+            MethodInfo left = typeof(UnitedRow).GetMethod("MouseClick", flags);
+            MethodInfo right = typeof(UnitedRow).GetMethod("RightMouseClick", flags);
+            int changed = 0, stuck = 0;
+            foreach (UnitedPage page in shell.Pages)
+            {
+                shell.Show(page);
+                for (int i = 0; i < page.Rows.Count; i++)
+                {
+                    UnitedRow row = page.Rows[i];
+                    string before, after;
+                    if (row.Kind == UnitedRow.Kinds.Toggle)
+                    {
+                        before = row.Box.IsChecked.ToString();
+                        left.Invoke(row, new object[] { new Vector2(row.Size.x - 2, 2) });
+                        after = row.Box.IsChecked.ToString();
+                    }
+                    else if (row.Kind == UnitedRow.Kinds.Choice)
+                    {
+                        // The right end raises the value; a value already at its top is lowered with the right button
+                        before = row.Slider.ScrollIndex.ToString();
+                        left.Invoke(row, new object[] { new Vector2(row.Size.x - 2, 2) });
+                        if (row.Slider.ScrollIndex.ToString() == before)
+                            right.Invoke(row, new object[] { new Vector2(row.Size.x - 2, 2) });
+                        after = row.Slider.ScrollIndex.ToString();
+                    }
+                    else
+                        continue;
+                    if (before == after)
+                        stuck++;
+                    else
+                        changed++;
+                    Debug.Log("LaunchUiShot: row " + page.Title + " #" + i + " " + row.Kind + " " + before + " -> " + after);
+                }
+            }
+            typeof(AdvancedSettingsWindow).GetMethod("SaveButton_OnMouseClick", flags)
+                .Invoke(window, new object[] { null, Vector2.zero });
+            Debug.Log("LaunchUiShot: rows changed " + changed + ", not changed " + stuck + ", Save changes pressed");
         }
 
         static IEnumerator Shot(string path)

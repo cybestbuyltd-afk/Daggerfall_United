@@ -11,7 +11,7 @@ namespace NpcMinds
         public static int HealKinStarve(string hereR, string hereT)
         {
             int n = 0, okTowns = 0;
-            string sample = "";
+            string sample = "", bad = "";   // bad: the first town that did not pass, and why
             if (NpcSimStore.State == null || NpcSimStore.State.Towns == null)
                 return 0;
             foreach (TownSim ots in NpcSimStore.State.Towns)
@@ -36,6 +36,9 @@ namespace NpcMinds
                 EnsureRel(kin, "sibling: " + starve.Name);
                 NpcNeeds.Clear(kin);
                 kin.Sadness = kin.Anger = kin.Fear = 0;
+                // Reason: a private drive or trait left by an earlier check chose "watch over privately" before
+                // the protector self-image was asked (Eastbridge) - the check is about the protector sharing food.
+                NpcPersonSelfHeal.Neutral(kin);
                 NpcSelfImage.Set(kin, NpcSelfImage.Protector, 80);
                 LifeState ls = NpcSimStore.Life(starve);
                 ls.Hunger = 89;
@@ -65,16 +68,17 @@ namespace NpcMinds
                         sample = ots.Town + " hunger=" + hungBefore + "->" + ls.Hunger +
                                  " shared cleared trust=" + trust0 + "->" + trust1;
                 }
-                else if (sample.Length == 0)
-                    sample = ots.Town + " hung=" + hung + " felt=" + felt + " need=" + need +
-                             " fed=" + fed + " cleared=" + cleared + " bonded=" + bonded;
+                else if (bad.Length == 0)
+                    bad = ots.Town + " hung=" + hung + " felt=" + felt + " need=" + need +
+                          " fed=" + fed + " cleared=" + cleared + " bonded=" + bonded +
+                          " shared=" + shared + " doing=" + (after.Doing ?? "") + " kinNeed=" + kin.NeedKind;
             }
             try
             {
                 string dir = Path.Combine(Application.persistentDataPath, "NpcMinds");
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "kin_starve_test.txt"),
-                    "towns=" + n + " ok=" + okTowns + " sample=" + sample +
+                    "towns=" + n + " ok=" + okTowns + " sample=" + sample + " bad=" + bad +
                     " pass=" + (okTowns > 0 && okTowns * 2 >= n));
             }
             catch { }

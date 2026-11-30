@@ -40,6 +40,10 @@ namespace NpcMinds
         public List<string> WorldMarks;          // null in older saves: town journals, gossip and news are kept
         public SimState Sim;                     // null in older saves: the living towns are only rewound to the save's day
         public HabitState Habits;                // null in older saves: the habits on disk are kept
+        // Reason: the save owns the NPC world - the four stores whole, as text (NpcSaveSnapshot). When Snap is set the
+        // five lists above are left null: they were marks to cut the live files back with, and are not needed.
+        public int Snap;
+        public string SnapProfiles, SnapWorld, SnapSim, SnapHabits;
     }
 
     public class NpcSaveSlot : IHasModSaveData
@@ -59,7 +63,7 @@ namespace NpcMinds
             NpcPartnerBody.RememberSpot();
             NpcWorldStore.SaveIfDirty();
             WorldState w = NpcWorldStore.World;
-            return new NpcMindsSaveData
+            var d = new NpcMindsSaveData
             {
                 Has = true,
                 WorldId = NpcProfileStore.WorldId ?? "",
@@ -75,20 +79,35 @@ namespace NpcMinds
                 SharedHomeOwner = w.SharedHomeOwner ?? "", SharedHomeRegion = w.SharedHomeRegion, SharedHomeKey = w.SharedHomeKey,
                 Nearby = NpcLooks.Nearby(),
                 Sagas = new List<SagaState>(w.Sagas),
-                Minds = NpcSaveMinds.Take(),
-                Lives = NpcSaveLives.Take(),
-                WorldMarks = NpcSaveWorld.Take(),
-                Sim = NpcSimStore.State,
-                Habits = NpcHabits.State,
             };
+            // Reason: the whole NPC world goes into the save, so loading it brings back exactly this moment and
+            // nothing played after it. Only if that fails are the older marks written instead.
+            if (!NpcSaveSnapshot.Take(d))
+            {
+                d.Minds = NpcSaveMinds.Take();
+                d.Lives = NpcSaveLives.Take();
+                d.WorldMarks = NpcSaveWorld.Take();
+                d.Sim = NpcSimStore.State;
+                d.Habits = NpcHabits.State;
+            }
+            return d;
         }
 
         public void RestoreSaveData(object saveData)
         {
             NpcMindsSaveData d = saveData as NpcMindsSaveData;
             if (d == null || !d.Has)
+            {
+                // Reason: a save made without NPC Minds kept whatever was on disk - also talks it never saw.
+                NpcSaveSnapshot.Legacy("");
+                NpcTruthSweep.AfterLoad();
                 return;
+            }
             NpcProfileStore.SetWorld(d.WorldId);
+            // Reason: talking to someone and then loading without saving left the talk remembered - the live files
+            // ran ahead of the save. The save's own copy now replaces them before anything else is read.
+            if (!NpcSaveSnapshot.Restore(d) && d.Minds == null && d.Lives == null && d.Sim == null)
+                NpcSaveSnapshot.Legacy(d.WorldId);
             WorldState w = NpcWorldStore.World;
             w.OutingKey = d.OutingKey ?? ""; w.OutingDest = d.OutingDest ?? ""; w.OutingBuilding = d.OutingBuilding;
             w.OutingUntilMinute = d.OutingUntilMinute; w.OutingArrived = d.OutingArrived;
@@ -148,6 +167,8 @@ namespace NpcMinds
             FreeStray();
             // Reason: T8.05 - after rewind/load, drop jobs/deals/plans that cannot happen in this timeline.
             NpcRecover.AfterLoad();
+            // Reason: older worlds hold memories of weddings and kin that the loaded state does not back.
+            NpcTruthSweep.AfterLoad();
             NpcLooks.Restore(d.Nearby);
             NpcWorldStore.Save();
         }

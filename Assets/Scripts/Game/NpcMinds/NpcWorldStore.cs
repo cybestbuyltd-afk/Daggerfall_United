@@ -108,6 +108,7 @@ namespace NpcMinds
         public int KillCount;
         public List<string> FoesSlain = new List<string>();
         public int LastDailyDay = -1;            // last day the all-towns daily checks ran
+        public int LiveMinute = -1;              // game minute these files were last written at (see NpcSaveSnapshot)
         public List<string> Framed = new List<string>();  // "Region|Town|TargetKey|day" - watch verdicts on the player's word that may yet come out as lies
         public List<string> Leads = new List<string>();   // "Region|Dungeon|treasure or foes|MobileType|count|Teller|TellerTown|day|open or found" - rumours made real
     }
@@ -215,6 +216,8 @@ namespace NpcMinds
             try
             {
                 fsData data;
+                // Reason: tells a save with no NPC state that these files ran past it (only real changes count).
+                if (dirty) world.LiveMinute = NpcProfileStore.CurrentMinute();
                 Serializer.TrySerialize(world, out data);
                 File.WriteAllText(StorePath, fsJsonPrinter.CompressedJson(data));
                 dirty = false;
@@ -233,6 +236,8 @@ namespace NpcMinds
             Save();
             return StorePath;
         }
+
+        public static string FilePath { get { return StorePath; } }
 
         /// <summary>Test sandbox: forget RAM so the next read loads the restored file.</summary>
         public static void DropCache()

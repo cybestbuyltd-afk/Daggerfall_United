@@ -105,6 +105,10 @@ public class ModLoaderInterfaceWindow : DaggerfallPopupWindow
 
         ParentPanel.BackgroundColor = Color.clear;
 
+        // Reason: on the start screen no game world is behind this window, so it shows the launcher's backdrop
+
+        DaggerfallWorkshop.Game.UserInterface.UnitedTheme.ApplyBackdropOnStartScreen(ParentPanel);
+
         ModListPanel.Outline.Enabled = true;
         ModListPanel.BackgroundColor = backgroundColor;
         ModListPanel.HorizontalAlignment = HorizontalAlignment.Left;

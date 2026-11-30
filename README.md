@@ -8,27 +8,33 @@ The program still calls itself Daggerfall Unity, so saves, settings, and the gam
 
 ## What is already in the game
 
-Open **Advanced → Additionals** on the startup screen. Every addon has its own page and is on by default.
+The game opens on its own start screen. **Play** starts the game; the settings are sorted into **Gameplay settings**, **Controls & hotkeys**, and **Audio & video**; **Mod manager** lists the mods you installed yourself.
 
-![The Additionals tab, with the core addons listed](docs/images/additionals.png)
+![The Daggerfall United start screen](docs/images/start-screen.png)
+
+![The settings window: pages on the left, one setting per line](docs/images/settings.png)
+
+Everything built into the game is under **Built-in add-ons**. Every add-on has its own page and is on by default.
+
+![Built-in add-ons, with the core add-ons listed](docs/images/additionals.png)
 
 ### NPC Minds
 
-Townsfolk can hold a real conversation, and the town keeps living while you are away: work, rumours, gifts, companions, and the society between visits. Nothing extra to install. Copy your OpenRouter or OpenAI key, then use **Paste AI key from clipboard**. The key stays on your computer. In game, **G** talks and **F10** opens the rest of the settings.
+Townsfolk can hold a real conversation, and the town keeps living while you are away: work, rumours, gifts, companions, and the society between visits. Nothing extra to install. Copy your OpenRouter or OpenAI key, then use **Replace key from clipboard** on its page. The key stays on your computer. In game, **G** talks and **F10** opens the rest of the settings.
 
-![NPC Minds on the Additionals tab](docs/images/npc-minds.png)
+![The NPC Minds page](docs/images/npc-minds.png)
 
 ### NPC Voices
 
 People speak with offline neural voices (Piper), on a monitor and in a headset. Hold **Tab**, the middle mouse button, or the off-hand trigger in VR, speak, and let go. On the HUD, Tab while you face someone opens the talk first.
 
-![NPC Voices on the Additionals tab](docs/images/npc-voices.png)
+![The NPC Voices page](docs/images/npc-voices.png)
 
 ### Live sky
 
 The sky is drawn live — clouds, haze, stars, and the hills and woods on the horizon — in the colours of Daggerfall's own sky. A headset always uses it. On a monitor it is on by default and can be switched off for the classic painted sky. The change applies at once.
 
-![Live Sky on the Additionals tab](docs/images/live-sky.png)
+![The Live Sky page](docs/images/live-sky.png)
 
 ### Virtual reality
 
@@ -36,9 +42,9 @@ OpenVR play with a body dressed in the art of what you have equipped, weapon and
 
 ### Hotkey Bar
 
-[Macadaynu](https://www.nexusmods.com/daggerfallunity/mods/202)'s Hotkey Bar is built in. Keys **1** to **9** use a slot. Open the inventory or the spell book, point at an item or highlight a spell, and press a number to assign it. Hold **Shift** with the number for a shield or a left-hand weapon. Press **0** for position and the rest of its settings. Size, slot count, rows, and the framed slot pictures are on the Additionals page.
+[Macadaynu](https://www.nexusmods.com/daggerfallunity/mods/202)'s Hotkey Bar is built in. Keys **1** to **9** use a slot. Open the inventory or the spell book, point at an item or highlight a spell, and press a number to assign it. Hold **Shift** with the number for a shield or a left-hand weapon. Press **0** for position and the rest of its settings. Size, slot count, rows, and the framed slot pictures are on its add-on page.
 
-![Hotkey Bar on the Additionals tab](docs/images/hotkey-bar.png)
+![The Hotkey Bar page](docs/images/hotkey-bar.png)
 
 ![The nine slots along the bottom of the screen](docs/images/hotkeys-in-game.png)
 
@@ -52,11 +58,11 @@ On the attribute screen: total, best, and an automatic roll toward a target you 
 
 ### DREAM
 
-When the DREAM packs are present, **DREAM Remaster** on the Additionals tab turns that art on. The packs are not part of this repository.
+When the DREAM packs are present, **DREAM Remaster** under Built-in add-ons turns that art on. The packs are not part of this repository.
 
 ## More is on the way
 
-The Additionals list is the place new work shows up. Further mods will be compiled into this same game, both community mods and ones we write, each with its own page. An installed `.dfmod` of the same name still wins, so a newer copy from Nexus is the one that runs.
+The Built-in add-ons list is the place new work shows up. Further mods will be compiled into this same game, both community mods and ones we write, each with its own page. An installed `.dfmod` of the same name still wins, so a newer copy from Nexus is the one that runs.
 
 ## Credits
 
@@ -71,7 +77,7 @@ The Additionals list is the place new work shows up. Further mods will be compil
 - DREAM, the Daggerfall Remaster Enchanted Art Mod, by King of Worms
 - Everyone else on the [Nexus](https://www.nexusmods.com/daggerfallunity) whose mods this version will keep taking in
 
-NPC Minds, NPC Voices, the VR body, the live sky, and the Additionals tab are our own additions on top of that foundation.
+NPC Minds, NPC Voices, the VR body, the live sky, and the start screen and settings window are our own additions on top of that foundation.
 
 ## Play and build
 

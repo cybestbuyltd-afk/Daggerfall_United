@@ -412,7 +412,10 @@ namespace NpcMinds
             };
             ts.Purse = 0;
             ts.Motions.Add(empty);
-            NpcCouncil.RunSaveFor(t, ts, day);
+            // Reason: an empty purse now levies the townsfolk (F-saving-levy), so "nothing can be saved" is only
+            // true when nobody can pay either - the two dead-purse cases run with no one to levy.
+            var nobody = new List<NpcProfile>();
+            NpcCouncil.RunSaveFor(t, ts, day, nobody);
             bool failed = empty.Status == "failed";
             // Reason: Arkhope-style partial save with a dead purse must also give up.
             var stuck = new CouncilMotion
@@ -422,7 +425,7 @@ namespace NpcMinds
             };
             ts.Purse = 0;
             ts.Motions.Add(stuck);
-            NpcCouncil.RunSaveFor(t, ts, day);
+            NpcCouncil.RunSaveFor(t, ts, day, nobody);
             bool partialFail = stuck.Status == "failed" && ts.Purse == 173;
             // Reason: Chesterwich drip +1 from purse=2 must still fail after 20 days.
             var drip = new CouncilMotion

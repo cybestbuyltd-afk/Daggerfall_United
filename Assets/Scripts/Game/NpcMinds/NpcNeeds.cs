@@ -111,6 +111,14 @@ namespace NpcMinds
                   .Append(" If the player seems able and you trust them even a little, ask them for help with it in your own words ")
                   .Append("(action \"quest\", kind \"").Append(p.NeedKind).Append("\", foe \"").Append(p.NeedFoe)
                   .Append("\"). Do not name the place in the brief: it is marked on their map.\n");
+            else if (NpcQuestLocal.IsLocal(p))
+            {
+                // Reason: a plea a neighbour took up was told as "the player agreed to help" - the player never did.
+                NpcProfile helper = NpcQuestLocal.Helper(p);
+                sb.Append("A real problem in your life right now: ").Append(p.NeedText).Append(' ')
+                  .Append(helper != null ? helper.Name : "Someone in town").Append(" took it up for you and you are waiting to hear how it went. ")
+                  .Append("The player has not agreed to anything about it; do not ask them for it.\n");
+            }
             else
                 sb.Append("The player agreed to help with your problem (").Append(p.NeedText).Append("). You hope they come back with good news.\n");
         }

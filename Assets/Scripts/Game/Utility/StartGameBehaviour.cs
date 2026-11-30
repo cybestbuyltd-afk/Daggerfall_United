@@ -230,7 +230,10 @@ namespace DaggerfallWorkshop.Game.Utility
 
             InputManager.Instance.EnableController = DaggerfallUnity.Settings.EnableController;
 
-            Application.runInBackground = DaggerfallUnity.Settings.RunInBackground;
+            // Reason: an unattended test run ("-continue" / "-loadsave N") is started without taking the keyboard
+            // from whoever is at the machine, so it must keep running while it is not the active window.
+            Application.runInBackground = DaggerfallUnity.Settings.RunInBackground ||
+                SceneControl.HasLaunchArg("-continue") || SceneControl.LaunchArgValue("-loadsave") != null;
 
             // Set shadow resolution
             GameManager.UpdateShadowResolution();

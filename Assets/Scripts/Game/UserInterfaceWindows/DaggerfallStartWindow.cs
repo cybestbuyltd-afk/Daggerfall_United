@@ -66,7 +66,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         public override void Update()
         {
-            base.Update();
+            // Reason: a fresh game window takes the keyboard. While a command line load is waiting, a key someone
+            // was typing elsewhere ("L", Enter) opened the Load window and loaded another save than the one asked for.
+            bool loadWaiting = !continueTried && (DaggerfallWorkshop.Game.Utility.SceneControl.HasLaunchArg("-continue") ||
+                               DaggerfallWorkshop.Game.Utility.SceneControl.LaunchArgValue("-loadsave") != null);
+            if (!loadWaiting)
+                base.Update();
             InputManager.Instance.CursorVisible = true;
             ContinueFromCommandLine();
         }
@@ -76,13 +81,16 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         // Reason: "-continue" on the command line loads the most recent save without a click, for unattended
         // test runs. It waits two seconds so everything that starts with the main menu (mods) is up first.
+        // "-loadsave 14" loads the save in folder SAVE14 instead (a test that needs one certain save).
         void ContinueFromCommandLine()
         {
             if (continueTried)
                 return;
+            int wanted;
+            bool byFolder = int.TryParse(DaggerfallWorkshop.Game.Utility.SceneControl.LaunchArgValue("-loadsave"), out wanted);
             if (continueAt < 0)
             {
-                if (!DaggerfallWorkshop.Game.Utility.SceneControl.HasLaunchArg("-continue"))
+                if (!byFolder && !DaggerfallWorkshop.Game.Utility.SceneControl.HasLaunchArg("-continue"))
                 {
                     continueTried = true;
                     return;
@@ -96,12 +104,14 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             continueTried = true;
             saves.EnumerateSaves();
             int key = saves.FindMostRecentSave();
+            if (byFolder)
+                key = saves.GetSaveInfo(wanted).characterName != null ? wanted : -1;
             if (key < 0)
             {
-                Debug.Log("Start window: -continue found no saved game.");
+                Debug.Log("Start window: " + (byFolder ? "-loadsave found no save folder SAVE" + wanted : "-continue found no saved game."));
                 return;
             }
-            Debug.Log("Start window: -continue loads the most recent saved game.");
+            Debug.Log("Start window: " + (byFolder ? "-loadsave loads SAVE" + key + "." : "-continue loads the most recent saved game."));
             saves.Load(key);
             DaggerfallUI.Instance.PopToHUD();
         }

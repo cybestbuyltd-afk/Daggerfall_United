@@ -117,6 +117,8 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings
         {
             // Setup base panel
             ParentPanel.BackgroundColor = Color.clear;
+            // Reason: on the start screen no game world is behind this window, so it shows the launcher's backdrop
+            DaggerfallWorkshop.Game.UserInterface.UnitedTheme.ApplyBackdropOnStartScreen(ParentPanel);
             mainPanel.BackgroundColor = panelBackgroundColor;
             mainPanel.Outline.Enabled = true;
             mainPanel.HorizontalAlignment = HorizontalAlignment.Center;

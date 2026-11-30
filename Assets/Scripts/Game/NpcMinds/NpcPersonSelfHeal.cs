@@ -33,9 +33,9 @@ namespace NpcMinds
                 n++;
                 NpcProfile a = adults[0], b = adults[1], c2 = adults[2];
                 a.Occupation = b.Occupation = c2.Occupation = "fisherman";
-                ClearSelf(a);
-                ClearSelf(b);
-                ClearSelf(c2);
+                Neutral(a);
+                Neutral(b);
+                Neutral(c2);
                 NpcSelfImage.Set(a, NpcSelfImage.Protector, 80);
                 NpcSelfImage.Set(b, NpcSelfImage.Private, 75);
                 NpcSelfImage.Set(c2, NpcSelfImage.Provider, 50);
@@ -72,13 +72,28 @@ namespace NpcMinds
             return okTowns + NpcPersonTiesHeal.HealPersonTies(hereR, hereT);
         }
 
-        static void ClearSelf(NpcProfile p)
+        /// <summary>
+        /// Test people start blank: no self-image, no drives, a middling character, no vows, no learned care habits.
+        /// Reason: the checks run one after another on the same first adults of each town, and what a person does
+        /// for kin also follows drives, character, vows and habits (D18) - an earlier check's Empathy 80, "family"
+        /// drive, help vow or tend habit decided a later one.
+        /// </summary>
+        public static void Neutral(NpcProfile p)
         {
             LifeState l = NpcSimStore.Life(p);
             if (l.SelfImage == null)
                 l.SelfImage = new List<string>();
             else
                 l.SelfImage.Clear();
+            l.DriveValue = l.DriveFear = l.DriveAim = "";
+            l.Courage = l.Caution = l.Ambition = l.Generosity = l.Honesty = 50;
+            l.Empathy = l.Patience = l.Curiosity = l.Sociability = l.Loyalty = 50;
+            if (l.Vows != null)
+                l.Vows.Clear();
+            List<ActionTemplate> mine = NpcHabits.Of(p);
+            for (int i = mine.Count - 1; i >= 0; i--)
+                if (mine[i] != null && mine[i].Source == "cycle")
+                    NpcHabits.State.Habits.Remove(mine[i]);
         }
     }
 }

@@ -11,7 +11,7 @@ namespace NpcMinds
         public static int HealPersonKin(string hereR, string hereT)
         {
             int n = 0, okTowns = 0;
-            string sample = "";
+            string sample = "", bad = "";   // bad: the first town that did not pass, and why
             if (NpcSimStore.State == null || NpcSimStore.State.Towns == null)
                 return 0;
             int day = NpcWorldStore.Today();
@@ -40,6 +40,10 @@ namespace NpcMinds
                 ResetPerson(a);
                 ResetPerson(b);
                 ResetPerson(c2);
+                // Reason: drives and vows left by earlier checks decided the stance before these three traits did.
+                NpcPersonSelfHeal.Neutral(a);
+                NpcPersonSelfHeal.Neutral(b);
+                NpcPersonSelfHeal.Neutral(c2);
                 SetTraits(a, 20, 30, 70);
                 SetTraits(b, 55, 55, 55);
                 SetTraits(c2, 90, 85, 30);
@@ -69,15 +73,17 @@ namespace NpcMinds
                         sample = ots.Town + " sad=" + a.Sadness + "/" + b.Sadness + "/" + c2.Sadness +
                                  " ang=" + a.Anger + "/" + b.Anger + "/" + c2.Anger;
                 }
-                else if (sample.Length == 0)
-                    sample = ots.Town + " need=" + need + " feel=" + feel + " truth=" + truth + " mem=" + mem;
+                else if (bad.Length == 0)
+                    bad = ots.Town + " need=" + need + " feel=" + feel + " truth=" + truth + " mem=" + mem +
+                          " needs=" + a.NeedKind + "/" + b.NeedKind + "/" + c2.NeedKind + " hurt=" + hurt.Status +
+                          " st=" + a.Status + "/" + b.Status + "/" + c2.Status;
             }
             try
             {
                 string dir = Path.Combine(Application.persistentDataPath, "NpcMinds");
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "person_kin_test.txt"),
-                    "towns=" + n + " ok=" + okTowns + " sample=" + sample +
+                    "towns=" + n + " ok=" + okTowns + " sample=" + sample + " bad=" + bad +
                     " pass=" + (okTowns > 0 && okTowns * 2 >= n));
             }
             catch { }

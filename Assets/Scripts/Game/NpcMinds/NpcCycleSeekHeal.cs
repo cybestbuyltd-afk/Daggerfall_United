@@ -263,8 +263,10 @@ namespace NpcMinds
                 if (!hurt.Relations.Exists(r => string.Equals(r, sk, System.StringComparison.OrdinalIgnoreCase)))
                     hurt.Relations.Add(sk);
                 // Reason: Provider stance → ChooseKinStance seek_advice (not ask_help / keep_private).
+                NpcPersonSelfHeal.Neutral(kin);
                 NpcSelfImage.Set(kin, NpcSelfImage.Provider, 80);
-                NpcTiesRich.Set(kin, hurt, 50, 60, 70, 5, 40, 70, "cycle advice");
+                // Reason: respect or obligation of 70 now forces open care (D18 ties) before the stance is asked.
+                NpcTiesRich.Set(kin, hurt, 50, 60, 60, 5, 40, 60, "cycle advice");
                 NpcNeeds.Set(kin, "care", "", "My kin " + hurt.Name + " is badly hurt and cannot manage alone.");
                 kin.NeedCause = NpcPersonKin.CausePrefix + hurt.Key;
                 NpcSimStore.Life(kin).Food = 0;
@@ -340,8 +342,9 @@ namespace NpcMinds
                     kin.Relations.Add(sh);
                 if (!hurt.Relations.Exists(r => string.Equals(r, sk, System.StringComparison.OrdinalIgnoreCase)))
                     hurt.Relations.Add(sk);
+                NpcPersonSelfHeal.Neutral(kin);
                 NpcSelfImage.Set(kin, NpcSelfImage.Private, 80);
-                NpcTiesRich.Set(kin, hurt, 50, 60, 70, 5, 40, 70, "cycle watch");
+                NpcTiesRich.Set(kin, hurt, 50, 60, 60, 5, 40, 60, "cycle watch"); // below the D18 "bound" 70s
                 NpcNeeds.Set(kin, "care", "", "My kin " + hurt.Name + " is badly hurt and cannot manage alone.");
                 kin.NeedCause = NpcPersonKin.CausePrefix + hurt.Key;
                 NpcSimStore.Life(kin).Food = 0;

@@ -4,7 +4,7 @@ schema: *key,text
 
 - Tabs and section titles
 
-gamePlay,                                           GamePlay
+gamePlay,                                           Gameplay
 interface,                                          Interface
 enhancements,                                       Enhancements
 video,                                              Video
@@ -38,17 +38,17 @@ vrBodyCollision,                                    Body collision
 vrBodyCollisionInfo,                                The player cannot walk through trees or barrels or other flat sprites.
 vrRenderScale,                                      Render scale %
 vrRenderScaleInfo,                                  Headset resolution (50-200). Higher is sharper and heavier.
-vrForcedOn,                                         This run: VR was switched on by the shortcut.
-vrForcedOff,                                        This run: VR was switched off by the shortcut.
+vrForcedOn,                                         VR (set by the shortcut)
+vrForcedOff,                                        Monitor (set by the shortcut)
 vrForcedInfo,                                       The game was started with -vrmode (or -vr / -novr). That decides this run only; the Enabled box is your saved choice for a start without such a switch.
 addonNpcMinds,                                      NPC Minds
 addonNpcMindsInfo,                                  Talk freely with every person through an AI model. Towns live on between visits.
 addonNpcMindsBlurb,                                 AI talk and a living town. Built in: it only needs your AI key (OpenRouter or OpenAI).
 npcMindsKeyState,                                   AI key: {0}
-npcMindsPasteKey,                                   Paste AI key from clipboard
+npcMindsPasteKey,                                   Replace key from clipboard
 npcMindsPasteKeyInfo,                               Copy your OpenRouter (sk-or-...) or OpenAI (sk-...) key first. It is stored on this computer only.
-npcMindsKeyNoClipboard,                             AI key: the clipboard holds no key
-npcMindsKeyHint,                                    Copy your key then click Paste. To speak to someone hold Tab and talk. Model and voice key are under All settings.
+npcMindsKeyNoClipboard,                             The clipboard holds no key. Copy your key first then click Paste.
+npcMindsKeyHint,                                    To speak to someone hold Tab and talk. Model and voice key are under All NPC Minds settings.
 addonAllSettings,                                   All settings
 addonAllSettingsInfo,                               Every option of this addon. In game: Esc then Mod settings (NPC Minds also F10).
 addonNoSettings,                                    This addon is replaced by an installed mod of the same name. Use the MODS screen.
@@ -74,8 +74,8 @@ hotkeySlots,                                        Slots
 hotkeySlotsInfo,                                    How many slots the bar has (1 to 9) on keys 1 to 9.
 hotkeyRows,                                         Rows
 hotkeyRowsInfo,                                     Extra rows of slots. More than one and the mouse wheel changes row.
-npcVoicesReady,                                     Voice engine: ready
-npcVoicesMissing,                                   Voice engine: downloads on first start
+npcVoicesReady,                                     Ready
+npcVoicesMissing,                                   Downloads on first start
 
 game,                                               Game
 controls,                                           Controls
@@ -309,3 +309,66 @@ colour,                                             colour
 monochrome,                                         monochrome
 
 reset,                                              Reset
+
+- Daggerfall United launcher: window frame and page lists
+unitedSettings,                                     SETTINGS
+unitedAddonList,                                    ADD-ON LIST
+unitedModManagement,                                MOD MANAGEMENT
+unitedGameplaySettings,                             Gameplay settings
+unitedControlsHotkeys,                              Controls & hotkeys
+unitedAudioVideo,                                   Audio & video
+unitedBuiltInAddons,                                Built-in add-ons
+unitedBuiltInAddonsInfo,                            Everything folded into the game: VR and DREAM and NPC Minds and NPC Voices and more.
+unitedModManager,                                   Mod manager
+unitedLauncherOptions,                              Launcher options
+unitedLauncherOptionsInfo,                          The start screen itself and the game folder.
+gamePlayInfo,                                       World and combat and spells.
+interfaceInfo,                                      HUD and windows and tooltips.
+enhancementsInfo,                                   Optional changes to the classic game. Lighting. The mod system.
+videoInfo,                                          Resolution and quality and shadows.
+audioInfo,                                          Sound and music.
+accessibilityInfo,                                  Map colours.
+controlsInfo,                                       Mouse and movement and weapons. Key bindings. Controller.
+unitedBack,                                         Esc  Back
+unitedSave,                                         Save changes
+unitedSaved,                                        Changes saved.
+unitedOn,                                           On
+unitedOff,                                          Off
+unitedOpen,                                         Open
+unitedConfigure,                                    Configure
+unitedPaste,                                        Paste
+unitedRestart,                                      Restart
+unitedRefresh,                                      Refresh
+unitedNoFolder,                                     That folder does not exist yet.
+unitedMouse,                                        Mouse
+unitedMovementWeapons,                              Movement & weapons
+unitedKeysController,                               Keys & controller
+unitedKeyBindings,                                  Key bindings
+unitedKeyBindingsInfo,                              Choose the key for every action.
+unitedAutomapReset,                                 Default automap colours
+unitedMicMapReset,                                  Default micro-map colours
+unitedGameVersion,                                  Game version
+unitedRestartSetup,                                 Choose the game folder again
+unitedInstalledMods,                                Installed mods
+unitedInstalledModsInfo,                            Mods you added yourself. The built-in add-ons are not in this list.
+unitedModsFound,                                    Mods found
+unitedModsManage,                                   Mod list - load order - settings
+unitedModsManageInfo,                               Turn installed mods on or off. Change their order. Open their settings.
+unitedModsFolder,                                   Open Mods folder
+unitedModsRescan,                                   Rescan installed mods
+unitedModsRescanInfo,                               Looks in the Mods folder again without restarting.
+unitedModsRescanned,                                Mods folder read again.
+unitedModsHint,                                     Add a mod to the Mods folder then refresh.
+unitedModsOff,                                      The mod system is switched off. Turn it on under Gameplay settings - Enhancements - Mod System then start the game again.
+addonEnable,                                        Enable {0}
+vrEnableNextLaunch,                                 Enable VR on next launch
+vrSession,                                          Current session
+vrSessionOn,                                        VR
+vrSessionOff,                                       Monitor
+npcMindsKey,                                        AI key
+npcMindsKeySaved,                                   Saved
+npcMindsKeyNotSet,                                  Not set
+npcMindsKeyPasted,                                  AI key saved on this computer.
+npcMindsAllSettings,                                All NPC Minds settings
+npcVoicesEngine,                                    Voice engine
+npcVoicesAllSettings,                               All NPC Voices settings

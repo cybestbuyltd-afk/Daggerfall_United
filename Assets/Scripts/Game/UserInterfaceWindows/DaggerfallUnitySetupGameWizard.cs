@@ -48,7 +48,6 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         Panel browserPanel = new Panel();
         Panel resolutionPanel = new Panel();
-        Panel optionsPanel = new Panel();
         //Panel summaryPanel = new Panel();
         VerticalScrollBar resolutionScroller = new VerticalScrollBar();
         FolderBrowser browser = new FolderBrowser();
@@ -58,17 +57,11 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         ListBox resolutionList = new ListBox();
         ListBox qualityList = new ListBox();
 
-        Checkbox alwayShowOptions;
-        Checkbox vsync;
-        Checkbox swapHealthAndFatigue;
-        Checkbox invertMouseVertical;
-        HorizontalSlider mouseSmoothing;
-        Checkbox leftHandWeapons;
-        Checkbox playerNudity;
-        HorizontalSlider weaponSwingMode;
-        Checkbox sdfFontRendering;
-        Checkbox enableController;
-        Checkbox retro320x200WorldRendering;
+        // Start menu (logo and entries); built when the Options stage is reached
+        UnitedTitlePanel titlePanel;
+        Button exitButton;
+        // Reason: turning "always show this window" off is told to the player once, on the way into the game
+        bool showOptionsAtStartWas;
 
         Color unselectedTextColor = new Color(0.6f, 0.6f, 0.6f, 1f);
         Color selectedTextColor = new Color(0.0f, 0.8f, 0.0f, 1.0f);
@@ -139,7 +132,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             LoadResources();
 
             // Add exit button
-            Button exitButton = new Button();
+            exitButton = new Button();
             exitButton.Size = new Vector2(20, 9);
             exitButton.HorizontalAlignment = HorizontalAlignment.Center;
             exitButton.VerticalAlignment = VerticalAlignment.Bottom;
@@ -149,6 +142,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             exitButton.OnMouseClick += ExitButton_OnMouseClick;
             exitButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupExit);
             NativePanel.Components.Add(exitButton);
+
+            showOptionsAtStartWas = DaggerfallUnity.Settings.ShowOptionsAtStart;
 
             // If actually validated and we just want to see settings then move direct to settings page
             if (DaggerfallUnity.Instance.IsPathValidated && (DaggerfallUnity.Settings.ShowOptionsAtStart || Input.anyKey))
@@ -176,18 +171,9 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 DaggerfallUI.Instance.DaggerfallSongPlayer.Play(titleSongFile);
             }
 
-            // Sync SDF font rendering to current setting
-            // This is a special realtime setting as font rendering can change at any time, even during the setup process itself
-            if (sdfFontRendering != null)
-                sdfFontRendering.IsChecked = DaggerfallUnity.Settings.SDFFontRendering;
-
-            // Sync controller enabling to current setting
-            // This is a special realtime setting as controller enabling can change at any time, even during the setup process itself
-            if (enableController != null)
-            {
-                enableController.IsChecked = DaggerfallUnity.Settings.EnableController;
-                InputManager.Instance.EnableController = DaggerfallUnity.Settings.EnableController;
-            }
+            // Reason: the backdrop follows the screen, which the settings window can resize
+            if (titlePanel != null)
+                UnitedTheme.ApplyBackdrop(ParentPanel);
 
             // Move to next setup stage
             if (moveNextStage)
@@ -386,265 +372,45 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             resolutionPanel.Components.Add(testOrConfirmButton);
         }
 
-        float optionPos = 12f;
-        float optionSpacing = 12f;
-        Checkbox AddOption(float x, string key, bool isChecked)
-        {
-            Checkbox checkbox = new Checkbox();
-            checkbox.Label.Text = GetText(key);
-            checkbox.Label.TextColor = selectedTextColor;
-            checkbox.CheckBoxColor = selectedTextColor;
-            checkbox.ToolTip = defaultToolTip;
-            checkbox.ToolTipText = GetText(string.Format("{0}Info", key));
-            checkbox.IsChecked = isChecked;
-            checkbox.Position = new Vector2(x, optionPos);
-            optionsPanel.Components.Add(checkbox);
-            optionPos += optionSpacing;
-
-            return checkbox;
-        }
-
-        HorizontalSlider AddSlider(float x, string key, string toolTipKey, int selected, params string[] choices)
-        {
-            TextLabel label = DaggerfallUI.AddTextLabel(
-                DaggerfallUI.DefaultFont,
-                new Vector2(x, optionPos), 
-                GetText(key),
-                optionsPanel
-            );
-            label.TextColor = selectedTextColor;
-            label.TextScale = 1.0f;
-            label.ShadowPosition = Vector2.zero;
-
-            HorizontalSlider slider = DaggerfallUI.AddSlider(
-                new Vector2(x, optionPos + 8f),
-                (s) => s.SetIndicator(choices, selected),
-                1.0f,
-                optionsPanel
-            );
-            slider.ToolTip = defaultToolTip;
-            slider.ToolTipText = GetText(toolTipKey);
-
-            optionPos += optionSpacing;
-
-            return slider;
-        }
-
-        HorizontalSlider AddSlider(float x, string key, string toolTipKey, int selected, float minValue, float maxValue)
-        {
-            TextLabel label = DaggerfallUI.AddTextLabel(
-                DaggerfallUI.DefaultFont,
-                new Vector2(x, optionPos),
-                GetText(key),
-                optionsPanel
-            );
-            label.TextColor = selectedTextColor;
-            label.TextScale = 1.0f;
-            label.ShadowPosition = Vector2.zero;
-
-            HorizontalSlider slider = DaggerfallUI.AddSlider(
-                new Vector2(x, optionPos + 8f),
-                (s) => s.SetIndicator(minValue, maxValue, selected * 0.1f),
-                1.0f,
-                optionsPanel
-            );
-            slider.ToolTip = defaultToolTip;
-            slider.ToolTipText = GetText(toolTipKey);
-
-            optionPos += optionSpacing;
-
-            return slider;
-        }
-
-        bool GetLeftHandWeapons()
-        {
-            if (DaggerfallUnity.Settings.Handedness == 1)
-                return true;
-            else
-                return false;
-        }
-
-        int GetHandedness(bool value)
-        {
-            if (value == true)
-                return 1;
-            else
-                return 0;
-        }
-
+        /// <summary>
+        /// The start menu: logo, Play, the settings windows, the built-in add-ons, the mod manager, Exit.
+        /// Reason: options no longer sit on this screen; each entry opens the settings window on its page, and
+        /// every built-in addition is reached through "Built-in add-ons" only.
+        /// </summary>
         void ShowOptionsPanel()
         {
-            // Disable previous stage
+            // Disable previous stages
             resolutionPanel.Enabled = false;
+            browserPanel.Enabled = false;
+            exitButton.Enabled = false;
 
-            // Create backdrop
-            if (!backdropCreated)
-                CreateBackdrop();
+            UnitedTheme.ApplyBackdrop(ParentPanel);
 
-            // Add options panel
-            optionsPanel.Outline.Enabled = true;
-            optionsPanel.BackgroundColor = backgroundColor;
-            optionsPanel.HorizontalAlignment = HorizontalAlignment.Center;
-            //optionsPanel.VerticalAlignment = VerticalAlignment.Middle;
-            optionsPanel.Position = new Vector2(0, 4);
-            optionsPanel.Size = new Vector2(318, 180);
-            NativePanel.Components.Add(optionsPanel);
+            titlePanel = new UnitedTitlePanel(
+                string.Format(GetText("unitedVersion"), VersionInfo.DaggerfallUnityVersion),
+                GetText("unitedHint"));
+            ParentPanel.Components.Add(titlePanel);
 
-            // Add title text
-            TextLabel titleLabel = new TextLabel(DaggerfallUI.Instance.Font2);
-            titleLabel.Text = "Daggerfall Unity";
-            titleLabel.Position = new Vector2(0, 15);
-            titleLabel.TextScale = 1.4f;
-            titleLabel.HorizontalAlignment = HorizontalAlignment.Center;
-            optionsPanel.Components.Add(titleLabel);
+            UnitedButton play = titlePanel.AddEntry(GetText("unitedPlay"), "sword", () => OptionsConfirmButton_OnMouseClick(null, Vector2.zero));
+            play.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupPlay);
 
-            // Add version text
-            TextLabel versionLabel = new TextLabel(DaggerfallUI.DefaultFont);
-            versionLabel.Text = string.Format("{0} v{1}", char.ToUpper(VersionInfo.DaggerfallUnityStatus[0]) + VersionInfo.DaggerfallUnityStatus.Substring(1), VersionInfo.DaggerfallUnityVersion);
-            versionLabel.Position = new Vector2(0, 40);
-            versionLabel.TextScale = 1.0f;
-            versionLabel.HorizontalAlignment = HorizontalAlignment.Center;
-            versionLabel.ShadowPosition = Vector2.zero;
-            versionLabel.TextColor = secondaryTextColor;
-            optionsPanel.Components.Add(versionLabel);
+            UnitedButton gameplay = titlePanel.AddEntry(GetText("unitedGameplay"), "shield", () => OpenSettings(AdvancedSettingsWindow.PageGameplay));
+            gameplay.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupAdvancedSettings);
 
-            // Add settings path text
-            if (!DaggerfallUnity.Settings.HideLoginName)
-            {
-                Panel settingsPanel = new Panel();
-                settingsPanel.Position = new Vector2(0, 130);
-                settingsPanel.Size = new Vector2(318, 16);
-                settingsPanel.HorizontalAlignment = HorizontalAlignment.Center;
+            titlePanel.AddEntry(GetText("unitedControls"), "key", () => OpenSettings(AdvancedSettingsWindow.PageControls));
+            titlePanel.AddEntry(GetText("unitedAudioVideo"), "horn", () => OpenSettings(AdvancedSettingsWindow.PageVideo));
+            titlePanel.AddEntry(GetText("unitedAddons"), "gem", () => OpenSettings(AdvancedSettingsWindow.PageAddons));
 
-                {
-                    TextLabel settingsPathHeaderLabel = new TextLabel();
-                    settingsPathHeaderLabel.Text = GetText("settingsFolder");
-                    settingsPathHeaderLabel.HorizontalAlignment = HorizontalAlignment.Center;
+            UnitedButton mods = titlePanel.AddEntry(GetText("unitedMods"), "helm", () => OpenSettings(AdvancedSettingsWindow.PageMods));
+            mods.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupMods);
 
-                    TextLabel settingsPathLabel = new TextLabel();
-                    settingsPathLabel.Position = new Vector2(0, 8);
-                    settingsPathLabel.Text = DaggerfallUnity.Settings.PersistentDataPath;
-                    settingsPathLabel.HorizontalAlignment = HorizontalAlignment.Center;
-                    settingsPathLabel.ToolTip = defaultToolTip;
-                    settingsPathLabel.ToolTipText = GetText("settingsFolderInfo");
-                    settingsPathLabel.OnMouseDoubleClick += SettingsPathLabel_OnMouseClick;
-                    settingsPathLabel.ShadowPosition = Vector2.zero;
-                    settingsPathLabel.TextColor = secondaryTextColor;
-
-                    settingsPanel.Components.Add(settingsPathHeaderLabel);
-                    settingsPanel.Components.Add(settingsPathLabel);
-                }
-
-                optionsPanel.Components.Add(settingsPanel);
-            }
-
-            // Setup options checkboxes
-            float x = 8;
-            optionPos = 60;
-            alwayShowOptions = AddOption(x, "alwayShowOptions", DaggerfallUnity.Settings.ShowOptionsAtStart);
-            vsync = AddOption(x, "vsync", DaggerfallUnity.Settings.VSync);
-            swapHealthAndFatigue = AddOption(x, "swapHealthAndFatigue", DaggerfallUnity.Settings.SwapHealthAndFatigueColors);
-            invertMouseVertical = AddOption(x, "invertMouseVertical", DaggerfallUnity.Settings.InvertMouseVertical);
-            mouseSmoothing = AddSlider(x, "mouseSmoothing", "mouseSmoothingInfo", SettingsManager.GetMouseLookSmoothingStrength(DaggerfallUnity.Settings.MouseLookSmoothingFactor), TextManager.Instance.GetLocalizedTextList("mouseLookSmoothingStrengths", TextCollections.TextSettings));
-
-            x = 165;
-            optionPos = 60;
-            leftHandWeapons = AddOption(x, "leftHandWeapons", GetLeftHandWeapons());
-            playerNudity = AddOption(x, "playerNudity", DaggerfallUnity.Settings.PlayerNudity);
-
-            // Setup mods checkboxes
-            // TODO: Might rework this, but could still be useful for certain core mods later
-            sdfFontRendering = AddOption(x, "sdfFontRendering", DaggerfallUnity.Settings.SDFFontRendering);
-            sdfFontRendering.OnToggleState += SDFFontRendering_OnToggleState;
-            //bool exampleModCheckbox = AddOption(x, "Example", "Example built-in mod", DaggerfallUnity.Settings.ExampleModOption);
-
-            enableController = AddOption(x, "enableController", DaggerfallUnity.Settings.EnableController);
-            enableController.OnToggleState += EnableController_OnToggleState;
-
-            weaponSwingMode = AddSlider(x, "weaponSwingMode", "weaponSwingModeInfo", DaggerfallUnity.Settings.WeaponSwingMode, TextManager.Instance.GetLocalizedTextList("weaponSwingModes", TextCollections.TextSettings));
-                        
-            // Confirm button
-            Button optionsConfirmButton = new Button();
-            optionsConfirmButton.Position = new Vector2(0, optionsPanel.InteriorHeight - 15);
-            optionsConfirmButton.Size = new Vector2(40, 12);
-            optionsConfirmButton.Outline.Enabled = true;
-            optionsConfirmButton.Label.Text = GetText("play");
-            optionsConfirmButton.BackgroundColor = new Color(0.0f, 0.5f, 0.0f, 0.4f);
-            optionsConfirmButton.HorizontalAlignment = HorizontalAlignment.Center;
-            optionsConfirmButton.OnMouseClick += OptionsConfirmButton_OnMouseClick;
-            optionsConfirmButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupPlay);
-            optionsPanel.Components.Add(optionsConfirmButton);
-
-            // Restart button
-            Button restartButton = new Button();
-            restartButton.Size = new Vector2(45, 12);
-            restartButton.Label.Text = string.Format(" < {0}", GetText("restart"));
-            restartButton.Label.ShadowPosition = DaggerfallUI.DaggerfallDefaultShadowPos;
-            restartButton.Label.TextColor = DaggerfallUI.DaggerfallDefaultTextColor;
-            restartButton.Label.HorizontalAlignment = HorizontalAlignment.Left;
-            restartButton.ToolTip = defaultToolTip;
-            restartButton.ToolTipText = GetText("restartInfo");
-            restartButton.VerticalAlignment = VerticalAlignment.Top;
-            restartButton.HorizontalAlignment = HorizontalAlignment.Left;
-            restartButton.OnMouseClick += RestartButton_OnMouseClick;
-            restartButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupRestart);
-            optionsPanel.Components.Add(restartButton);
-
-            // Disable restart button when running from distribution
-            // Prevents end user from accidentally stepping back to path selection for game files
-            // Distributions are expected to bundle game files in StreamingAssets/GameFiles with an empty MyDaggerfallPath in settings-distsuffix.ini
-            if (!string.IsNullOrEmpty(DaggerfallUnity.Settings.DistributionSuffix))
-                restartButton.Enabled = false;
-
-            if (DaggerfallUnity.Settings.LypyL_ModSystem)
-            {
-                // Add mod note
-                TextLabel modNoteLabel = DaggerfallUI.AddTextLabel(DaggerfallUI.DefaultFont, new Vector2(4, optionsPanel.InteriorHeight - 24), GetText("modNote"), optionsPanel);
-                modNoteLabel.ShadowPosition = Vector2.zero;
-
-                // Mod button
-                Button ShowModsButton = new Button();
-                ShowModsButton.Label.Text = GetText("mods");
-                ShowModsButton.Position = new Vector2(3, optionsConfirmButton.Position.y);
-                ShowModsButton.Size = optionsConfirmButton.Size;
-                ShowModsButton.BackgroundColor = optionsConfirmButton.BackgroundColor;
-                ShowModsButton.Label.TextColor = optionsConfirmButton.Label.TextColor;
-                ShowModsButton.Outline.Enabled = true;
-                optionsPanel.Components.Add(ShowModsButton);
-                ShowModsButton.OnMouseClick += ModsButton_OnOnMouseBlick;
-                ShowModsButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupMods);
-            }
-
-            // Advanced Settings
-            Button AdvancedSettingsButton = new Button();
-            AdvancedSettingsButton.Label.Text = GetText("advanced");
-            AdvancedSettingsButton.Size = new Vector2(45, 12);
-            AdvancedSettingsButton.Position = new Vector2(optionsPanel.InteriorWidth - AdvancedSettingsButton.Size.x - 3, optionsConfirmButton.Position.y);
-            AdvancedSettingsButton.BackgroundColor = optionsConfirmButton.BackgroundColor;
-            AdvancedSettingsButton.Label.TextColor = optionsConfirmButton.Label.TextColor;
-            AdvancedSettingsButton.Outline.Enabled = true;
-            optionsPanel.Components.Add(AdvancedSettingsButton);
-            AdvancedSettingsButton.OnMouseClick += AdvancedSettingsButton_OnOnMouseBlick;
-            AdvancedSettingsButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupAdvancedSettings);
-
+            UnitedButton exit = titlePanel.AddEntry(GetText("unitedExit"), "door", () => Application.Quit());
+            exit.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupExit);
         }
 
-        private void SettingsPathLabel_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        void OpenSettings(string page)
         {
-            // Open the persistent data path
-            System.Diagnostics.Process.Start(DaggerfallUnity.Settings.PersistentDataPath);
-        }
-
-        private void SDFFontRendering_OnToggleState()
-        {
-            // Immediately switch font rendering
-            DaggerfallUnity.Settings.SDFFontRendering = sdfFontRendering.IsChecked;
-        }
-
-        private void EnableController_OnToggleState()
-        {
-            // Immediately toggle controller
-            DaggerfallUnity.Settings.EnableController = enableController.IsChecked;
+            DaggerfallUI.UIManager.PushWindow(new AdvancedSettingsWindow(DaggerfallUI.UIManager, page));
         }
 
         //void ShowSummaryPanel()
@@ -868,7 +634,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         private void OptionsConfirmButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
-            if (DaggerfallUnity.Settings.ShowOptionsAtStart && !alwayShowOptions.IsChecked)
+            if (showOptionsAtStartWas && !DaggerfallUnity.Settings.ShowOptionsAtStart)
             {
                 var messageBox = new DaggerfallMessageBox(uiManager, this, true);
                 messageBox.SetText(GetText("showOptionsAgain"));
@@ -886,17 +652,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         private void SaveOptionsAndContinue()
         {
-            DaggerfallUnity.Settings.ShowOptionsAtStart = alwayShowOptions.IsChecked;
-            DaggerfallUnity.Settings.VSync = vsync.IsChecked;
-            DaggerfallUnity.Settings.SwapHealthAndFatigueColors = swapHealthAndFatigue.IsChecked;
-            DaggerfallUnity.Settings.InvertMouseVertical = invertMouseVertical.IsChecked;
-            DaggerfallUnity.Settings.MouseLookSmoothingFactor = SettingsManager.GetMouseLookSmoothingFactor(mouseSmoothing.ScrollIndex);
-            DaggerfallUnity.Settings.Handedness = GetHandedness(leftHandWeapons.IsChecked);
-            DaggerfallUnity.Settings.PlayerNudity = playerNudity.IsChecked;
-            DaggerfallUnity.Settings.WeaponSwingMode = weaponSwingMode.ScrollIndex;
-            DaggerfallUnity.Settings.EnableController = enableController.IsChecked;
-            DaggerfallUnity.Settings.SaveSettings();
-
+            // Reason: options are saved by the settings window now; this only checks the mods and goes on
             if (ModManager.Instance)
             {
                 foreach (Mod mod in ModManager.Instance.Mods.Where(x => x.Enabled))
@@ -945,26 +701,6 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         {
             DaggerfallUnity.Settings.MyDaggerfallPath = string.Empty;
             SceneManager.LoadScene(Utility.SceneControl.StartupSceneIndex);
-        }
-
-        //just a quick way to list all the mods loaded during setup
-        private void ModsButton_OnOnMouseBlick(BaseScreenComponent sender, Vector2 position)
-        {
-            if (optionsPanel.Enabled)
-            {
-                ModLoaderInterfaceWindow modLoaderWindow = new ModLoaderInterfaceWindow(DaggerfallUI.UIManager);
-                DaggerfallUI.UIManager.PushWindow(modLoaderWindow);
-            }
-        }
-
-        // Advanced Settings
-        private void AdvancedSettingsButton_OnOnMouseBlick(BaseScreenComponent sender, Vector2 position)
-        {
-            if (optionsPanel.Enabled)
-            {
-                AdvancedSettingsWindow advancedSettingsWindow = new AdvancedSettingsWindow(DaggerfallUI.UIManager);
-                DaggerfallUI.UIManager.PushWindow(advancedSettingsWindow);
-            }
         }
 
         private void StateManager_OnStateChange(StateManager.StateTypes state)

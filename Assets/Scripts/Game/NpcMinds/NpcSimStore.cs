@@ -123,6 +123,9 @@ namespace NpcMinds
             return StorePath;
         }
 
+        /// <summary>This playthrough's file, as it is on disk now (nothing is written first).</summary>
+        public static string FilePath { get { return StorePath; } }
+
         /// <summary>Test sandbox: forget RAM so the next read loads the restored file.</summary>
         public static void DropCache()
         {

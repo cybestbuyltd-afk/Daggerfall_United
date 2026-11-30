@@ -1,5 +1,5 @@
-// Reason: Additionals tab — one settings page per core-folded addon (enable + mod options).
-using System.Collections.Generic;
+// Reason: the built-in add-ons (list "ADD-ON LIST") — one page per add-on folded into the game: on/off and its
+// own options. Every built-in addition is reached from here and nowhere else.
 using UnityEngine;
 using DaggerfallWorkshop.Game.StatRollHelper;
 using DaggerfallWorkshop.Game.UserInterface;
@@ -22,84 +22,37 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         HorizontalSlider addonStatRollTargetBelowMax;
         HorizontalSlider addonVrRenderScale;
 
-        readonly List<Panel> addonPages = new List<Panel>();
-        readonly List<Button> addonPageButtons = new List<Button>();
-        int currentAddonPage;
+        // Place of the Hotkey Bar page in the add-on list (the Controls page leads to it)
+        const int hotkeyBarPageIndex = 7;
 
-        Color addonButtonSelected = Color.white;
-        Color addonButtonUnselected = Color.gray;
-
-        void Additionals(Panel leftPanel, Panel rightPanel)
+        void Additionals()
         {
-            AddSectionTitle(leftPanel, "coreAddons");
-            AddInfo(leftPanel, GetText("coreAddonsListHint"), GetText("coreAddonsListHintInfo"));
-
-            // Reason: left column is the addon index; right column hosts each addon's settings page
-            float savedY = y;
-            AddAddonNavButton(leftPanel, "addonCustomClassLibrary", 0);
-            AddAddonNavButton(leftPanel, "addonStatRollHelper", 1);
-            AddAddonNavButton(leftPanel, "addonVirtualReality", 2);
-            AddAddonNavButton(leftPanel, "addonDream", 3);
-            AddAddonNavButton(leftPanel, "addonNpcMinds", 4);
-            AddAddonNavButton(leftPanel, "addonNpcVoices", 5);
-            AddAddonNavButton(leftPanel, "addonLiveSky", 6);
-            AddAddonNavButton(leftPanel, "addonHotkeyBar", 7);
-            y = 0;
-
-            Panel ccl = CreateAddonContentPanel(rightPanel);
-            BuildCustomClassLibraryPage(ccl);
-            addonPages.Add(ccl);
-
-            Panel srh = CreateAddonContentPanel(rightPanel);
-            srh.Enabled = false;
-            BuildStatRollHelperPage(srh);
-            addonPages.Add(srh);
-
-            Panel vr = CreateAddonContentPanel(rightPanel);
-            vr.Enabled = false;
-            BuildVirtualRealityPage(vr);
-            addonPages.Add(vr);
-
-            Panel dream = CreateAddonContentPanel(rightPanel);
-            dream.Enabled = false;
-            BuildDreamPage(dream);
-            addonPages.Add(dream);
-
-            Panel npcMinds = CreateAddonContentPanel(rightPanel);
-            npcMinds.Enabled = false;
-            BuildNpcMindsPage(npcMinds);
-            addonPages.Add(npcMinds);
-
-            Panel npcVoices = CreateAddonContentPanel(rightPanel);
-            npcVoices.Enabled = false;
-            BuildNpcVoicesPage(npcVoices);
-            addonPages.Add(npcVoices);
-
-            Panel liveSky = CreateAddonContentPanel(rightPanel);
-            liveSky.Enabled = false;
-            BuildLiveSkyPage(liveSky);
-            addonPages.Add(liveSky);
-
-            Panel hotkeys = CreateAddonContentPanel(rightPanel);
-            hotkeys.Enabled = false;
-            BuildHotkeyBarPage(hotkeys);
-            addonPages.Add(hotkeys);
-
-            currentAddonPage = 0;
-            if (addonPageButtons.Count > 0)
-                addonPageButtons[0].Label.TextColor = addonButtonSelected;
-
-            y = savedY;
+            // Reason: the order is the order of the list on screen; hotkeyBarPageIndex counts on it
+            firstAddonPage = BuildCustomClassLibraryPage();
+            BuildStatRollHelperPage();
+            BuildVirtualRealityPage();
+            BuildDreamPage();
+            BuildNpcMindsPage();
+            BuildNpcVoicesPage();
+            BuildLiveSkyPage();
+            BuildHotkeyBarPage();
             WatchAdditionals();
         }
 
-        // Time at which a change on this tab is written to disk; negative when nothing waits
+        /// <summary>Starts an add-on's page: entry in the list, and the "Enable ..." line every add-on has.</summary>
+        Checkbox BeginAddonPage(string titleKey, string icon, bool enabled, string enableKey = "addonEnable")
+        {
+            BeginPage(groupAddons, titleKey, "unitedBuiltInAddons", icon);
+            return AddCheckbox(string.Format(GetText(enableKey), GetText(titleKey)), GetText("addonEnabledInfo"), enabled);
+        }
+
+        // Time at which a change on these pages is written to disk; negative when nothing waits
         float addonSaveAt = -1;
 
         /// <summary>
-        /// Makes every box and slider of this tab save itself shortly after it is changed.
+        /// Makes every box and number of the add-on pages save itself shortly after it is changed.
         /// Reason: these pages say "restart after toggling", and a player who then quits straight away (without
-        /// the Close button) would lose the change. A dragged slider reports every step, hence the short wait.
+        /// leaving the window) would lose the change. A held-down number reports every step, hence the short wait.
         /// </summary>
         void WatchAdditionals()
         {
@@ -128,7 +81,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             addonSaveAt = Time.realtimeSinceStartup + 0.4f;
         }
 
-        /// <summary>Called every frame by the window; writes a waiting change of this tab to disk.</summary>
+        /// <summary>Called every frame by the window; writes a waiting change of the add-on pages to disk.</summary>
         void SaveAdditionalsWhenChanged()
         {
             if (addonSaveAt < 0 || Time.realtimeSinceStartup < addonSaveAt)
@@ -138,134 +91,41 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             DaggerfallUnity.Settings.SaveSettings();
         }
 
-        Panel CreateAddonContentPanel(Panel parent)
+        UnitedPage BuildCustomClassLibraryPage()
         {
-            Panel panel = new Panel();
-            panel.Position = Vector2.zero;
-            panel.Size = parent.Size;
-            parent.Components.Add(panel);
-            return panel;
+            addonCustomClassLibraryEnabled = BeginAddonPage("addonCustomClassLibrary", "sword", DaggerfallUnity.Settings.CustomClassLibrary);
+            AddNote(GetText("addonCustomClassLibraryBlurb"));
+            return page;
         }
 
-        void AddAddonNavButton(Panel panel, string titleKey, int pageIndex)
+        void BuildStatRollHelperPage()
         {
-            Button button = DaggerfallUI.AddButton(new Vector2(0, y), new Vector2(panel.Size.x, 10), panel);
-            button.Label.Text = GetText(titleKey);
-            button.Label.TextColor = addonButtonUnselected;
-            button.Label.TextScale = itemTextScale;
-            button.Label.HorizontalAlignment = HorizontalAlignment.Left;
-            button.BackgroundColor = new Color(0f, 0.35f, 0f, 0.35f);
-            button.Outline.Enabled = true;
-            button.ToolTip = defaultToolTip;
-            button.ToolTipText = GetInfo(titleKey);
-            int index = pageIndex;
-            button.OnMouseClick += (sender, pos) => SelectAddonPage(index);
-            addonPageButtons.Add(button);
-            y += itemSpacing + 4;
-        }
-
-        void SelectAddonPage(int index)
-        {
-            if (index < 0 || index >= addonPages.Count)
-                return;
-
-            addonPages[currentAddonPage].Enabled = false;
-            if (currentAddonPage < addonPageButtons.Count)
-                addonPageButtons[currentAddonPage].Label.TextColor = addonButtonUnselected;
-
-            currentAddonPage = index;
-            addonPages[currentAddonPage].Enabled = true;
-            if (currentAddonPage < addonPageButtons.Count)
-                addonPageButtons[currentAddonPage].Label.TextColor = addonButtonSelected;
-        }
-
-        void BuildCustomClassLibraryPage(Panel panel)
-        {
-            float localY = 0;
-            localY = AddAddonSectionTitle(panel, "addonCustomClassLibrary", localY);
-            localY = AddAddonInfo(panel, GetText("addonCustomClassLibraryBlurb"), localY);
-
-            float prevY = y;
-            y = localY;
-            addonCustomClassLibraryEnabled = AddCheckbox(panel, "addonEnabled", DaggerfallUnity.Settings.CustomClassLibrary);
-            y = prevY;
-        }
-
-        void BuildStatRollHelperPage(Panel panel)
-        {
-            float localY = 0;
-            localY = AddAddonSectionTitle(panel, "addonStatRollHelper", localY);
-            localY = AddAddonInfo(panel, GetText("addonStatRollHelperBlurb"), localY);
-
-            float prevY = y;
-            y = localY;
-            addonStatRollHelperEnabled = AddCheckbox(panel, "addonEnabled", DaggerfallUnity.Settings.StatRollHelper);
-
+            addonStatRollHelperEnabled = BeginAddonPage("addonStatRollHelper", "shield", DaggerfallUnity.Settings.StatRollHelper);
             int maxBelow = StatRollMath.MaxExtra - StatRollMath.MinPool;
             int below = Mathf.Clamp(StatRollStore.Settings.TargetBelowMax, 0, maxBelow);
-            addonStatRollTargetBelowMax = AddSlider(panel, "statRollTargetBelowMax", 0, maxBelow, below);
-            y = prevY;
+            addonStatRollTargetBelowMax = AddSlider("statRollTargetBelowMax", 0, maxBelow, below);
+            AddNote(GetText("addonStatRollHelperBlurb"));
         }
 
-        void BuildVirtualRealityPage(Panel panel)
+        void BuildVirtualRealityPage()
         {
             VRConfig vr = VRSession.Config;
-            float localY = 0;
-            localY = AddAddonSectionTitle(panel, "addonVirtualReality", localY);
-            localY = AddAddonInfo(panel, GetText("addonVirtualRealityBlurb"), localY);
-
-            float prevY = y;
-            y = localY;
             // Reason: the box is the saved choice; a shortcut's -vrmode decides only the run it starts
-            addonVrEnabled = AddCheckbox(panel, "addonEnabled", vr.EnabledChoice);
-            if (vr.EnabledForcedByLaunch)
-                AddInfo(panel, GetText(vr.Enabled ? "vrForcedOn" : "vrForcedOff"), GetText("vrForcedInfo"));
-            addonVrShowBody = AddCheckbox(panel, "vrShowBody", vr.ShowBody);
-            addonVrWeaponCollision = AddCheckbox(panel, "vrWeaponCollision", vr.WeaponCollision);
-            addonVrBodyCollision = AddCheckbox(panel, "vrBodyCollision", vr.BodyCollision);
+            addonVrEnabled = BeginAddonPage("addonVirtualReality", "scroll", vr.EnabledChoice, "vrEnableNextLaunch");
+            string session = GetText(vr.EnabledForcedByLaunch ? (vr.Enabled ? "vrForcedOn" : "vrForcedOff") : (vr.Enabled ? "vrSessionOn" : "vrSessionOff"));
+            AddInfo(GetText("vrSession"), GetText("vrForcedInfo"), () => session);
+            addonVrShowBody = AddCheckbox("vrShowBody", vr.ShowBody);
+            addonVrWeaponCollision = AddCheckbox("vrWeaponCollision", vr.WeaponCollision);
+            addonVrBodyCollision = AddCheckbox("vrBodyCollision", vr.BodyCollision);
             int scale = Mathf.RoundToInt(Mathf.Clamp(vr.RenderScale, 0.5f, 2f) * 100f);
-            addonVrRenderScale = AddSlider(panel, "vrRenderScale", 50, 200, scale);
-            y = prevY;
+            addonVrRenderScale = AddSlider("vrRenderScale", 50, 200, scale, 5);
+            AddNote(GetText("addonVirtualRealityBlurb"));
         }
 
-        void BuildDreamPage(Panel panel)
+        void BuildDreamPage()
         {
-            float localY = 0;
-            localY = AddAddonSectionTitle(panel, "addonDream", localY);
-            localY = AddAddonInfo(panel, GetText("addonDreamBlurb"), localY);
-
-            float prevY = y;
-            y = localY;
-            addonDreamEnabled = AddCheckbox(panel, "addonEnabled", DaggerfallUnity.Settings.DreamGraphics);
-            y = prevY;
-        }
-
-        float AddAddonSectionTitle(Panel panel, string titleKey, float atY)
-        {
-            TextLabel textLabel = new TextLabel();
-            textLabel.Text = GetText(titleKey);
-            textLabel.Position = new Vector2(0, atY);
-            textLabel.HorizontalAlignment = HorizontalAlignment.Center;
-            panel.Components.Add(textLabel);
-            return atY + sectionSpacing;
-        }
-
-        float AddAddonInfo(Panel panel, string text, float atY)
-        {
-            TextLabel textLabel = new TextLabel();
-            textLabel.Text = text;
-            textLabel.Position = new Vector2(0, atY);
-            textLabel.HorizontalAlignment = HorizontalAlignment.Left;
-            textLabel.ShadowColor = Color.clear;
-            textLabel.TextColor = itemColor;
-            textLabel.TextScale = itemTextScale;
-            textLabel.MaxWidth = (int)panel.Size.x;
-            textLabel.WrapText = true;
-            // Reason: without this a line breaks inside a word and can drop a letter ("under / ll settings")
-            textLabel.WrapWords = true;
-            panel.Components.Add(textLabel);
-            // Reason: wrapped blurbs need more vertical space than a single item row
-            return atY + itemSpacing * 3;
+            addonDreamEnabled = BeginAddonPage("addonDream", "gem", DaggerfallUnity.Settings.DreamGraphics);
+            AddNote(GetText("addonDreamBlurb"));
         }
 
         void SaveAdditionalsSettings()

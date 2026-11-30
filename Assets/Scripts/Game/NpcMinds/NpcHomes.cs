@@ -346,8 +346,12 @@ namespace NpcMinds
                 LifeState lb = NpcSimStore.Life(broke);
                 broke.Gold = Mathf.Max(broke.Gold, 5);
                 int purse0 = ts.Purse, gold0 = broke.Gold;
+                // Reason: the bed coin goes to the innkeeper when the town has one (F-inn-seller), else to the purse.
+                NpcProfile host = NpcInnPick.Among(broke, NpcProfileStore.AllInTown(broke.Region, broke.Town), null);
+                int host0 = host != null ? host.Gold : 0;
                 string inn = SleepWhere(broke, lb, ts);
-                innOk = inn == "at the inn" && lb.Home == "inn" && broke.Gold == gold0 - 2 && ts.Purse == purse0 + 2;
+                bool paid = host != null ? host.Gold == host0 + 2 : ts.Purse == purse0 + 2;
+                innOk = inn == "at the inn" && lb.Home == "inn" && broke.Gold == gold0 - 2 && paid;
                 lb.Home = "";
                 broke.Gold = 0;
                 string rough = SleepWhere(broke, lb, ts);

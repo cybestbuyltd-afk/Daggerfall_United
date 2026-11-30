@@ -84,6 +84,21 @@ namespace DaggerfallWorkshop.Game.Utility
             return false;
         }
 
+        /// <summary>
+        /// The word that follows a command line switch (e.g. "14" for "-loadsave 14"), or null when the switch
+        /// is not there or nothing follows it.
+        /// </summary>
+        public static string LaunchArgValue(string name)
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i], name, System.StringComparison.OrdinalIgnoreCase))
+                    return args[i + 1];
+            }
+            return null;
+        }
+
         //if scenes not in build menu, not guarenteed to be correct!
         public static int GetCurrentSceneIndex()
         {

@@ -367,7 +367,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
             DaggerfallUnity.Settings.SaveSettings();
 
-            GameManager.Instance.StartGameBehaviour.ApplyStartSettings();
+            // Reason: this window also opens from the start screen, where no game is running; asking for the
+            // GameManager there would create one. The settings are applied anyway when the game starts.
+            if (GameManager.HasInstance)
+                GameManager.Instance.StartGameBehaviour.ApplyStartSettings();
         }
 
         private void ContinueButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
