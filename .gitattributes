@@ -1,0 +1,2 @@
+ShippedTools/NpcListen/ggml-base.en.bin filter=lfs diff=lfs merge=lfs -text
+ShippedTools/NpcVoices/voices/*.onnx filter=lfs diff=lfs merge=lfs -text

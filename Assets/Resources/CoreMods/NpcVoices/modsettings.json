@@ -1,0 +1,93 @@
+{
+    "Version": "1.0",
+    "Sections": [
+        {
+            "Name": "Voices",
+            "Description": "People speak out loud with Piper, a free offline voice. Changes apply at once.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": true,
+                    "Name": "Enabled",
+                    "Description": "Speak NPC lines out loud (the text still shows)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "StreetChatter",
+                    "Description": "Also speak talk you overhear in the street",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "FromSpeaker",
+                    "Description": "Voices come from the person speaking (3D sound); off = plain stereo",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Min": 0,
+                    "Max": 100,
+                    "Value": 90,
+                    "Name": "Volume",
+                    "Description": "Voice volume, in percent of the game's sound volume",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
+                },
+                {
+                    "Min": 70,
+                    "Max": 140,
+                    "Value": 100,
+                    "Name": "Speed",
+                    "Description": "Speaking speed, in percent",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
+                }
+            ]
+        },
+        {
+            "Name": "Engine",
+            "Description": "Which free offline voice speaks. Kokoro and Chatterbox download the first time you pick them; Piper speaks until they are ready.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Options": [
+                        "Piper (light, 109 voices)",
+                        "Kokoro (natural, CPU, 400 MB)",
+                        "Chatterbox (emotional, GPU, 6 GB)"
+                    ],
+                    "Value": 0,
+                    "Name": "Voice",
+                    "Description": "Piper: lightest, best for VR. Kokoro: more natural, about 1 GB RAM. Chatterbox: expressive, needs an NVIDIA card and 2-4 GB RAM and video memory (desktop play)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Min": 25,
+                    "Max": 150,
+                    "Value": 50,
+                    "Name": "Expressiveness",
+                    "Description": "Chatterbox only: how much feeling is in the voice (50 = natural, higher = more theatrical)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
+                }
+            ]
+        },
+        {
+            "Name": "Setup",
+            "Description": "Voices that did not come with the game are downloaded to the game's save data folder (NpcVoices), shared by every Daggerfall Unity install.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": true,
+                    "Name": "AutoDownload",
+                    "Description": "Download Piper and 109 British voices (about 100 MB, once) when they are missing",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ]
+        }
+    ]
+}

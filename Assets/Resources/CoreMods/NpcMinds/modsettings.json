@@ -1,0 +1,312 @@
+{
+    "Version": "1.6",
+    "Sections": [
+        {
+            "Name": "AI",
+            "Description": "The AI that speaks for the townsfolk. To set your key: copy it (Ctrl+C), tick 'Paste API key from clipboard', press SAVE. These are the same settings as F10 in game.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": true,
+                    "Name": "AiEnabled",
+                    "Description": "AI replies (off = offline replies only)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Options": [
+                        "OpenRouter",
+                        "OpenAI",
+                        "Custom"
+                    ],
+                    "Value": 0,
+                    "Name": "Provider",
+                    "Description": "AI service (Custom = LM Studio / Ollama / any OpenAI-compatible server)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Value": false,
+                    "Name": "PasteKeyFromClipboard",
+                    "Description": "Paste API key from clipboard (copy your key first; unticks itself after saving it)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Options": [
+                        "Typed name below",
+                        "openai/gpt-4.1-mini",
+                        "openai/gpt-4o-mini",
+                        "openai/gpt-4.1-nano",
+                        "openai/gpt-4.1",
+                        "openai/gpt-4o",
+                        "anthropic/claude-haiku-5.5",
+                        "anthropic/claude-haiku-4.5",
+                        "anthropic/claude-sonnet-4.5",
+                        "google/gemini-2.5-flash-lite",
+                        "deepseek/deepseek-v3.2",
+                        "qwen/qwen3-235b-a22b-2507",
+                        "meta-llama/llama-3.3-70b-instruct",
+                        "mistralai/mistral-small-3.2-24b-instruct",
+                        "x-ai/grok-4.3"
+                    ],
+                    "Value": 0,
+                    "Name": "ModelChoice",
+                    "Description": "Model list (OpenAI provider: only the openai/ ones; 'Typed name below' uses the Model box). Used from the next reply, no restart",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Value": "openai/gpt-4o-mini",
+                    "Name": "Model",
+                    "Description": "Model name, any your provider offers (used when the list says 'Typed name below')",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.TextKey"
+                },
+                {
+                    "Value": "http://localhost:1234/v1",
+                    "Name": "CustomBaseUrl",
+                    "Description": "Custom server URL (only for Custom)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.TextKey"
+                },
+                {
+                    "Options": [
+                        "Short",
+                        "Medium",
+                        "Long"
+                    ],
+                    "Value": 0,
+                    "Name": "ReplyLength",
+                    "Description": "How long NPC replies are",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AiVanillaAnswers",
+                    "Description": "AI speaks the normal topic answers too",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ],
+            "$version": "v1"
+        },
+        {
+            "Name": "People",
+            "Description": "What townsfolk can do with you.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": true,
+                    "Name": "AllowQuests",
+                    "Description": "NPCs give jobs (real quests)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AllowGifts",
+                    "Description": "NPCs who like you give gold",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Options": [
+                        "0",
+                        "25",
+                        "50",
+                        "100",
+                        "250"
+                    ],
+                    "Value": 2,
+                    "Name": "MaxGiftGold",
+                    "Description": "Max gold per gift",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AllowRumors",
+                    "Description": "Rumours (saved in your notebook)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AllowCompanions",
+                    "Description": "Companions travel and fight beside you",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AllowRomance",
+                    "Description": "Romance and going out",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "NpcsApproach",
+                    "Description": "NPCs come to talk to you",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "StreetChatter",
+                    "Description": "Street chatter you overhear",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AllowStories",
+                    "Description": "Plans and living stories",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": false,
+                    "Name": "StrictTruth",
+                    "Description": "Strict truth: NPCs never invent people, places, events, creatures, treasure or troubles - anything not already in the world is cut before you read it",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AllowHostility",
+                    "Description": "Insulted NPCs call the watch, bring a defender, fight back or rally a mob",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ],
+            "$version": "v1"
+        },
+        {
+            "Name": "TownLife",
+            "Description": "The living society.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": true,
+                    "Name": "LifeBetweenVisits",
+                    "Description": "Towns live on while you are away",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "SocietySim",
+                    "Description": "Society simulation (jobs, shops, marriages, adventures, journal)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "AllowDeaths",
+                    "Description": "Ordinary residents can die (adventures, deadly fights, witch trials)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ],
+            "$version": "v1"
+        },
+        {
+            "Name": "Keys",
+            "Description": "Keys (Unity key names: G, J, F10, T, Tab...). A wrong name is ignored.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": "G",
+                    "Name": "TalkKey",
+                    "Description": "Talk to the person you face",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.TextKey"
+                },
+                {
+                    "Value": "J",
+                    "Name": "JournalKey",
+                    "Description": "Journal: help, story book, plans, notes, towns",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.TextKey"
+                },
+                {
+                    "Value": "F10",
+                    "Name": "SettingsKey",
+                    "Description": "NPC Minds settings in game",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.TextKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "JournalAnimations",
+                    "Description": "Journal page turns and glow (off = reduced motion: pages change at once)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ],
+            "$version": "v1"
+        },
+        {
+            "Name": "VoiceInput",
+            "Description": "Talk with your voice: hold the voice key (or the middle mouse button; in VR the left trigger), speak, let go. Facing someone, the voice key opens the talk as well.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Options": [
+                        "Offline (whisper, on this PC)",
+                        "Windows online speech"
+                    ],
+                    "Value": 0,
+                    "Name": "Engine",
+                    "Description": "Speech recognition. Offline downloads whisper once; Windows online needs Settings > Privacy > Speech > Online speech recognition",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Options": [
+                        "Fast (about 1 s, 150 MB)",
+                        "Accurate (about 3 s, 470 MB)"
+                    ],
+                    "Value": 0,
+                    "Name": "Accuracy",
+                    "Description": "Offline model",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Value": "Headset Microphone",
+                    "Name": "Microphone",
+                    "Description": "Offline: use the first microphone whose name contains this (empty = Windows default). On a monitor the stock Headset Microphone also means the Windows default",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.TextKey"
+                },
+                {
+                    "Value": "Tab",
+                    "Name": "VoiceKey",
+                    "Description": "Keyboard key to hold while you speak (Tab, F7, CapsLock, RightControl, Mouse3...). A key that types text is refused",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.TextKey"
+                }
+            ],
+            "$version": "v1"
+        },
+        {
+            "Name": "Memory",
+            "Description": "Clean memory: tick, then press SAVE. Every NPC forgets your character (conversations, memories, opinions, gossip, town talk). A backup is kept. The box unticks itself after the wipe.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": false,
+                    "Name": "CleanMemory",
+                    "Description": "CLEAN MEMORY: NPCs forget everything about your current character (fresh start)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ],
+            "$version": "v1"
+        }
+    ]
+}

@@ -1,0 +1,215 @@
+// NPC Minds - minimal OpenAI-compatible chat client (OpenRouter, OpenAI, LM Studio / Ollama etc.)
+using System;
+using System.Collections.Generic;
+using System.Text;
+using FullSerializer;
+using UnityEngine;
+
+namespace NpcMinds
+{
+    public static class LlmClient
+    {
+        /// <summary>Bumped when a save is loaded: a reply from before the load belongs to a world that is gone.</summary>
+        public static int Epoch { get; private set; }
+
+        public static void Invalidate()
+        {
+            Epoch++;
+        }
+
+        /// <summary>The settings window's connection test: one short line from the configured model.</summary>
+        public static void Test(Action<string> done)
+        {
+            if (NpcMindsMod.Instance == null)
+            {
+                done("Mod not ready.");
+                return;
+            }
+            var messages = new List<string[]>
+            {
+                new[] { "system", "You are a tavern keeper in Daggerfall. Answer in one short sentence." },
+                new[] { "user", "Greetings, friend." },
+            };
+            NpcMindsMod.Instance.StartCoroutine(Send(messages,
+                text => done("OK: " + NpcProfileStore.Clip(text, 140)),
+                err => done("Failed: " + err)));
+        }
+
+        /// <summary>A background call (letters, stories, judges): it waits until no talk reply is on the line.</summary>
+        public static System.Collections.IEnumerator SendBackground(List<string[]> messages, Action<string> onReply, Action<string> onError)
+        {
+            return Send(messages, onReply, onError, true);
+        }
+
+        /// <summary>
+        /// Sends one chat completion. messages: list of {role, content}. Runs as a coroutine on the mod object.
+        /// </summary>
+        public static System.Collections.IEnumerator Send(List<string[]> messages, Action<string> onReply, Action<string> onError, bool background = false)
+        {
+            NpcMindsSettings s = NpcMindsConfig.Settings;
+            int epoch = Epoch;
+            // Reason: a letter or judge call must not steal the line while the player waits on a talk reply.
+            if (background)
+                while (NpcBrain.Busy && epoch == Epoch)
+                    yield return null;
+            if (epoch != Epoch)
+                yield break;
+            string body = BuildBody(s, NpcRealWorld.WithWorld(messages));
+            string key = NpcMindsConfig.ApiKey;
+
+            for (int attempt = 0; ; attempt++)
+            {
+                var req = new UnityEngine.Networking.UnityWebRequest(NpcMindsConfig.Endpoint(), "POST");
+                req.uploadHandler = new UnityEngine.Networking.UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
+                req.downloadHandler = new UnityEngine.Networking.DownloadHandlerBuffer();
+                req.timeout = Mathf.Clamp(s.TimeoutSeconds, 5, 120);
+                req.SetRequestHeader("Content-Type", "application/json");
+                if (!string.IsNullOrEmpty(key))
+                    req.SetRequestHeader("Authorization", "Bearer " + key);
+                if (s.Provider == "OpenRouter")
+                {
+                    // Optional OpenRouter attribution headers
+                    req.SetRequestHeader("HTTP-Referer", "https://www.dfworkshop.net");
+                    req.SetRequestHeader("X-Title", "Daggerfall Unity - NPC Minds");
+                }
+
+                yield return req.SendWebRequest();
+
+                string text = req.downloadHandler != null ? req.downloadHandler.text : "";
+                long code = req.responseCode;
+                bool netError = req.isNetworkError;
+                string netMessage = req.error;
+                req.Dispose();
+
+                // Reason: the reply answers a world that a save load replaced; applying it would corrupt the new one.
+                if (epoch != Epoch)
+                {
+                    // #region agent log
+                    NpcHandover.Dbg("H12", "stale reply dropped (save loaded)", "{\"code\":" + code + "}");
+                    // #endregion
+                    yield break;
+                }
+
+                // Reason: one retry with a short back-off rides out a rate limit or a hiccup on the provider's side.
+                if (attempt == 0 && !netError && (code == 429 || code >= 500))
+                {
+                    // #region agent log
+                    NpcHandover.Dbg("H12", "retry after HTTP error", "{\"code\":" + code + "}");
+                    // #endregion
+                    float until = Time.realtimeSinceStartup + 2.5f;
+                    while (Time.realtimeSinceStartup < until && epoch == Epoch)
+                        yield return null;
+                    if (epoch != Epoch)
+                        yield break;
+                    continue;
+                }
+
+                if (netError)
+                {
+                    onError("Network error: " + netMessage);
+                    yield break;
+                }
+                if (code >= 400)
+                {
+                    onError(DescribeHttpError(code, text));
+                    yield break;
+                }
+
+                string content = ExtractContent(text);
+                if (string.IsNullOrEmpty(content))
+                    onError("Empty reply from model.");
+                else
+                    onReply(NpcRealWorld.Fix(content));
+                yield break;
+            }
+        }
+
+        static string BuildBody(NpcMindsSettings s, List<string[]> messages)
+        {
+            var sb = new StringBuilder();
+            sb.Append("{\"model\":").Append(Quote(s.Model));
+            sb.Append(",\"temperature\":").Append(Mathf.Clamp(s.Temperature, 0f, 2f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+            sb.Append(",\"max_tokens\":").Append(Mathf.Clamp(s.MaxTokens, 64, 2000));
+            sb.Append(",\"messages\":[");
+            for (int i = 0; i < messages.Count; i++)
+            {
+                if (i > 0)
+                    sb.Append(',');
+                sb.Append("{\"role\":").Append(Quote(messages[i][0]));
+                sb.Append(",\"content\":").Append(Quote(messages[i][1])).Append('}');
+            }
+            sb.Append("]}");
+            return sb.ToString();
+        }
+
+        static string ExtractContent(string json)
+        {
+            fsData data;
+            if (!fsJsonParser.Parse(json, out data).Succeeded || !data.IsDictionary)
+                return null;
+            fsData choices;
+            if (!data.AsDictionary.TryGetValue("choices", out choices) || !choices.IsList || choices.AsList.Count == 0)
+                return null;
+            fsData first = choices.AsList[0];
+            fsData message;
+            if (!first.IsDictionary || !first.AsDictionary.TryGetValue("message", out message) || !message.IsDictionary)
+                return null;
+            fsData content;
+            if (!message.AsDictionary.TryGetValue("content", out content) || !content.IsString)
+                return null;
+            return content.AsString;
+        }
+
+        static string DescribeHttpError(long code, string body)
+        {
+            string detail = "";
+            fsData data;
+            if (fsJsonParser.Parse(body ?? "", out data).Succeeded && data.IsDictionary)
+            {
+                fsData err;
+                if (data.AsDictionary.TryGetValue("error", out err))
+                {
+                    fsData msg;
+                    if (err.IsDictionary && err.AsDictionary.TryGetValue("message", out msg) && msg.IsString)
+                        detail = msg.AsString;
+                    else if (err.IsString)
+                        detail = err.AsString;
+                }
+            }
+
+            string hint = "";
+            if (code == 401) hint = " (check your API key)";
+            else if (code == 402) hint = " (no credits left on the account)";
+            else if (code == 404) hint = " (model name not found for this provider)";
+            else if (code == 429) hint = " (rate limited, wait a moment)";
+            return "HTTP " + code + hint + (detail.Length > 0 ? ": " + NpcProfileStore.Clip(detail, 120) : "");
+        }
+
+        public static string Quote(string s)
+        {
+            if (s == null)
+                return "\"\"";
+            var sb = new StringBuilder(s.Length + 8);
+            sb.Append('"');
+            foreach (char c in s)
+            {
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': break;
+                    case '\t': sb.Append("\\t"); break;
+                    default:
+                        if (c < 0x20)
+                            sb.Append("\\u").Append(((int)c).ToString("x4"));
+                        else
+                            sb.Append(c);
+                        break;
+                }
+            }
+            sb.Append('"');
+            return sb.ToString();
+        }
+    }
+}
