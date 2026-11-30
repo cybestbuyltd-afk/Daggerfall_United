@@ -1,108 +1,82 @@
-![image](https://github.com/Interkarma/daggerfall-unity/assets/10426244/4f176f9d-6332-47b3-a4d7-317ed8d6b38b)
+# Daggerfall United
 
-# What is Daggerfall Unity?
+Daggerfall United is an enhanced version of [Daggerfall Unity](https://github.com/Interkarma/daggerfall-unity). The same game, with mods built into the core instead of installed one by one. We keep folding more in, including mods of our own, and each one can be turned on or off from the launcher.
 
-Daggerfall Unity is an open source recreation of Daggerfall in the Unity engine created by [Daggerfall Workshop](http://www.dfworkshop.net).
+The program still calls itself Daggerfall Unity, so saves, settings, and the game files stay in the folder you already use.
 
-Experience the adventure and intrigue of Daggerfall with all of its original charm along with hundreds of fixes, quality of life enhancements, and extensive mod support.
+![Winter wilderness under the live sky, outside Gothway Garden](docs/images/world.png)
 
-## Classic Daggerfall Plus
+## What is already in the game
 
-+ Cross-platform without emulation (Windows/Linux/Mac)
-+ Retro graphics are boosted by modern engine and lighting
-+ High resolution widescreen with classic style
-+ Optionally play in retro mode 320x200 or 640x400 with VGA palettes
-+ Optionally overhaul the graphics and gameplay with mods
-+ Huge draw distances even without mods
-+ Smooth first-person controls
-+ Quality of life enhancements
-+ Extensive mod support with an active creator community
-+ Translation support via community mods
+Open **Advanced → Additionals** on the startup screen. Every addon has its own page and is on by default.
 
-# Get Daggerfall Unity
+![The Additionals tab, with the core addons listed](docs/images/additionals.png)
 
-Daggerfall Unity requires a free copy of DOS Daggerfall to run. This provides all necessary game assets such as textures, 3D models, and sound effects.
+### NPC Minds
 
-You can get a free copy of DOS Daggerfall from [Steam](https://store.steampowered.com/app/1812390/The_Elder_Scrolls_II_Daggerfall/) and a free copy of Daggerfall Unity from the [Releases](https://github.com/Interkarma/daggerfall-unity/releases) page. Then simply unzip the latest version of Daggerfall Unity to its own folder and point it to the DOS version. Daggerfall Unity will take care of everything else.
+Townsfolk can hold a real conversation, and the town keeps living while you are away: work, rumours, gifts, companions, and the society between visits. Nothing extra to install. Copy your OpenRouter or OpenAI key, then use **Paste AI key from clipboard**. The key stays on your computer. In game, **G** talks and **F10** opens the rest of the settings.
 
-Here are a couple of links with more detailed steps to help you get started using either Steam or a cross-platform process.
+![NPC Minds on the Additionals tab](docs/images/npc-minds.png)
 
-+ [Using Steam Release of Daggerfall with Daggerfall Unity](https://github.com/Interkarma/daggerfall-unity/wiki/Using-Steam-Release-of-Daggerfall-with-Daggerfall-Unity)
-+ [Installing Daggerfall Unity Cross Platform](https://github.com/Interkarma/daggerfall-unity/wiki/Installing-Daggerfall-Unity-Cross-Platform)
+### NPC Voices
 
-# System Requirements
+People speak with offline neural voices (Piper), on a monitor and in a headset. Hold **Tab**, the middle mouse button, or the off-hand trigger in VR, speak, and let go. On the HUD, Tab while you face someone opens the talk first.
 
-Daggerfall Unity has the following system requirements. Please note that optional mods may substantially increase system requirements or cause game to become less stable.
+![NPC Voices on the Additionals tab](docs/images/npc-voices.png)
 
-### Minimum
-* Operating system: Windows, Linux, MacOS
-* Processor: Intel i3 (Skylake) equivalent
-* Graphics: DirectX 11 capable with 1GB video memory and up-to-date drivers
-* Memory: 2GB system RAM
+### Live sky
 
-### Recommended
-* Operating system: Windows, Linux, MacOS
-* Processor: Intel i5 (Skylake) equivalent
-* Graphics: GTX 660 with 2GB video memory and up-to-date drivers
-* Memory: 4GB system RAM
+The sky is drawn live — clouds, haze, stars, and the hills and woods on the horizon — in the colours of Daggerfall's own sky. A headset always uses it. On a monitor it is on by default and can be switched off for the classic painted sky. The change applies at once.
 
-# Featured Mods
+![Live Sky on the Additionals tab](docs/images/live-sky.png)
 
-Daggerfall Unity has an active mod community with hundreds of incredible mods. It's impossible to feature them all, but here's a sampling of a few popular mods that represent a variety of mods the community has created. They range from graphical overhauls, to new quests, new guilds, adding new world areas, and changing game formulas and other behaviours.
+### Virtual reality
 
-## DREAM
+OpenVR play with a body dressed in the art of what you have equipped, weapon and body collision, and a render-scale slider. SteamVR starts only when VR is enabled. Classic VR keeps the game screen in front of you. Immersive VR uses 3D weapons and a wrist display. Hold both thumbsticks to switch.
 
-![image](https://github.com/Interkarma/daggerfall-unity/assets/10426244/6a424f3c-f7f1-4def-82e9-98b6486dfc21)
+### Hotkey Bar
 
-The Daggerfall Remaster Enchanted Art Mod (DREAM) upgrades game assets including sound, music, videos & all graphics found in the game. It goes beyond a restoration and additionally fixes the old quirks, bugs and increases variety/fidelity everywhere possible.
+[Macadaynu](https://www.nexusmods.com/daggerfallunity/mods/202)'s Hotkey Bar is built in. Keys **1** to **9** use a slot. Open the inventory or the spell book, point at an item or highlight a spell, and press a number to assign it. Hold **Shift** with the number for a shield or a left-hand weapon. Press **0** for position and the rest of its settings. Size, slot count, rows, and the framed slot pictures are on the Additionals page.
 
-[Link to DREAM on Nexus](https://www.nexusmods.com/daggerfallunity/mods/5)
+![Hotkey Bar on the Additionals tab](docs/images/hotkey-bar.png)
 
-## Quest Pack 1
+![The nine slots along the bottom of the screen](docs/images/hotkeys-in-game.png)
 
-![image](https://github.com/Interkarma/daggerfall-unity/assets/10426244/43688bd8-c3b0-42b5-bb64-066d6867ff66)
+### Custom Class Library
 
-This quest pack offers 195 original new quests for Daggerfall Unity, mostly for the game's guilds.
+**Saved Classes...** on the class list, and a prompt to keep a class you just made. The classes are stored as JSON next to your saves.
 
-[Link to Quest Pack 1 on Nexus](https://www.nexusmods.com/daggerfallunity/mods/2)
+### Stat Roll Helper
 
-## Archaeologists
+On the attribute screen: total, best, and an automatic roll toward a target you set. On the skills screen: reroll and minimum roll.
 
-![image](https://github.com/Interkarma/daggerfall-unity/assets/10426244/282aa3a9-1662-49d9-9319-a9358775ea33)
+### DREAM
 
-Enhance Daggerfall Unity gameplay by making language skills more viable and adding a new guild to the game, called "The Archaeologists Guild". Their mission is to delve into the history of Tamriel and they're interested in all creatures and races who have lived or still live there. Joining gives access to locator devices to aid in dungeon delving.
+When the DREAM packs are present, **DREAM Remaster** on the Additionals tab turns that art on. The packs are not part of this repository.
 
-[Link to Archaeologists on Nexus](https://www.nexusmods.com/daggerfallunity/mods/14)
+## More is on the way
 
-## World of Daggerfall Project
+The Additionals list is the place new work shows up. Further mods will be compiled into this same game, both community mods and ones we write, each with its own page. An installed `.dfmod` of the same name still wins, so a newer copy from Nexus is the one that runs.
 
-![image](https://github.com/Interkarma/daggerfall-unity/assets/10426244/c3909d99-9ce4-4c41-8aaf-ee7dce49a6d7)
+## Credits
 
-From the ashes of Daggerfall's past, experience the world of Daggerfall as originally envisioned. With glorious mountain tops that reach for the heavens, and countless new locations to explore.
+**The Elder Scrolls II: Daggerfall** is a game by Bethesda Softworks. Daggerfall United does not include its files. You need your own copy (the free release on [Steam](https://store.steampowered.com/app/1812390/The_Elder_Scrolls_II_Daggerfall/) is enough).
 
-[Link to World of Daggerfall Project on Nexus](https://www.nexusmods.com/daggerfallunity/mods/249)
+**Daggerfall Unity** is the open-source recreation this project is built on, by [Gavin Clayton (Interkarma)](https://github.com/Interkarma) and the contributors of [Daggerfall Workshop](http://www.dfworkshop.net/). It is released under the MIT license. The fixes, the mod support, and the engine this enhanced version stands on are their work. Follow the original project at [github.com/Interkarma/daggerfall-unity](https://github.com/Interkarma/daggerfall-unity).
 
-## Finding My Religion
+**The modders.** Almost everything extra in Daggerfall Unity exists because people publish mods. This build thanks that community, and names the work already folded in:
 
-![image](https://github.com/Interkarma/daggerfall-unity/assets/10426244/995ae53d-eb99-451f-942c-931dd31dc85c)
+- Hotkey Bar by Macadaynu
+- Custom Class Library and Stat Roll Helper, community mods now part of the core
+- DREAM, the Daggerfall Remaster Enchanted Art Mod, by King of Worms
+- Everyone else on the [Nexus](https://www.nexusmods.com/daggerfallunity) whose mods this version will keep taking in
 
-Finding My Religion is a multi-release visual and gameplay overhaul of Daggerfall's religions. The current release is "Detailed Temples", which decorates and redesigns the temples' according to the worshipped deity's sphere of influence. Julianos boasts a bigger library than others, Kynareth has an indoor garden, Mara has a birthing room and more. Each temple have been expanded downwards,  with priests' quarters and additional rooms for all service members. They also feature a crypt where people of importance have been buried.
+NPC Minds, NPC Voices, the VR body, the live sky, and the Additionals tab are our own additions on top of that foundation.
 
-[Link to Finding My Religion on Nexus](https://www.nexusmods.com/daggerfallunity/mods/344)
+## Play and build
 
-## Physical Combat And Armor Overhaul
+Point the game at a DOS Daggerfall install the first time it starts. Build notes for this source tree are in [SETUP_BUILD.md](SETUP_BUILD.md). Unity **2019.4.40f1**. The two large voice models (whisper and Piper) are stored with Git LFS.
 
-![image](https://github.com/Interkarma/daggerfall-unity/assets/10426244/35bc2fb2-5b3d-401d-b3cb-806a59241014)
+## License
 
-Instead of increasing chance to avoid an attack completely, armor now reduces the damage you take, based on the material as well as the type of attack. Skills now determine most of your chance to avoid attacks, including many more features.
-
-[Link to Physical Combat And Armor Overhaul on Nexus](https://www.nexusmods.com/daggerfallunity/mods/76)
-
-## Links
-
-+ [Daggerfall Unity Nexus](https://www.nexusmods.com/daggerfallunity) - *Discover more mods for Daggerfall Unity*
-+ [Lysandus' Tomb Discord](https://discord.gg/rn95kxPGpg) - *Join an active growing community*
-+ [Daggerfall Workshop](http://www.dfworkshop.net/) - *Follow the development of Daggerfall Unity*
-+ [Workshop Forums](http://forums.dfworkshop.net/) - *Join the forum community*
-+ [Reddit](https://www.reddit.com/r/daggerfallunity) - *Join the Daggerfall Unity subreddit*
-+ [Twitter](https://twitter.com/gav_clayton) - *Follow lead developer on Twitter for more news*
+Source code is MIT, copyright 2009–2023 Daggerfall Workshop. See [LICENSE](LICENSE). Daggerfall's own assets stay Bethesda's, and DREAM's art stays with its author.
