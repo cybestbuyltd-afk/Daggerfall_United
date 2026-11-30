@@ -339,6 +339,16 @@ namespace DaggerfallWorkshop
         public bool StatRollHelper { get; set; }
         /// <summary>Load the built-in DREAM remaster packs (StreamingAssets/Dream) under any user mods.</summary>
         public bool DreamGraphics { get; set; }
+        /// <summary>Which DREAM packs are loaded: 0 the remaster (StreamingAssets/Dream), 1 DREAM 90s (StreamingAssets/Dream90s).</summary>
+        public int DreamStyle { get; set; }
+        /// <summary>Load the built-in Daggerfall Enemy Expansion (StreamingAssets/EnemyExpansion); see BuiltInPacks.</summary>
+        public bool EnemyExpansion { get; set; }
+        /// <summary>With it, the DREAM art for the new enemies.</summary>
+        public bool EnemyExpansionDreamArt { get; set; }
+        /// <summary>Load the built-in Daggerfall Expanded Textures (StreamingAssets/ExpandedTextures); see BuiltInPacks.</summary>
+        public bool ExpandedTextures { get; set; }
+        /// <summary>With it, the DREAM art for the expanded textures.</summary>
+        public bool ExpandedTexturesDreamArt { get; set; }
         /// <summary>Run the built-in NPC Minds (AI conversation and the living town); see CoreMods.</summary>
         public bool NpcMindsEnabled { get; set; }
         /// <summary>Run the built-in NPC Voices (people speak out loud); see CoreMods.</summary>
@@ -587,6 +597,11 @@ namespace DaggerfallWorkshop
             CustomClassLibrary = GetBool(sectionEnhancements, "CustomClassLibrary");
             StatRollHelper = GetBool(sectionEnhancements, "StatRollHelper");
             DreamGraphics = GetBool(sectionEnhancements, "DreamGraphics");
+            DreamStyle = GetInt(sectionEnhancements, "DreamStyle", 0, 1);
+            EnemyExpansion = GetBool(sectionEnhancements, "EnemyExpansion");
+            EnemyExpansionDreamArt = GetBool(sectionEnhancements, "EnemyExpansionDreamArt");
+            ExpandedTextures = GetBool(sectionEnhancements, "ExpandedTextures");
+            ExpandedTexturesDreamArt = GetBool(sectionEnhancements, "ExpandedTexturesDreamArt");
             NpcMindsEnabled = GetBool(sectionEnhancements, "NpcMindsEnabled");
             NpcVoicesEnabled = GetBool(sectionEnhancements, "NpcVoicesEnabled");
             LiveSky = GetBool(sectionEnhancements, "LiveSky");
@@ -791,6 +806,11 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "CustomClassLibrary", CustomClassLibrary);
             SetBool(sectionEnhancements, "StatRollHelper", StatRollHelper);
             SetBool(sectionEnhancements, "DreamGraphics", DreamGraphics);
+            SetInt(sectionEnhancements, "DreamStyle", DreamStyle);
+            SetBool(sectionEnhancements, "EnemyExpansion", EnemyExpansion);
+            SetBool(sectionEnhancements, "EnemyExpansionDreamArt", EnemyExpansionDreamArt);
+            SetBool(sectionEnhancements, "ExpandedTextures", ExpandedTextures);
+            SetBool(sectionEnhancements, "ExpandedTexturesDreamArt", ExpandedTexturesDreamArt);
             SetBool(sectionEnhancements, "NpcMindsEnabled", NpcMindsEnabled);
             SetBool(sectionEnhancements, "NpcVoicesEnabled", NpcVoicesEnabled);
             SetBool(sectionEnhancements, "LiveSky", LiveSky);

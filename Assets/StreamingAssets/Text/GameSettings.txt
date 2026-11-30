@@ -24,9 +24,35 @@ addonEnabled,                                       Enabled
 addonEnabledInfo,                                   Turn this core addon on or off (default on).
 statRollTargetBelowMax,                             AUTO target below max
 statRollTargetBelowMaxInfo,                         Points below a perfect attribute roll for AUTO (0 = perfect).
-addonDream,                                         DREAM Remaster
-addonDreamInfo,                                     HD art and sound from the DREAM remaster built into the game. Applies on next launch.
-addonDreamBlurb,                                    Built-in DREAM packs (textures/sprites/paperdoll/weapons/sound). Restart after toggling.
+addonDream,                                         DREAM
+addonDreamInfo,                                     Remastered art and sound for the whole game. In high resolution or in the pixel style of the 90s.
+addonDreamBlurb,                                    DREAM by King of Worms: textures. sprites. paper doll. weapons. sound. music and videos. Remaster is the high resolution art. 90s is the same art in pixels close to the original game (set the three texture filters under Video to Point for it). A change made here counts for the game you start next.
+dreamStyle,                                         Style
+dreamStyleInfo,                                     Remaster: high resolution art. 90s: the same art as pixel art close to the original game.
+dreamStyleRemaster,                                 Remaster
+dreamStyle90s,                                      90s
+packsRemaster,                                      Remaster packs
+packs90s,                                           90s packs
+packsFiles,                                         Pack files
+packsFound,                                         {0} found
+packsMissing,                                       Not installed
+packsInfo,                                          The pack files this add-on needs. They are other people's work and do not come with the game itself.
+packsSettingsOff,                                   Turn this add-on on first.
+packsNextLaunch,                                    This change counts from the next start of the game.
+dreamBackgrounds,                                   Paper doll backgrounds
+dreamBackgroundsInfo,                               Options of the DREAM backgrounds behind your character: by climate. town. building and dungeon.
+addonEnemies,                                       Enemy Expansion
+addonEnemiesInfo,                                   Daggerfall Enemy Expansion by Kamer and Kab: a great variety of new enemies.
+addonEnemiesBlurb,                                  Adds many new enemies to dungeons and the wilds and changes some of the classic ones. A saved game keeps its new enemies only while this stays on. A change made here counts for the game you start next.
+enemiesDreamArt,                                    DREAM art for the new enemies
+enemiesDreamArtInfo,                                High resolution pictures for the new enemies by King of Worms. Off: the mod's own pictures in the style of the classic game (closer to the 90s look).
+enemiesSettings,                                    Enemy Expansion settings
+enemiesSettingsInfo,                                Options of the mod itself (troll respawn).
+addonTextures,                                      Expanded Textures
+addonTexturesInfo,                                  Daggerfall Expanded Textures by Ninelan-Ruinar: more variety in buildings and objects.
+addonTexturesBlurb,                                 New textures and models that give towns and interiors more variety by region and climate. Other mods build on it. A change made here counts for the game you start next.
+texturesDreamArt,                                   DREAM art for the expanded textures
+texturesDreamArtInfo,                               High resolution versions of the expanded textures by King of Worms and Zoran. Off: the textures the mod came with.
 addonVirtualReality,                                Virtual Reality
 addonVirtualRealityInfo,                            Headset play with body and collisions. Applies on next launch. SteamVR is started only while this is on.
 addonVirtualRealityBlurb,                           Headset play through SteamVR. Off: the game runs on the monitor and SteamVR is left alone. Restart after toggling Enabled.

@@ -56,9 +56,27 @@ OpenVR play with a body dressed in the art of what you have equipped, weapon and
 
 On the attribute screen: total, best, and an automatic roll toward a target you set. On the skills screen: reroll and minimum roll.
 
-### DREAM
+### DREAM, in two styles
 
-When the DREAM packs are present, **DREAM Remaster** under Built-in add-ons turns that art on. The packs are not part of this repository.
+When the DREAM packs are present, **DREAM** under Built-in add-ons turns that art and sound on, and **Style** picks between **Remaster** (high resolution) and **90s** (the same art as pixel art close to the original game). The options of the paper doll backgrounds are on the same page.
+
+![The DREAM page: on or off, and the style](docs/images/dream.png)
+
+### Enemy Expansion
+
+**Daggerfall Enemy Expansion** adds fifty new enemies to dungeons and the wilds. Its page turns it on or off, picks between the mod's own pictures and the DREAM art for them, and opens the mod's settings.
+
+![The Enemy Expansion page](docs/images/enemy-expansion.png)
+
+![A Skeletal Soldier, one of the new enemies, in Gothway Garden](docs/images/new-enemy.png)
+
+### Expanded Textures
+
+**Daggerfall Expanded Textures** gives buildings and interiors more variety by region and climate, with or without its DREAM art.
+
+![The Expanded Textures page](docs/images/expanded-textures.png)
+
+These three are other people's mods, loaded by the game itself from their own folders and in the load order their authors give. Their files are not part of this repository.
 
 ## More is on the way
 
@@ -74,7 +92,9 @@ The Built-in add-ons list is the place new work shows up. Further mods will be c
 
 - Hotkey Bar by Macadaynu
 - Custom Class Library and Stat Roll Helper, community mods now part of the core
-- DREAM, the Daggerfall Remaster Enchanted Art Mod, by King of Worms
+- DREAM and DREAM 90s, the Daggerfall Remaster Enchanted Art Mod, by King of Worms
+- Daggerfall Enemy Expansion by Kamer and Kab, with DREAM art by King of Worms
+- Daggerfall Expanded Textures by Ninelan-Ruinar, with DREAM art by King of Worms and Zoran
 - Everyone else on the [Nexus](https://www.nexusmods.com/daggerfallunity) whose mods this version will keep taking in
 
 NPC Minds, NPC Voices, the VR body, the live sky, and the start screen and settings window are our own additions on top of that foundation.
@@ -85,4 +105,4 @@ Point the game at a DOS Daggerfall install the first time it starts. Build notes
 
 ## License
 
-Source code is MIT, copyright 2009–2023 Daggerfall Workshop. See [LICENSE](LICENSE). Daggerfall's own assets stay Bethesda's, and DREAM's art stays with its author.
+Source code is MIT, copyright 2009–2023 Daggerfall Workshop. See [LICENSE](LICENSE). Daggerfall's own assets stay Bethesda's, and DREAM, Enemy Expansion and Expanded Textures stay with their authors.

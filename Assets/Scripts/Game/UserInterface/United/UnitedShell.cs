@@ -159,6 +159,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 other.Entry.Enabled = other.Group == page.Group;
                 other.Entry.Selected = other == page;
             }
+            FitEntries(page.Group);
             title.Text = page.Header;
             pageTitle.Text = page.Title;
             string text;
@@ -168,7 +169,29 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 OnPageChanged();
         }
 
-        /// <summary>Opens the next page of the list on show (Tab key).</summary>
+        // Reason: the list has room for eight entries of full height; a longer list gets lower entries, closer
+        // together, so it still ends above the footer
+        void FitEntries(string group)
+        {
+            int count = 0;
+            foreach (UnitedPage other in pages)
+                if (other.Group == group)
+                    count++;
+            const float room = 169f, tightGap = 2.4f;
+            float pitch = count <= 8 ? entryPitch : (room + tightGap) / count;
+            float height = count <= 8 ? entryHeight : pitch - tightGap;
+            int index = 0;
+            foreach (UnitedPage other in pages)
+            {
+                if (other.Group != group)
+                    continue;
+                other.Entry.Position = new Vector2(entryX - 12, entryY - 8 + index * pitch);
+                other.Entry.SetHeight(height);
+                index++;
+            }
+        }
+
+        /// <summary>Opens the next page of the list on show (Tab key).
         public void ShowNext()
         {
             if (Current == null)

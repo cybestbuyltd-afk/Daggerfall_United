@@ -3,6 +3,7 @@
 //
 // Notes:           Test help: "-uishot" on the command line saves pictures of the Additionals pages and quits.
 
+using System;
 using System.Collections;
 using System.IO;
 using System.Reflection;
@@ -50,6 +51,8 @@ namespace DaggerfallWorkshop.Game.Utility
         /// the real game (full screen when the settings say so), where this test no longer exists to close it.
         /// </summary>
         public const string MenuSwitch = "-uimenu";
+        /// <summary>With the main switch: no pictures; switches the built-in packs and logs what is loaded after each step.</summary>
+        public const string PacksSwitch = "-uipacks";
 
         IEnumerator Start()
         {
@@ -77,6 +80,14 @@ namespace DaggerfallWorkshop.Game.Utility
             AdvancedSettingsWindow window = new AdvancedSettingsWindow(DaggerfallUI.UIManager);
             DaggerfallUI.UIManager.PushWindow(window);
             yield return new WaitForSecondsRealtime(1f);
+
+            if (SceneControl.HasLaunchArg(PacksSwitch))
+            {
+                SwitchPacks(window);
+                yield return new WaitForSecondsRealtime(1f);
+                Application.Quit();
+                yield break;
+            }
 
             if (rows)
             {
@@ -136,6 +147,17 @@ namespace DaggerfallWorkshop.Game.Utility
                 if (!window.ShowCoreModSettings(titles[i]))
                     continue;
                 yield return Shot(Path.Combine(folder, "settings-" + titles[i].Replace(" ", "") + ".png"));
+                DaggerfallUI.UIManager.PopWindow();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+
+            // The settings the built-in packs bring along (DREAM backgrounds, Enemy Expansion)
+            string[] packs = { BuiltInPacks.DreamStyleFolder, BuiltInPacks.EnemiesFolder };
+            for (int i = 0; i < packs.Length; i++)
+            {
+                if (!window.ShowPackSettings(packs[i]))
+                    continue;
+                yield return Shot(Path.Combine(folder, "settings-" + packs[i] + ".png"));
                 DaggerfallUI.UIManager.PopWindow();
                 yield return new WaitForSecondsRealtime(0.3f);
             }
@@ -248,6 +270,55 @@ namespace DaggerfallWorkshop.Game.Utility
             typeof(AdvancedSettingsWindow).GetMethod("SaveButton_OnMouseClick", flags)
                 .Invoke(window, new object[] { null, Vector2.zero });
             Debug.Log("LaunchUiShot: rows changed " + changed + ", not changed " + stuck + ", Save changes pressed");
+        }
+
+        // Changes the built-in pack choices the way the pages do, presses Save changes after each step and logs
+        // the packs the game then holds; the last step puts every choice back as it was
+        static void SwitchPacks(AdvancedSettingsWindow window)
+        {
+            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            Func<string, object> field = name => typeof(AdvancedSettingsWindow).GetField(name, flags).GetValue(window);
+            HorizontalSlider style = (HorizontalSlider)field("addonDreamStyle");
+            Checkbox dream = (Checkbox)field("addonDreamEnabled");
+            Checkbox enemies = (Checkbox)field("addonEnemiesEnabled"), enemiesArt = (Checkbox)field("addonEnemiesDreamArt");
+            Checkbox textures = (Checkbox)field("addonTexturesEnabled"), texturesArt = (Checkbox)field("addonTexturesDreamArt");
+            int style0 = style.ScrollIndex;
+            bool dream0 = dream.IsChecked, enemies0 = enemies.IsChecked, enemiesArt0 = enemiesArt.IsChecked;
+            bool textures0 = textures.IsChecked, texturesArt0 = texturesArt.IsChecked;
+            MethodInfo save = typeof(AdvancedSettingsWindow).GetMethod("SaveButton_OnMouseClick", flags);
+            Action<string> step = what =>
+            {
+                save.Invoke(window, new object[] { null, Vector2.zero });
+                string list = string.Empty;
+                int count = 0;
+                foreach (Mod mod in ModManager.Instance.GetAllMods(true))
+                {
+                    if (!mod.IsBuiltIn || mod.IsCore)
+                        continue;
+                    list += (count++ > 0 ? " < " : "") + mod.Title;
+                }
+                Debug.Log("LaunchUiShot: packs, " + what + ": " + count + " loaded: " + list);
+            };
+
+            step("as the player has them");
+            style.ScrollIndex = 1 - style0;
+            step("other DREAM style");
+            enemies.IsChecked = false;
+            textures.IsChecked = false;
+            step("enemies and textures off");
+            enemies.IsChecked = true;
+            enemiesArt.IsChecked = false;
+            textures.IsChecked = true;
+            texturesArt.IsChecked = false;
+            dream.IsChecked = false;
+            step("enemies and textures on without DREAM art; DREAM off");
+            style.ScrollIndex = style0;
+            dream.IsChecked = dream0;
+            enemies.IsChecked = enemies0;
+            enemiesArt.IsChecked = enemiesArt0;
+            textures.IsChecked = textures0;
+            texturesArt.IsChecked = texturesArt0;
+            step("back as the player had them");
         }
 
         static IEnumerator Shot(string path)

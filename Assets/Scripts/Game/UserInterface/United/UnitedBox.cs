@@ -85,6 +85,15 @@ namespace DaggerfallWorkshop.Game.UserInterface
             marker.Enabled = false;
         }
 
+        /// <summary>Changes the height of the button; its picture shrinks with it.</summary>
+        public void SetHeight(float height)
+        {
+            Size = new Vector2(Size.x, height);
+            float side = Mathf.Min(15f, height - 2f);
+            icon.Size = new Vector2(side, side);
+            icon.Position = new Vector2(5, (height - side) * 0.5f);
+        }
+
         public override void Draw()
         {
             if (!Enabled)

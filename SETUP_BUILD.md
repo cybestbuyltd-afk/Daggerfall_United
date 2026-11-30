@@ -64,9 +64,20 @@ notes below and in the code is the same list.)
 - Standalone VR devices: **None, then OpenVR** (`boot.config`: `vr-device-list=None,OpenVR`). The game starts on the monitor and SteamVR is not touched; `VRSession` loads the OpenVR device itself only when VR is on (Additionals > Virtual Reality > Enabled, or `-vrmode openvr` / `-vr`). With OpenVR first, Unity started SteamVR on every launch, also with VR off. The OpenVR desktop package supplies `openvr_api.dll`. The Desktop shortcut passes no VR switch any more (it used to pass `-vrmode openvr`, which forced VR on with the box off), so the Enabled box alone decides; `-vrmode openvr` / `-vr` still force one run into VR and `-vrmode None` / `-novr` onto the monitor.
 - Equipped item pictures are drawn on the body and gauntlets.
 
-### DREAM Remaster
-- Setting: `[Enhancements] DreamGraphics`. The packs are read from `Build\DaggerfallUnity_Data\StreamingAssets\Dream`,
-  a folder that exists only in `Build` (placed by hand, personal use only) - a deploy must never mirror-delete it.
+### DREAM (Remaster and 90s), Enemy Expansion, Expanded Textures: built-in packs
+- Settings: `[Enhancements] DreamGraphics`, `DreamStyle` (0 Remaster, 1 90s), `EnemyExpansion`,
+  `EnemyExpansionDreamArt`, `ExpandedTextures`, `ExpandedTexturesDreamArt`; all on their Built-in add-ons pages.
+- The pack files are read from `Build\DaggerfallUnity_Data\StreamingAssets\Dream`, `Dream90s`, `EnemyExpansion`
+  and `ExpandedTextures`. These folders exist only in `Build` (third-party work, personal use only) - a deploy
+  must never mirror-delete them. `Dream` was placed by hand; the other three, with the presets and spell icons
+  that come with them, are put there by
+  `powershell -ExecutionPolicy Bypass -File tools\install_builtin_packs.ps1` (from `mods download\90s`; run it
+  again after a new download, it copies only what changed and deletes nothing).
+- How they are loaded and ordered: `CORE_ADDONS.md`, "Built-in packs".
+- Check in the running game: `tools\run_core_test.ps1 -Visible -Switches "-continue -packcheck"` (see the switch table).
+- Known lines in `Player.log` that are not faults of this build: two `[DETCustomRuntimeMaterials]` errors at
+  start (the mod's holder object tests its name with capitals, its title is written without) and
+  `Could not find vanilla background` (DREAM backgrounds, before a character is loaded).
 
 ### NPC Minds and NPC Voices (built in)
 - Both mods are compiled into the game: nothing to install, both on by default
@@ -137,11 +148,14 @@ Switches for unattended test runs (results are read from `Player.log`):
 | `-skipsetup` | goes straight to the main menu even when the options screen is set to show |
 | `-continue` | loads the most recent saved game from the main menu |
 | `-windowed` | 1280x720 window whatever the settings say |
-| `-uishot` | saves pictures to `UiShots` in the data folder, then quits: `title.png` (start menu), `page-N.png` (settings pages), `page-0-hover.png`, `page-0-scrolled.png`, `mods.png`, `keybindings.png`, `modlist.png`, `additionals-N.png` (add-on pages), `settings-*.png` (both NPC settings windows). The AI key is shown as "Saved". Changes no settings file. Needs the start screen: run without `-skipsetup` |
+| `-uishot` | saves pictures to `UiShots` in the data folder, then quits: `title.png` (start menu), `page-N.png` (settings pages), `page-0-hover.png`, `page-0-scrolled.png`, `mods.png`, `keybindings.png`, `modlist.png`, `additionals-N.png` (add-on pages), `settings-*.png` (both NPC settings windows, DREAM backgrounds, Enemy Expansion). The AI key is shown as "Saved". Changes no settings file. Needs the start screen: run without `-skipsetup` |
 | `-uishot -uitoggle` | no pictures: flips every box and moves every slider of the Additionals tab, closes the window with Close, quits |
 | `-uishot -uiclick` | no pictures: clicks every box and moves every slider, then quits without Close (checks that changes save at once) |
 | `-uishot -uimenu` | no pictures: presses the five settings entries of the start menu and logs the page each one opened ("LaunchUiShot: menu entry N -> header / page"). Changes nothing. Play and Exit are not pressed |
 | `-uishot -uirows` | no pictures: clicks every On/Off and every choice line of every page the way the mouse does, presses Save changes, quits (`Player.log`: "LaunchUiShot: rows changed N, not changed M"). Like the two above it changes the real settings: back up `settings.ini`, `settings.bak`, `settings.keep`, `DaggerfallVR.json`, `StatRollHelper\settings.json` and `Mods\GameData` first and put them back after |
+| `-uishot -uipacks` | no pictures: on the start screen switches the DREAM style, turns Enemy Expansion and Expanded Textures off and on, presses Save changes after each step and logs the packs then loaded ("LaunchUiShot: packs, ..."); the last step puts the choices back. It rewrites `settings.ini`: guard the settings as for `-uirows` |
+| `-packcheck` | with `-continue`: after the save is loaded logs "Pack check: ..." lines - every built-in pack in load order with the files it supplies and the ones a higher pack overrides, the number of enemies and the names of new ones, the size of one wall texture and the pack it comes from, one new enemy placed in front of the player - saves `UiShots/pack-view.png` and `pack-enemy.png`, quits. Nothing is saved |
+| `-packcheck -packswap` | the same, but first changes to the other DREAM style the way the start screen does (packs let go and loaded again before the game starts its mods). The setting is changed in memory: guard the settings |
 | `-worldshot` | with `-continue`: after the save is loaded, saves six pictures of the view (level, up 25, up 60; classic sky and live sky) to `UiShots`, then quits |
 | `-vrskytest` | shows the live sky on a monitor whatever the Live Sky setting says |
 | `-hotkeyshot` | with `-continue`: after the save is loaded, presses slot 1 and saves `UiShots/hotkey-bar.png`, then quits |

@@ -12,7 +12,6 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         // Per-addon enable (defaults on via settings.ini / defaults.ini)
         Checkbox addonCustomClassLibraryEnabled;
         Checkbox addonStatRollHelperEnabled;
-        Checkbox addonDreamEnabled;
         Checkbox addonVrEnabled;
         Checkbox addonVrShowBody;
         Checkbox addonVrWeaponCollision;
@@ -36,6 +35,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             BuildNpcVoicesPage();
             BuildLiveSkyPage();
             BuildHotkeyBarPage();
+            BuildEnemyExpansionPage();
+            BuildExpandedTexturesPage();
             WatchAdditionals();
         }
 
@@ -61,14 +62,15 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 addonCustomClassLibraryEnabled, addonStatRollHelperEnabled, addonDreamEnabled, addonVrEnabled,
                 addonVrShowBody, addonVrWeaponCollision, addonVrBodyCollision, addonNpcMindsEnabled, addonNpcVoicesEnabled,
                 addonLiveSkyEnabled, addonLiveSkyLand,
-                addonHotkeyBarEnabled, addonHotkeyShow, addonHotkeyPictures
+                addonHotkeyBarEnabled, addonHotkeyShow, addonHotkeyPictures,
+                addonEnemiesEnabled, addonEnemiesDreamArt, addonTexturesEnabled, addonTexturesDreamArt
             };
             foreach (Checkbox box in boxes)
             {
                 if (box != null)
                     box.OnToggleState += MarkAdditionalsChanged;
             }
-            HorizontalSlider[] sliders = { addonStatRollTargetBelowMax, addonVrRenderScale, addonHotkeySize, addonHotkeySlots, addonHotkeyRows };
+            HorizontalSlider[] sliders = { addonStatRollTargetBelowMax, addonVrRenderScale, addonHotkeySize, addonHotkeySlots, addonHotkeyRows, addonDreamStyle };
             foreach (HorizontalSlider slider in sliders)
             {
                 if (slider != null)
@@ -122,12 +124,6 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             AddNote(GetText("addonVirtualRealityBlurb"));
         }
 
-        void BuildDreamPage()
-        {
-            addonDreamEnabled = BeginAddonPage("addonDream", "gem", DaggerfallUnity.Settings.DreamGraphics);
-            AddNote(GetText("addonDreamBlurb"));
-        }
-
         void SaveAdditionalsSettings()
         {
             if (addonCustomClassLibraryEnabled != null)
@@ -136,8 +132,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             if (addonStatRollHelperEnabled != null)
                 DaggerfallUnity.Settings.StatRollHelper = addonStatRollHelperEnabled.IsChecked;
 
-            if (addonDreamEnabled != null)
-                DaggerfallUnity.Settings.DreamGraphics = addonDreamEnabled.IsChecked;
+            SavePackSettings();
 
             if (addonStatRollTargetBelowMax != null)
             {

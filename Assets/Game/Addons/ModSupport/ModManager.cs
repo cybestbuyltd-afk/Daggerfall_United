@@ -166,28 +166,24 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             CoreMods.Register(mods, title => GetModIndex(title) >= 0);
         }
 
-        /// <summary>Folder under StreamingAssets holding the built-in DREAM remaster packs.</summary>
-        public const string BuiltInPacksFolder = "Dream";
+        // The packs asked for when they were last loaded; see BuiltInPacks.Signature
+        string builtInPacksLoaded = string.Empty;
 
         /// <summary>
-        /// Loads the built-in remaster packs as the lowest layer of the load order, so the game uses their art
-        /// and sound by default and any installed mod still overrides them.
+        /// Loads the built-in packs (see <see cref="BuiltInPacks"/>) as the lowest layers of the load order, so
+        /// the game uses their art, sound and enemies by default and any installed mod still overrides them.
         /// </summary>
         private void LoadBuiltInPacks()
         {
-            string directory = Path.Combine(Application.streamingAssetsPath, BuiltInPacksFolder);
-            if (!DaggerfallUnity.Settings.DreamGraphics || !Directory.Exists(directory))
-                return;
-
-            string[] files = Directory.GetFiles(directory, "*" + MODEXTENSION, SearchOption.TopDirectoryOnly);
-            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            List<string> files = BuiltInPacks.WantedFiles();
+            builtInPacksLoaded = BuiltInPacks.Signature(files);
             int loaded = 0;
-            for (int i = 0; i < files.Length; i++)
+            for (int i = 0; i < files.Count; i++)
             {
                 AssetBundle ab;
                 if (!LoadModAssetBundle(files[i], out ab))
                     continue;
-                Mod mod = new Mod(GetModNameFromPath(files[i]), directory, ab);
+                Mod mod = new Mod(GetModNameFromPath(files[i]), Path.GetDirectoryName(files[i]), ab);
                 // Reason: the same pack installed as a normal mod already gives its assets; loading it twice clashes
                 if (GetModIndex(mod.Title) >= 0)
                 {
@@ -196,11 +192,38 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 }
                 mod.Enabled = true;
                 mod.IsBuiltIn = true;
-                mod.LoadPriority = -files.Length + i;
+                mod.LoadPriority = -files.Count + i;
                 mods.Add(mod);
                 loaded++;
             }
-            Debug.LogFormat("ModManager - built-in DREAM packs loaded: {0}", loaded);
+            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4})", loaded, files.Count,
+                !DaggerfallUnity.Settings.DreamGraphics ? "off" : BuiltInPacks.DreamStyleFolder,
+                DaggerfallUnity.Settings.EnemyExpansion ? "on" : "off", DaggerfallUnity.Settings.ExpandedTextures ? "on" : "off");
+        }
+
+        /// <summary>
+        /// Brings the loaded built-in packs in line with the settings after they were changed on the start screen.
+        /// </summary>
+        /// <returns>False when the game has already started its mods: the change then counts from the next launch.</returns>
+        public bool ReloadBuiltInPacks()
+        {
+            if (BuiltInPacks.Signature(BuiltInPacks.WantedFiles()) == builtInPacksLoaded)
+                return true;
+            // Reason: once the mods' code is running, art already handed out and enemies already registered
+            // cannot be taken back
+            if (alreadyStartedInit)
+                return false;
+
+            for (int i = mods.Count - 1; i >= 0; i--)
+            {
+                // Reason: the start screen is already using things from these packs (its music, the mouse
+                // pointer); they must stay alive until the game itself starts, so only the pack file is let go
+                if (mods[i].IsBuiltIn && !mods[i].IsCore)
+                    UnloadMod(mods[i].Title, false);
+            }
+            LoadBuiltInPacks();
+            SortMods();
+            return true;
         }
 
         #endregion
