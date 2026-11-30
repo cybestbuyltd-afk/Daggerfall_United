@@ -37,6 +37,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             BuildHotkeyBarPage();
             BuildEnemyExpansionPage();
             BuildExpandedTexturesPage();
+            BuildRealGrassPage();
             WatchAdditionals();
         }
 
@@ -63,7 +64,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 addonVrShowBody, addonVrWeaponCollision, addonVrBodyCollision, addonNpcMindsEnabled, addonNpcVoicesEnabled,
                 addonLiveSkyEnabled, addonLiveSkyLand,
                 addonHotkeyBarEnabled, addonHotkeyShow, addonHotkeyPictures,
-                addonEnemiesEnabled, addonEnemiesDreamArt, addonTexturesEnabled, addonTexturesDreamArt
+                addonEnemiesEnabled, addonEnemiesDreamArt, addonTexturesEnabled, addonTexturesDreamArt,
+                addonGrassEnabled
             };
             foreach (Checkbox box in boxes)
             {

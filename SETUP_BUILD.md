@@ -64,14 +64,14 @@ notes below and in the code is the same list.)
 - Standalone VR devices: **None, then OpenVR** (`boot.config`: `vr-device-list=None,OpenVR`). The game starts on the monitor and SteamVR is not touched; `VRSession` loads the OpenVR device itself only when VR is on (Additionals > Virtual Reality > Enabled, or `-vrmode openvr` / `-vr`). With OpenVR first, Unity started SteamVR on every launch, also with VR off. The OpenVR desktop package supplies `openvr_api.dll`. The Desktop shortcut passes no VR switch any more (it used to pass `-vrmode openvr`, which forced VR on with the box off), so the Enabled box alone decides; `-vrmode openvr` / `-vr` still force one run into VR and `-vrmode None` / `-novr` onto the monitor.
 - Equipped item pictures are drawn on the body and gauntlets.
 
-### DREAM (Remaster and 90s), Enemy Expansion, Expanded Textures: built-in packs
+### DREAM (Remaster and 90s), Enemy Expansion, Expanded Textures, Real Grass: built-in packs
 - Settings: `[Enhancements] DreamGraphics`, `DreamStyle` (0 Remaster, 1 90s), `EnemyExpansion`,
-  `EnemyExpansionDreamArt`, `ExpandedTextures`, `ExpandedTexturesDreamArt`; all on their Built-in add-ons pages.
-- The pack files are read from `Build\DaggerfallUnity_Data\StreamingAssets\Dream`, `Dream90s`, `EnemyExpansion`
-  and `ExpandedTextures`. These folders exist only in `Build` (third-party work, personal use only) - a deploy
-  must never mirror-delete them. `Dream` was placed by hand; the other three, with the presets and spell icons
+  `EnemyExpansionDreamArt`, `ExpandedTextures`, `ExpandedTexturesDreamArt`, `RealGrass`; all on their Built-in add-ons pages.
+- The pack files are read from `Build\DaggerfallUnity_Data\StreamingAssets\Dream`, `Dream90s`, `EnemyExpansion`,
+  `ExpandedTextures` and `RealGrass`. These folders exist only in `Build` (third-party work, personal use only) - a deploy
+  must never mirror-delete them. `Dream` was placed by hand; the others, with the presets and spell icons
   that come with them, are put there by
-  `powershell -ExecutionPolicy Bypass -File tools\install_builtin_packs.ps1` (from `mods download\90s`; run it
+  `powershell -ExecutionPolicy Bypass -File tools\install_builtin_packs.ps1` (from `mods download`; run it
   again after a new download, it copies only what changed and deletes nothing).
 - How they are loaded and ordered: `CORE_ADDONS.md`, "Built-in packs".
 - Check in the running game: `tools\run_core_test.ps1 -Visible -Switches "-continue -packcheck"` (see the switch table).

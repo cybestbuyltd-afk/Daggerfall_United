@@ -76,7 +76,13 @@ When the DREAM packs are present, **DREAM** under Built-in add-ons turns that ar
 
 ![The Expanded Textures page](docs/images/expanded-textures.png)
 
-These three are other people's mods, loaded by the game itself from their own folders and in the load order their authors give. Their files are not part of this repository.
+### Real Grass
+
+**Real Grass** puts grass, flowers and water plants on the ground outdoors. They follow the climate and the season. Its page turns it on or off and opens the mod's own settings: style, density, colours and how far the grass is drawn. The default draws grass with the grass shader, which stays still in VR; the billboard option turns to face the camera.
+
+![The Real Grass page](docs/images/real-grass.png)
+
+These are other people's mods, loaded by the game itself from their own folders and in the load order their authors give. Their files are not part of this repository.
 
 ## More is on the way
 
@@ -95,6 +101,7 @@ The Built-in add-ons list is the place new work shows up. Further mods will be c
 - DREAM and DREAM 90s, the Daggerfall Remaster Enchanted Art Mod, by King of Worms
 - Daggerfall Enemy Expansion by Kamer and Kab, with DREAM art by King of Worms
 - Daggerfall Expanded Textures by Ninelan-Ruinar, with DREAM art by King of Worms and Zoran
+- Real Grass by Uncanny_Valley and TheLacus
 - Everyone else on the [Nexus](https://www.nexusmods.com/daggerfallunity) whose mods this version will keep taking in
 
 NPC Minds, NPC Voices, the VR body, the live sky, and the start screen and settings window are our own additions on top of that foundation.
@@ -105,4 +112,4 @@ Point the game at a DOS Daggerfall install the first time it starts. Build notes
 
 ## License
 
-Source code is MIT, copyright 2009–2023 Daggerfall Workshop. See [LICENSE](LICENSE). Daggerfall's own assets stay Bethesda's, and DREAM, Enemy Expansion and Expanded Textures stay with their authors.
+Source code is MIT, copyright 2009–2023 Daggerfall Workshop. See [LICENSE](LICENSE). Daggerfall's own assets stay Bethesda's, and DREAM, Enemy Expansion, Expanded Textures and Real Grass stay with their authors.

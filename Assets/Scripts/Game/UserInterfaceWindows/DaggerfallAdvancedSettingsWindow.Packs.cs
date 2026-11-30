@@ -17,6 +17,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox addonEnemiesDreamArt;
         Checkbox addonTexturesEnabled;
         Checkbox addonTexturesDreamArt;
+        Checkbox addonGrassEnabled;
 
         void BuildDreamPage()
         {
@@ -48,6 +49,15 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             addonTexturesDreamArt = AddCheckbox("texturesDreamArt", settings.ExpandedTexturesDreamArt);
             AddPackFiles("packsFiles", BuiltInPacks.TexturesFolder);
             AddNote(GetText("addonTexturesBlurb"));
+        }
+
+        void BuildRealGrassPage()
+        {
+            addonGrassEnabled = BeginAddonPage("addonGrass", "grass", DaggerfallUnity.Settings.RealGrass);
+            AddPackFiles("packsFiles", BuiltInPacks.GrassFolder);
+            AddLink(GetText("grassSettings"), GetInfo("grassSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.GrassFolder));
+            AddNote(GetText("addonGrassBlurb"));
         }
 
         /// <summary>A line that tells whether the files of a pack folder are there ("14 found" / "Not installed").</summary>
@@ -113,6 +123,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 settings.ExpandedTextures = addonTexturesEnabled.IsChecked;
                 settings.ExpandedTexturesDreamArt = addonTexturesDreamArt.IsChecked;
             }
+            if (addonGrassEnabled != null)
+                settings.RealGrass = addonGrassEnabled.IsChecked;
             ApplyPackSettings();
         }
 

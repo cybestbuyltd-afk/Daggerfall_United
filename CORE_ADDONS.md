@@ -17,8 +17,9 @@ Each add-on has its own page: **Enable ...** (default on) + that add-on's settin
 | Hotkey Bar | `HotkeyBarEnabled` | show, slot pictures, size, slots, rows |
 | Enemy Expansion | `EnemyExpansion` | DREAM art `EnemyExpansionDreamArt`; the mod's own settings |
 | Expanded Textures | `ExpandedTextures` | DREAM art `ExpandedTexturesDreamArt` |
+| Real Grass | `RealGrass` | the mod's own settings (style, density, colours, distance) |
 
-The first eight are code compiled into the game. DREAM, Enemy Expansion and Expanded Textures are **built-in
+The first eight are code compiled into the game. DREAM, Enemy Expansion, Expanded Textures and Real Grass are **built-in
 packs**: `.dfmod` files other people made, which the game loads by itself from a folder of its own.
 
 ## Built-in packs
@@ -29,11 +30,12 @@ loads them under every installed mod (negative load priority, not shown in the m
 | Folder under `StreamingAssets` | Holds | Loaded when |
 |---|---|---|
 | `ExpandedTextures` | `daggerfall expanded textures.dfmod`, `... - dream.dfmod` | `ExpandedTextures`; the `- dream` file only with `ExpandedTexturesDreamArt` |
+| `RealGrass` | `realgrass.dfmod` | `RealGrass` |
 | `EnemyExpansion` | `daggerfall enemy expansion.dfmod`, `... - dream.dfmod` | `EnemyExpansion`; the `- dream` file only with `EnemyExpansionDreamArt` |
 | `Dream` | the 13 DREAM remaster packs | `DreamGraphics` and `DreamStyle=0` |
 | `Dream90s` | the 13 DREAM 90s packs + its mod compatibility patch | `DreamGraphics` and `DreamStyle=1` |
 
-- Order, lowest first: Expanded Textures, its DREAM art, Enemy Expansion, its DREAM art, then the DREAM packs in
+- Order, lowest first: Expanded Textures, its DREAM art, Real Grass, Enemy Expansion, its DREAM art, then the DREAM packs in
   the order of the author's load order list (HUD & MENU ... TEXTURES, the compatibility patch last). A later pack
   wins where two hold the same file.
 - The two DREAM styles hold the same file names and the same scripts, so only one of them is ever loaded.

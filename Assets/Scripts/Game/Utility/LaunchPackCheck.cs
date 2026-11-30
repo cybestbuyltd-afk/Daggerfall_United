@@ -2,7 +2,7 @@
 // License:         MIT License (http://www.opensource.org/licenses/mit-license.php)
 //
 // Notes:           Test help: "-packcheck" on the command line (with "-continue") reports in Player.log what the
-//                  built-in packs really gave the running game, saves two pictures and quits.
+//                  built-in packs really gave the running game, saves pictures and quits.
 
 using System;
 using System.Collections;
@@ -32,6 +32,7 @@ namespace DaggerfallWorkshop.Game.Utility
         public const string SwapSwitch = "-packswap";
 
         bool loaded;
+        float lookPitch = float.NaN;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
@@ -78,6 +79,15 @@ namespace DaggerfallWorkshop.Game.Utility
 
             ReportPacks();
             int[] custom = ReportEnemies();
+            ReportGrass();
+
+            // Ground cover is underfoot; the view has to tilt down to show it
+            lookPitch = 50f;
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder, "pack-grass.png"));
+            yield return new WaitForSecondsRealtime(0.6f);
+            lookPitch = float.NaN;
 
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, "pack-view.png"));
             yield return new WaitForSecondsRealtime(0.8f);
@@ -93,6 +103,36 @@ namespace DaggerfallWorkshop.Game.Utility
 
             Debug.Log("Pack check: done");
             Application.Quit();
+        }
+
+        // Reason: the game only turns the view from mouse input, which an unattended window never gets
+        void LateUpdate()
+        {
+            if (float.IsNaN(lookPitch) || !GameManager.HasInstance || !GameManager.Instance.MainCamera)
+                return;
+            Transform view = GameManager.Instance.MainCamera.transform;
+            Vector3 angles = view.localEulerAngles;
+            view.localEulerAngles = new Vector3(lookPitch, angles.y, angles.z);
+        }
+
+        // The detail layers on the ground the player stands on: Real Grass writes these when it is running
+        static void ReportGrass()
+        {
+            Transform player = GameManager.Instance.StreamingWorld.PlayerTerrainTransform;
+            Terrain terrain = player != null ? player.GetComponentInChildren<Terrain>() : null;
+            DetailPrototype[] details = terrain != null && terrain.terrainData != null ? terrain.terrainData.detailPrototypes : null;
+            if (details == null || details.Length == 0)
+            {
+                Debug.Log("Pack check: terrain details none");
+                return;
+            }
+            string names = string.Empty;
+            for (int i = 0; i < details.Length; i++)
+            {
+                UnityEngine.Object proto = details[i].prototype != null ? (UnityEngine.Object)details[i].prototype : details[i].prototypeTexture;
+                names += " " + (proto != null ? proto.name : "?");
+            }
+            Debug.LogFormat("Pack check: terrain details {0}:{1}", details.Length, names);
         }
 
         // Each built-in pack, lowest first: how many files it holds and how many of them the game takes from it

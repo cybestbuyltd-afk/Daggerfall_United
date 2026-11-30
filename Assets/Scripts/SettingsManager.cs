@@ -349,6 +349,8 @@ namespace DaggerfallWorkshop
         public bool ExpandedTextures { get; set; }
         /// <summary>With it, the DREAM art for the expanded textures.</summary>
         public bool ExpandedTexturesDreamArt { get; set; }
+        /// <summary>Load the built-in Real Grass (StreamingAssets/RealGrass); see BuiltInPacks.</summary>
+        public bool RealGrass { get; set; }
         /// <summary>Run the built-in NPC Minds (AI conversation and the living town); see CoreMods.</summary>
         public bool NpcMindsEnabled { get; set; }
         /// <summary>Run the built-in NPC Voices (people speak out loud); see CoreMods.</summary>
@@ -602,6 +604,7 @@ namespace DaggerfallWorkshop
             EnemyExpansionDreamArt = GetBool(sectionEnhancements, "EnemyExpansionDreamArt");
             ExpandedTextures = GetBool(sectionEnhancements, "ExpandedTextures");
             ExpandedTexturesDreamArt = GetBool(sectionEnhancements, "ExpandedTexturesDreamArt");
+            RealGrass = GetBool(sectionEnhancements, "RealGrass");
             NpcMindsEnabled = GetBool(sectionEnhancements, "NpcMindsEnabled");
             NpcVoicesEnabled = GetBool(sectionEnhancements, "NpcVoicesEnabled");
             LiveSky = GetBool(sectionEnhancements, "LiveSky");
@@ -811,6 +814,7 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "EnemyExpansionDreamArt", EnemyExpansionDreamArt);
             SetBool(sectionEnhancements, "ExpandedTextures", ExpandedTextures);
             SetBool(sectionEnhancements, "ExpandedTexturesDreamArt", ExpandedTexturesDreamArt);
+            SetBool(sectionEnhancements, "RealGrass", RealGrass);
             SetBool(sectionEnhancements, "NpcMindsEnabled", NpcMindsEnabled);
             SetBool(sectionEnhancements, "NpcVoicesEnabled", NpcVoicesEnabled);
             SetBool(sectionEnhancements, "LiveSky", LiveSky);

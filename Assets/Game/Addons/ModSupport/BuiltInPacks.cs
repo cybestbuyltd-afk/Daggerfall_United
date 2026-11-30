@@ -5,6 +5,7 @@
 //   Dream90s          DREAM 90s (the same art, pixelated)   [Enhancements] DreamGraphics + DreamStyle=1
 //   EnemyExpansion    Daggerfall Enemy Expansion            [Enhancements] EnemyExpansion (+ EnemyExpansionDreamArt)
 //   ExpandedTextures  Daggerfall Expanded Textures          [Enhancements] ExpandedTextures (+ ExpandedTexturesDreamArt)
+//   RealGrass         Real Grass                            [Enhancements] RealGrass
 //
 // The packs themselves are other people's work and are not part of the source tree; a folder that is missing or
 // empty simply gives nothing.
@@ -21,6 +22,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         public const string Dream90sFolder = "Dream90s";
         public const string EnemiesFolder = "EnemyExpansion";
         public const string TexturesFolder = "ExpandedTextures";
+        public const string GrassFolder = "RealGrass";
 
         /// <summary>Values of [Enhancements] DreamStyle.</summary>
         public const int StyleRemaster = 0, Style90s = 1;
@@ -63,6 +65,8 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             SettingsManager settings = DaggerfallUnity.Settings;
             if (settings.ExpandedTextures)
                 AddModWithArt(wanted, TexturesFolder, settings.ExpandedTexturesDreamArt);
+            if (settings.RealGrass)
+                wanted.AddRange(FilesOf(GrassFolder));
             if (settings.EnemyExpansion)
                 AddModWithArt(wanted, EnemiesFolder, settings.EnemyExpansionDreamArt);
             if (settings.DreamGraphics)

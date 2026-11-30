@@ -152,7 +152,7 @@ namespace DaggerfallWorkshop.Game.Utility
             }
 
             // The settings the built-in packs bring along (DREAM backgrounds, Enemy Expansion)
-            string[] packs = { BuiltInPacks.DreamStyleFolder, BuiltInPacks.EnemiesFolder };
+            string[] packs = { BuiltInPacks.DreamStyleFolder, BuiltInPacks.EnemiesFolder, BuiltInPacks.GrassFolder };
             for (int i = 0; i < packs.Length; i++)
             {
                 if (!window.ShowPackSettings(packs[i]))

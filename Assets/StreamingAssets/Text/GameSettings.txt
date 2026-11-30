@@ -53,6 +53,11 @@ addonTexturesInfo,                                  Daggerfall Expanded Textures
 addonTexturesBlurb,                                 New textures and models that give towns and interiors more variety by region and climate. Other mods build on it. A change made here counts for the game you start next.
 texturesDreamArt,                                   DREAM art for the expanded textures
 texturesDreamArtInfo,                               High resolution versions of the expanded textures by King of Worms and Zoran. Off: the textures the mod came with.
+addonGrass,                                         Real Grass
+addonGrassInfo,                                     Ground cover by Uncanny_Valley and TheLacus: grass flowers and water plants.
+addonGrassBlurb,                                    Grass and small plants on the ground outdoors. It changes with the climate and the season. Style density colours and distance are under Real Grass settings. Billboard grass turns to face the camera so it spins with the head in VR. The default uses the grass shader which stays still. A change made here counts for the game you start next.
+grassSettings,                                      Real Grass settings
+grassSettingsInfo,                                  Style density colours water plants and draw distance of the mod itself. A DREAM preset is included there.
 addonVirtualReality,                                Virtual Reality
 addonVirtualRealityInfo,                            Headset play with body and collisions. Applies on next launch. SteamVR is started only while this is on.
 addonVirtualRealityBlurb,                           Headset play through SteamVR. Off: the game runs on the monitor and SteamVR is left alone. Restart after toggling Enabled.

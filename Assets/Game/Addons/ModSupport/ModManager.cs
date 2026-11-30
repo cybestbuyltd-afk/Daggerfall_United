@@ -196,9 +196,10 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 mods.Add(mod);
                 loaded++;
             }
-            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4})", loaded, files.Count,
+            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5})", loaded, files.Count,
                 !DaggerfallUnity.Settings.DreamGraphics ? "off" : BuiltInPacks.DreamStyleFolder,
-                DaggerfallUnity.Settings.EnemyExpansion ? "on" : "off", DaggerfallUnity.Settings.ExpandedTextures ? "on" : "off");
+                DaggerfallUnity.Settings.EnemyExpansion ? "on" : "off", DaggerfallUnity.Settings.ExpandedTextures ? "on" : "off",
+                DaggerfallUnity.Settings.RealGrass ? "on" : "off");
         }
 
         /// <summary>

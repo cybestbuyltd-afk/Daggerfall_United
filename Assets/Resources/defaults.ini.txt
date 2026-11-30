@@ -204,6 +204,7 @@ EnemyExpansion=True
 EnemyExpansionDreamArt=True
 ExpandedTextures=True
 ExpandedTexturesDreamArt=True
+RealGrass=True
 NpcMindsEnabled=True
 NpcVoicesEnabled=True
 LiveSky=True
