@@ -179,7 +179,7 @@ namespace NpcMinds
                 NpcGuildLife.Day(t, free, day, rng);
                 // Reason: CONNECT §21 - free guild members get bounded craft drills (not quests alone).
                 NpcGuildTrain.Day(t, free, day, rng);
-                NpcCraftBook.Day(t, free, day, rng);
+                NpcCraftBook.Day(t, free, day, rng); NpcSkillUrge.Day(t, free, day, rng);
                 NpcNeeds.Day(t, free, day, rng);
                 NpcFamily.Day(t, folk, day, rng, budget);
                 // Reason: T5.04/T5.05 - wounds progress; illness spreads by shared place; then economy sees WorkFactor.
@@ -295,7 +295,7 @@ namespace NpcMinds
             if (p.Status == "dead" || p.Status == "exiled" || p.Key == NpcWorldStore.World.CompanionKey)
                 return false;
             if (p.StatusUntilDay < 0 || day < p.StatusUntilDay)
-                return true;
+                return NpcExpedition.Strayed(p, t);
             if (p.Status == "away") { if (!NpcAgentTick.OnErrand(p, day)) NpcExpedition.Resolve(p, t, folk, rng, budget); }
             else if (p.Status == "jailed") SetHome(p, t, p.Name + " was released from the town jail.", budget);
             else if (p.Status == "injured") NpcAilment.Recover(p, t);

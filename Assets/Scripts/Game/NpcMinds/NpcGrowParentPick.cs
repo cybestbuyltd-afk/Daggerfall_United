@@ -48,12 +48,15 @@ namespace NpcMinds
             p.Gold = 20;
             p.Role = "";
             p.Protected = false;
+            p.GrownDay = NpcWorldStore.Today();
+            // Reason: Request M - the child's picture is outgrown; one grown body from this day on, for life.
+            NpcLook.GrowUp(p);
             string text = p.Name + " came of age and took up the trade of " + p.Occupation +
                           (parent != null && parent.Occupation == p.Occupation
                               ? ", like " + parent.Name.Split(' ')[0] + " before them." : ".");
             if (t != null)
                 NpcWorldStore.AddEvent(t, text);
-            NpcProfileStore.AddMemory(p, "I am grown now. I work as a " + p.Occupation + ".");
+            NpcProfileStore.AddMemory(p, "I am grown now. I work as " + NpcWords.A(p.Occupation) + ".");
         }
     }
 }

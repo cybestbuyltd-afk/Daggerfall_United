@@ -108,6 +108,7 @@ namespace NpcMinds
             days++;
             l.Xp += 2;
             NpcSimStore.Life(mentor).Xp++;
+            NpcSkillMentor.Day(youth, l, mentor, trade);
             // Reason: F-apprentice-skill — CONNECT learning: teach days raise Skill toward mentor (not Xp alone).
             if (youth.Skill < mentor.Skill && youth.Skill < 55)
                 youth.Skill++;
@@ -127,10 +128,10 @@ namespace NpcMinds
                 youth.Occupation = trade;
             l.Xp = Mathf.Max(l.Xp, MentorMinXp);
             string how = inherited ? "took over as " + trade + " after their mentor was gone"
-                                   : "finished their apprenticeship as a " + trade;
+                                   : "finished their apprenticeship as " + NpcWords.A(trade);
             NpcProfileStore.AddMemory(youth, "I " + how + ".");
             // Reason: F-graduate-lesson — CONNECT learning: finishing a craft leaves a lasting lesson.
-            string craft = string.IsNullOrEmpty(trade) ? "a craft" : "a " + trade;
+            string craft = string.IsNullOrEmpty(trade) ? "a craft" : NpcWords.A(trade);
             string who = mentor != null && mentor.Status != "dead" ? mentor.Name : "my mentor";
             NpcSimStore.Lesson(l, "I mastered " + craft + " under " + who + ".");
             // Reason: F-knowhow-craft — numeric know-how steers later trade/craft choices (not words alone).

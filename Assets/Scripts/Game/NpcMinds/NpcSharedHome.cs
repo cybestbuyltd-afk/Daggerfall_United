@@ -1,6 +1,27 @@
 // NPC Minds - the home a partner shares with the player. It is lent, not given: it goes back when the partnership
-// ends or the partner dies, and selling it behind the partner's back ends the partnership.
+// (or the marriage that came of it) ends or the partner dies, and selling it behind their back ends it.
+// The house is the one the partner lives in: for a house the town built, the key is that house's own door.
 using UnityEngine;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using FullSerializer;
+using DaggerfallConnect;
+using DaggerfallConnect.Arena2;
+using DaggerfallWorkshop;
+using DaggerfallWorkshop.Game;
+using DaggerfallWorkshop.Game.Entity;
+using DaggerfallWorkshop.Game.Player;
+using DaggerfallWorkshop.Game.Questing;
+using DaggerfallWorkshop.Game.UserInterface;
+using DaggerfallWorkshop.Game.UserInterfaceWindows;
+using DaggerfallWorkshop.Game.Utility;
+using DaggerfallWorkshop.Game.Utility.ModSupport;
+using DaggerfallWorkshop.Utility;
 
 namespace NpcMinds
 {
@@ -38,13 +59,54 @@ namespace NpcMinds
             bool owned = houses[w.SharedHomeRegion] != null && houses[w.SharedHomeRegion].buildingKey == w.SharedHomeKey;
             if (!owned)
             {
-                if (p != null && p.Bond == NpcRomance.Partner && p.Status != "dead" && Time.realtimeSinceStartup - loadedAt > LoadGraceSeconds)
+                if (Together(p) && Time.realtimeSinceStartup - loadedAt > LoadGraceSeconds)
                     Sold(p);
                 Forget(w);
                 return;
             }
-            if (p == null || p.Bond != NpcRomance.Partner || p.Status == "dead")
-                TakeBack(w, houses);
+            // Reason: the house was lent at one door. When the partner later moves, that door is no longer
+            // their home, so the shared house follows them. It can only be moved while their town is loaded.
+            if (Together(p))
+            {
+                int door = NpcSiteDoors.HomeDoor(p);
+                if (door != 0 && door != w.SharedHomeKey)
+                    Follow(p, w, houses);
+                return;
+            }
+            TakeBack(w, houses);
+        }
+
+        /// <summary>The partner lives in a different house now: the player's lent house becomes that one.</summary>
+        static void Follow(NpcProfile p, WorldState w, DaggerfallWorkshop.Game.Serialization.HouseData_v1[] houses)
+        {
+            DaggerfallWorkshop.Game.GameManager gm = DaggerfallWorkshop.Game.GameManager.Instance;
+            DaggerfallWorkshop.PlayerGPS gps = gm != null ? gm.PlayerGPS : null;
+            if (gps == null || !gps.CurrentLocation.Loaded || gps.CurrentRegionIndex != w.SharedHomeRegion || gps.CurrentLocation.Name != p.Town)
+                return;
+            int door = NpcSiteDoors.HomeDoor(p);
+            DaggerfallWorkshop.Game.BuildingDirectory dir = gm.StreamingWorld != null ? gm.StreamingWorld.GetCurrentBuildingDirectory() : null;
+            DaggerfallWorkshop.BuildingSummary house = new DaggerfallWorkshop.BuildingSummary();
+            Project site = NpcSiteDoors.IsSiteKey(door) ? NpcSiteDoors.BuiltOn(p, p.HomeKey, true) : null;
+            if (dir != null && site != null && !dir.GetBuildingSummary(door, out house))
+                NpcSiteDoors.Mark(site);
+            if (dir == null || !dir.GetBuildingSummary(door, out house))
+                return;
+            DaggerfallWorkshop.Game.Serialization.HouseData_v1 old = houses[w.SharedHomeRegion];
+            if (old != null && old.buildingKey != 0 && DaggerfallWorkshop.Game.Serialization.SaveLoadManager.StateManager != null)
+                DaggerfallWorkshop.Game.Serialization.SaveLoadManager.StateManager.RemovePermanentScene(DaggerfallWorkshop.DaggerfallInterior.GetSceneName(old.mapID, old.buildingKey));
+            DaggerfallWorkshop.Game.Banking.DaggerfallBankManager.AllocateHouseToPlayer(house, w.SharedHomeRegion);
+            Lent(p, w.SharedHomeRegion, door);
+            if (site == null)
+                NpcHouseName.Publish(p.HomeKey, true);
+            else if (!string.IsNullOrEmpty(site.Name))
+                gps.DiscoverBuilding(door, site.Name);
+        }
+
+        /// <summary>True while the house is shared by right: its owner lives, and is the player's partner or wed to them.</summary>
+        static bool Together(NpcProfile p)
+        {
+            // Reason: only "partner" counted, so the home was taken back the moment the two were married.
+            return p != null && p.Status != "dead" && (p.Bond == NpcRomance.Partner || p.Bond == NpcPartnerLife.Spouse);
         }
 
         static void Sold(NpcProfile p)

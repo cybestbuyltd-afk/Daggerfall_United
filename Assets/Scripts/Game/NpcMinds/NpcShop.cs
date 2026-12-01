@@ -134,7 +134,7 @@ namespace NpcMinds
             // Reason: "too expensive - 3 gold?" names no item; the NPC must still know the open offer and its fair bounds.
             if (offerKey == p.Key && Haggle.IsMatch(line))
                 return "\n(The truth the game knows: you offered the " + offerName + " for " + offerPrice + " gold. If the stranger bargains, " +
-                       "you may agree, refuse, or meet them part way - but only between " + Mathf.Max(1, Mathf.RoundToInt(offerBase * MinBargain)) +
+                       "you may agree, refuse, or meet them part way - but only between " + NpcSkillStall.Lowest(p, offerBase) +
                        " and " + Mathf.Max(1, Mathf.RoundToInt(offerBase * MaxBargain)) + " gold. Name your new price plainly. " + NpcBrain.GameTag + ")";
             if (!BuyAsk.IsMatch(line) || Knowledge.IsMatch(line))
                 return "";
@@ -147,7 +147,7 @@ namespace NpcMinds
                 int now = offerKey == p.Key && offerName == best.LongName ? offerPrice : basePrice;
                 return "\n(The truth the game knows: the " + best.LongName + " is on your shelves; its price is " + now +
                        " gold. Quote exactly that price and ask them to pay it. Only if they bargain may you lower or raise it (between " +
-                       Mathf.Max(1, Mathf.RoundToInt(basePrice * MinBargain)) + " and " + Mathf.Max(1, Mathf.RoundToInt(basePrice * MaxBargain)) +
+                       NpcSkillStall.Lowest(p, basePrice) + " and " + Mathf.Max(1, Mathf.RoundToInt(basePrice * MaxBargain)) +
                        " gold) - name the new price plainly. Never mention any other price you said before. The game hands it over only when they pay - " +
                        "do not say you hand it over yet. " + NpcBrain.GameTag + ")";
             }
@@ -291,9 +291,9 @@ namespace NpcMinds
         // One open shop offer at a time: the game quoted a real price; paying or saying yes delivers the item.
         static string offerKey, offerName;
         static int offerPrice, offerBase;
-        // Reason: bargaining may move the vanilla price, but only within fair bounds the game enforces.
-        // Reason: below ~0.9 a haggled buy undercuts the game's own sell price - buying and reselling would print gold.
-        const float MinBargain = 0.9f, MaxBargain = 1.5f;
+        // Reason: bargaining may move the vanilla price, but only within fair bounds the game enforces. The lower
+        // bound is the seller's own (NpcSkillStall.Lowest: 0.9 of the price, up to 0.97 for a master at selling).
+        const float MaxBargain = 1.5f;
         static readonly System.Text.RegularExpressions.Regex Haggle = new System.Text.RegularExpressions.Regex(
             @"\b(cheaper|discount|lower|less|too\s+(much|expensive|high|steep|pricey|dear)|reduce|haggle|bargain|how\s+about|would\s+you\s+take|will\s+you\s+take|make\s+it|best\s+price|for\s+\d+|\d+\s+instead)\b",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
@@ -436,6 +436,7 @@ namespace NpcMinds
             pe.Items.AddItem(item);
             NpcProfileStore.AddMemory(p, free ? "I gave the player " + item.LongName + " from the shelves."
                                               : "The player bought " + item.LongName + " from the shelves.");
+            NpcSkillStall.SoldTo(p, price, free ? 0 : Price(item));
             NpcProfileStore.MarkDirty();
             return free ? "(" + p.Name + " gives you the " + item.LongName + ".)"
                         : "(You buy the " + item.LongName + " for " + price + " gold.)";

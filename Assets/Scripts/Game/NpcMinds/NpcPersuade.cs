@@ -108,10 +108,10 @@ namespace NpcMinds
             int before = who.GoalProgress;
             who.GoalProgress = Mathf.Min(MaxBacked, who.GoalProgress + Backing);
             string place = NpcPeopleFinder.BuildingName(NpcPlanDeeds.BuildingOf(p), p);
-            NpcProfileStore.AddMemory(who, "The stranger convinced " + p.Name + " to back me in my hope to " + who.Goal + ".");
+            NpcProfileStore.AddMemory(who, "The stranger convinced " + p.Name + " to back me in my hope to " + NpcWords.First(who.Goal) + ".");
             NpcProfileStore.AddMemory(p, "The stranger convinced me to back " + who.Name + " (" + who.Goal + ").");
             TownState town = NpcWorldStore.Town(p.Region, p.Town);
-            NpcWorldStore.Record(town, p.Name + " (" + place + ") agreed to back " + who.Name + "'s hope to " + who.Goal + ", convinced by the stranger.");
+            NpcWorldStore.Record(town, p.Name + " (" + place + ") agreed to back " + who.Name + "'s hope to " + NpcWords.Third(who.Goal) + ", convinced by the stranger.");
             bool step = false;
             foreach (ActivePlan plan in NpcPlan.All.ToArray())
             {

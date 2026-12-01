@@ -45,6 +45,7 @@ namespace NpcMinds
             if (state != null && loadedFor == who)
                 return;
             loadedFor = who;
+            dirty = false;   // Reason: what was unsaved belonged to the game that was left, not to this one.
             state = new SimState();
             byKey.Clear();
             try

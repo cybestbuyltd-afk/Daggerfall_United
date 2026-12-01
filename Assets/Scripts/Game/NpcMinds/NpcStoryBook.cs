@@ -113,7 +113,7 @@ namespace NpcMinds
                     log.RemoveAll(e => e.Minute < 0 && e.Kind == "town");
                 foreach (LogEntry e in log)
                     if (list.Count < MaxEvents)
-                        list.Add(NpcProfileStore.Clip(NpcStoryLog.StoryLine(e), 420));
+                        list.Add(NpcProfileStore.Clip(NpcDays.Untagged(NpcStoryLog.StoryLine(e)), 420));
                 return list;
             }
             WorldState w = NpcWorldStore.World;
@@ -133,7 +133,8 @@ namespace NpcMinds
             var sb = new StringBuilder();
             string hero = NpcProfileStore.PlayerName();
             sb.Append("You are the chronicler of ").Append(hero).Append(", a stranger travelling the Iliac Bay (Daggerfall, 3E 405). ")
-              .Append("Write the chapter of their story book for day ").Append(day).Append(" from the events below. ")
+              .Append("Write the chapter of their story book for day ").Append(NpcDays.Number(day)).Append(" of their journey (")
+              .Append(NpcTownJournal.Date(day, true)).Append(") from the events below. ")
               .Append("Third person, past tense, like a fantasy novel: vivid, with feeling, weather and tension, but TRUE to the events - ")
               .Append("never invent outcomes, deaths or names that are not listed. Tell EVERY event below, in the order given, so the ")
               .Append("book is the full record of the journey. [Town] lines happened in that town (a name and a colon is what that person ")
@@ -146,7 +147,9 @@ namespace NpcMinds
             sb.Append("Events of the day:\n");
             foreach (string e in events)
                 sb.Append("- ").Append(e).Append('\n');
-            sb.Append("Reply with the chapter title alone on the first line, then a blank line, then the chapter.");
+            // Reason: every title came back as "Chapter of the Wandering Stranger: Day 363" - a number, not a name.
+            sb.Append("Reply with the chapter title alone on the first line - a short name for what happened, without the day ")
+              .Append("number or the word chapter - then a blank line, then the chapter.");
             return sb.ToString();
         }
 
@@ -165,7 +168,7 @@ namespace NpcMinds
 
         static string OfflineTitle(int day)
         {
-            return "Day " + day;
+            return "The " + NpcJournalText.Ordinal(NpcDays.Number(day)) + " day";
         }
 
         /// <summary>A plain chronicle of the day, town by town, without AI.</summary>
@@ -211,7 +214,7 @@ namespace NpcMinds
             c.FromAi = fromAi;
             c.Events = events.Count;
             NpcWorldStore.Save();
-            NpcHud.Say((isNew ? "A new chapter was written in your story book: " : "Your story book was updated: ") + c.Title + " (J)", 4f);
+            NpcHud.Say((isNew ? "A new chapter was written in your story book: " : "Your story book was updated: ") + NpcDays.Label(day) + ", " + c.Title + " (J)", 4f);
         }
     }
 }

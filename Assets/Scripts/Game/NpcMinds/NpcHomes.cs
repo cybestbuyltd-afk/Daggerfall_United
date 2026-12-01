@@ -37,14 +37,32 @@ namespace NpcMinds
                    (p.Status == "home" || p.Status == "injured" || p.Status == "hiding");
         }
 
-        /// <summary>How many townsfolk already live in this building.</summary>
+        /// <summary>How many townsfolk already live in this building (one of the game's own houses).</summary>
         public static int Occupants(List<NpcProfile> folk, int homeKey)
         {
             int n = 0;
             if (homeKey == 0 || folk == null)
                 return 0;
+            // Reason: the family of a built house carries the key of the plan it borrowed; they do not fill the
+            // beds of the house that plan came from.
             foreach (NpcProfile p in folk)
-                if (p.HomeKey == homeKey && p.Status != "dead" && p.Status != "exiled")
+                if (p != null && p.HomeKey == homeKey && p.Status != "dead" && p.Status != "exiled" &&
+                    (NpcSiteDoors.IsSiteKey(homeKey) || NpcSiteDoors.BuiltOn(p, homeKey, true) == null))
+                    n++;
+            return n;
+        }
+
+        /// <summary>How many live in this person's own house, themselves included - a built house and the house
+        /// its plan came from are two houses.</summary>
+        public static int Housemates(List<NpcProfile> folk, NpcProfile host)
+        {
+            if (host == null || host.HomeKey == 0 || folk == null)
+                return 0;
+            Project site = NpcSiteDoors.BuiltOn(host, host.HomeKey, true);
+            int n = 0;
+            foreach (NpcProfile p in folk)
+                if (p != null && p.HomeKey == host.HomeKey && p.Status != "dead" && p.Status != "exiled" &&
+                    NpcSiteDoors.BuiltOn(p, host.HomeKey, true) == site)
                     n++;
             return n;
         }
@@ -97,7 +115,7 @@ namespace NpcMinds
                 if (o == null || o.HomeKey == 0 || o.Occupation == "child" ||
                     o.Status == "dead" || o.Status == "exiled" || !NpcFamily.IsChildOf(kid, o))
                     continue;
-                if (Occupants(folk, o.HomeKey) >= Cap)
+                if (Housemates(folk, o) >= Cap)
                     continue;
                 // Reason: F-join-kin — first parent Find ignored warmth; warm roof wins.
                 int lean = NpcTiesRich.BallotLean(kid, o) + NpcTiesRich.BallotLean(o, kid);
@@ -125,7 +143,7 @@ namespace NpcMinds
                     continue;
                 if (!(o.Name == p.Spouse || p.Name == o.Spouse || NpcFamily.IsChildOf(p, o)))
                     continue;
-                if (Occupants(folk, o.HomeKey) >= Cap)
+                if (Housemates(folk, o) >= Cap)
                     continue;
                 // Reason: F-join-kin — first kin Find ignored warmth; warm roof wins.
                 int lean = NpcTiesRich.BallotLean(p, o) + NpcTiesRich.BallotLean(o, p);
@@ -173,9 +191,10 @@ namespace NpcMinds
             NpcProfile kin = AmongKinHosts(p, folk);
             if (kin == null)
                 return false;
-            Take(p, kin.HomeKey);
+            // Reason: named before moving in, so the house is never put on the map under the joiner's own name.
             if (!string.IsNullOrEmpty(kin.HomeName))
                 p.HomeName = kin.HomeName;
+            Take(p, kin.HomeKey);
             NpcProfileStore.AddMemory(p, "I share a roof with " + kin.Name + ".");
             return true;
         }
@@ -189,6 +208,9 @@ namespace NpcMinds
             housed = 0;
             homeless = 0;
             freed = 0;
+            // Reason: an empty house of the council's goes to someone without a house before beds are shared out.
+            if (t != null)
+                NpcBuiltHomes.GiveEmpty(t, NpcSimStore.Town(t.Region, t.Town), folk);
             BuildingDirectory dir = BuildingDir(t);
             if (dir == null || folk == null)
             {
@@ -202,7 +224,9 @@ namespace NpcMinds
             // Reason: overcrowded houses free the newest arrivals first so long-settled families keep their bed.
             foreach (int key in houses)
             {
-                var here = folk.FindAll(p => p.HomeKey == key && p.Status != "dead" && p.Status != "exiled");
+                // Reason: only this house's own people - a built house on the same plan key is another house.
+                var here = folk.FindAll(p => p.HomeKey == key && p.Status != "dead" && p.Status != "exiled" &&
+                                             NpcSiteDoors.BuiltOn(p, key, true) == null);
                 here.Sort((a, b) => b.ArrivedDay.CompareTo(a.ArrivedDay));
                 for (int i = Cap; i < here.Count; i++)
                 {
@@ -264,12 +288,19 @@ namespace NpcMinds
         public static void Take(NpcProfile p, int homeKey)
         {
             p.HomeKey = homeKey;
-            p.HomeName = string.IsNullOrEmpty(p.HomeName) ? p.Name + "'s house" : p.HomeName;
+            // Reason: who joins people already living there lives under their house name - a house is not renamed
+            // after a lodger; only somebody moving into an empty house gives it their own name. A name brought
+            // along from elsewhere (a rented room, a house given up) is kept only when the people here use it.
+            string had = p.HomeName;
+            if (string.IsNullOrEmpty(had) || !NpcProfileStore.AllInTown(p.Region, p.Town).Exists(o => o != p && o.Status != "dead" &&
+                    o.Status != "exiled" && o.HomeKey == homeKey && o.HomeName == had))
+                p.HomeName = NpcHouseName.For(p, homeKey);
             p.Home = "";
             LifeState l = NpcSimStore.Life(p);
             l.Home = "";
+            // Reason: the map shows the house under the name of its household (NpcHouseName), not of the last comer.
             if (GameManager.Instance.PlayerGPS != null && GameManager.Instance.PlayerGPS.CurrentLocation.Name == p.Town)
-                GameManager.Instance.PlayerGPS.DiscoverBuilding(homeKey, p.HomeName);
+                NpcHouseName.Publish(homeKey, true);
         }
 
         public static void ClearHome(NpcProfile p)
@@ -310,7 +341,9 @@ namespace NpcMinds
                 return keys;
             for (var t = DFLocation.BuildingTypes.House1; t <= DFLocation.BuildingTypes.House4; t++)
                 foreach (BuildingSummary b in dir.GetBuildingsOfType(t))
-                    if (b.FactionId == 0)
+                    // Reason: a house the town built has its own door in this list, but it is the home of the family
+                    // it was built for (they carry the plan's key), never an empty house to hand to somebody else.
+                    if (b.FactionId == 0 && !NpcSiteDoors.IsSiteKey(b.buildingKey))
                         keys.Add(b.buildingKey);
             return keys;
         }

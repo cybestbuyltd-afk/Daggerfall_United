@@ -12,7 +12,7 @@ namespace NpcMinds
 {
     public static class NpcFamily
     {
-        const int Year = 360, OldAge = 70, ComeOfAge = 16, MaxChildren = 3, FertileUntil = 45, HeirOpinion = 75;
+        const int MaxChildren = 3, FertileUntil = 45, HeirOpinion = 75;
         // Reason: F-birth-remote - 0.4%/day left remote cradles empty for years of sim time.
         const double BirthChance = 0.02;
 
@@ -29,20 +29,7 @@ namespace NpcMinds
                     if (!p.Estate) Settle(p, t, folk);
                     continue;
                 }
-                if (p.Age < 0)
-                {
-                    p.Age = p.Occupation == "child" ? 6 + rng.Next(0, 9) : 18 + rng.Next(0, 45);
-                    p.AgeDay = day;
-                }
-                if (day - p.AgeDay < Year)
-                    continue;
-                p.Age++;
-                p.AgeDay += Year;
-                if (p.Occupation == "child" && p.Age >= ComeOfAge && !p.Protected)
-                    GrowUp(p, t, folk, rng);
-                else if (p.Age >= OldAge && !p.Protected && !NpcRomance.IsBonded(p) && NpcMindsConfig.Settings.AllowDeaths &&
-                         rng.NextDouble() < (p.Age - OldAge + 5) * 0.04)
-                    PassAway(p, t, folk);
+                NpcLifeStage.Birthday(p, t, folk, day, rng);
             }
             foreach (NpcProfile p in folk)
             {
@@ -121,7 +108,7 @@ namespace NpcMinds
             return folk.FindAll(o => IsChildOf(o, parent)).Count;
         }
 
-        static void GrowUp(NpcProfile p, TownState t, List<NpcProfile> folk, System.Random rng)
+        internal static void GrowUp(NpcProfile p, TownState t, List<NpcProfile> folk, System.Random rng)
         {
             NpcGrowParentPick.Apply(p, t, folk, rng, false);
         }
@@ -135,14 +122,18 @@ namespace NpcMinds
             return p.Occupation ?? "";
         }
 
-        static void PassAway(NpcProfile p, TownState t, List<NpcProfile> folk)
+        /// <summary>A natural death: of old age (no cause given), or "of the plague", "of a sickness nobody treated".
+        /// The town hears of it, the family is told and mourns, there is a funeral, and the will is read.</summary>
+        internal static void PassAway(NpcProfile p, TownState t, List<NpcProfile> folk, string cause = null)
         {
             p.Status = "dead";
             p.StatusUntilDay = -1;
-            string text = p.Name + " passed away peacefully in their sleep, aged " + p.Age + ".";
+            NpcSimStore.Life(p).Ailment = "";
+            string text = cause == null ? p.Name + " passed away peacefully in their sleep, aged " + p.Age + "."
+                                        : p.Name + " died " + cause + (p.Age >= 0 ? ", aged " + p.Age : "") + ".";
             NpcWorldStore.AddEvent(t, text);
             NpcWorldStore.AddNews(p.Region, p.Town, text);
-            SocietySim.TellFamily(p, folk, "My dear " + p.Name + " died of old age. I miss them.");
+            SocietySim.TellFamily(p, folk, "My dear " + p.Name + " died " + (cause ?? "of old age") + ". I miss them.");
             NpcFeelings.Mourn(p, folk);
             // Reason: T5.10 - kin gather for a funeral after a natural death.
             NpcGathering.OnFuneral(t, NpcSimStore.Town(t.Region, t.Town), p, folk, NpcWorldStore.Today());
@@ -258,6 +249,7 @@ namespace NpcMinds
                 sb.Append(" Your children: ").Append(string.Join(", ", kids.ToArray())).Append('.');
             if (sibs.Count > 0)
                 sb.Append(" Your siblings: ").Append(string.Join(", ", sibs.ToArray())).Append('.');
+            NpcLifeStage.Describe(sb, p);
         }
 
         /// <summary>F-birth-remote: towns with spouses but no children get one forced birth.</summary>
@@ -386,6 +378,7 @@ namespace NpcMinds
         static void LinkNewborn(NpcProfile c, NpcProfile mother, NpcProfile father, List<NpcProfile> folk, bool girl, string given, TownState t)
         {
             string name = c.Name;
+            NpcLook.Ensure(c);   // Reason: Request M - the child has their own picture from the day they are born.
             NpcProfileStore.SetRelation(c, "parent", mother.Name);
             NpcProfileStore.SetRelation(c, "parent", father.Name);
             NpcProfileStore.SetRelation(mother, "child", name);
@@ -440,7 +433,7 @@ namespace NpcMinds
                             kinN++;
                             if (kinWho.Length == 0)
                                 kinWho = a.Name + "+" + b.Name;
-                            if (a.HomeKey != 0 && a.HomeKey == b.HomeKey)
+                            if (NpcHouseholds.SameRoof(a, b))
                                 homeKin++;
                         }
                         // Reason: F-family-friend — RelationTo first friend missed later friend rows.

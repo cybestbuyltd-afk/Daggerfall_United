@@ -73,9 +73,19 @@ namespace NpcMinds
             if (folk == null || pr == null)
                 return false;
             bool home = pr.Kind == "house" || pr.Kind == NpcPublicWorks.TownHouse;
-            return folk.Exists(p => p != null && p.Status == "home" &&
-                ((home && ((pr.TemplateKey != 0 && p.HomeKey == pr.TemplateKey) || p.HomeName == pr.Name)) ||
-                 (pr.Kind == "shop" && p.HasShop && p.ShopName == pr.Name)));
+            // Reason: a family that is away or sick still lives there - only the dead and the gone give a house up.
+            return folk.Exists(p => p != null && p.Status != "dead" && p.Status != "exiled" &&
+                ((home && LivesIn(p, pr)) || (pr.Kind == "shop" && p.HasShop && p.ShopName == pr.Name)));
+        }
+
+        /// <summary>True when this house is the person's home by the record.</summary>
+        static bool LivesIn(NpcProfile p, Project pr)
+        {
+            if (!string.IsNullOrEmpty(pr.Name) && p.HomeName == pr.Name)
+                return true;
+            // Reason: the house the plan was borrowed from stands under the same key with people of its own (D24) -
+            // they do not live in this one, so the key alone says nothing.
+            return pr.TemplateKey != 0 && p.HomeKey == pr.TemplateKey && (p.Key == pr.OwnerKey || string.IsNullOrEmpty(p.HomeName));
         }
 
         static void MarkAbandoned(TownSim ts, List<NpcProfile> folk)
@@ -119,35 +129,39 @@ namespace NpcMinds
             NpcSimStore.MarkDirty();
         }
 
-        static void TryLet(TownState t, TownSim ts, Project pr, List<NpcProfile> folk, int day)
+        internal static void TryLet(TownState t, TownSim ts, Project pr, List<NpcProfile> folk, int day)
         {
             if (pr.Kind != "house" && pr.Kind != NpcPublicWorks.TownHouse && pr.TemplateKey == 0)
                 return;
             NpcProfile land = folk.Find(p => p != null && p.Status == "home" && p.Key == pr.OwnerKey) ??
-                              folk.Find(p => p != null && p.Status == "home" && p.HomeKey == pr.TemplateKey);
-            if (land == null)
-            {
-                // Reason: seized by the town - assign home key and let under a synthetic town lease via richest adult.
-                land = folk.Find(p => p != null && p.Status == "home" && ts.Council != null && ts.Council.Contains(p.Key))
-                       ?? folk.Find(p => p != null && p.Status == "home" && p.Gold >= 10);
-                if (land == null)
-                    return;
-                land.HomeKey = pr.TemplateKey != 0 ? pr.TemplateKey : (9000 + (pr.Id % 500));
-                land.HomeName = pr.Name;
-            }
+                              folk.Find(p => p != null && p.Status == "home" && LivesIn(p, pr));
             // Reason: F-vacant-let — first homeless Find ignored warmth; warm tenant gets the lease.
             NpcProfile tenant = AmongTenants(land, ts, folk);
             if (tenant == null)
                 return;
-            if (NpcResidence.FormLease(t, ts, land, tenant, day))
+            if (land == null)
             {
+                // Reason: nobody is left in the house, so the town itself lets it and the rent goes to the town's
+                // purse. A councillor used to be written into it as its landlord: out of their own home, by nobody's
+                // choice, also when no tenant was found - and the household steps moved them back every few days.
+                int key = pr.TemplateKey != 0 ? pr.TemplateKey : (9000 + (pr.Id % 500));
+                if (!NpcResidence.FormTownLease(t, ts, tenant, key, pr.Name, day))
+                    return;
+                pr.Status = "done";
+                pr.OwnerKey = "";
+                pr.OwnerName = "the council of " + t.Town;
+            }
+            else
+            {
+                if (!NpcResidence.FormLease(t, ts, land, tenant, day))
+                    return;
                 pr.Status = "done";
                 pr.OwnerKey = land.Key;
                 pr.OwnerName = land.Name;
-                NpcWorldStore.AddEvent(t, "Vacant " + pr.Name + " was let to " + tenant.Name + ".");
-                NpcHandover.Dbg("H237", "vacant let", "{\"what\":" + NpcHandover.Q(pr.Name) +
-                    ",\"tenant\":" + NpcHandover.Q(tenant.Name) + ",\"rent\":" + LetRent + "}");
             }
+            NpcWorldStore.AddEvent(t, "Vacant " + pr.Name + " was let to " + tenant.Name + ".");
+            NpcHandover.Dbg("H237", "vacant let", "{\"what\":" + NpcHandover.Q(pr.Name) +
+                ",\"tenant\":" + NpcHandover.Q(tenant.Name) + ",\"rent\":" + LetRent + "}");
         }
 
         /// <summary>F-vacant-buyer: among eligible buyers, prefer lean toward prior owner then gold.</summary>
@@ -191,14 +205,14 @@ namespace NpcMinds
         /// <summary>F-vacant-let: among homeless/rough/inn folk, prefer warm BallotLean from landlord.</summary>
         public static NpcProfile AmongTenants(NpcProfile land, TownSim ts, List<NpcProfile> folk)
         {
-            if (land == null || folk == null)
+            if (folk == null)
                 return null;
             NpcProfile best = null;
             int bestScore = int.MinValue;
             for (int i = 0; i < folk.Count; i++)
             {
                 NpcProfile p = folk[i];
-                if (p == null || p == land || p.Status != "home")
+                if (p == null || p == land || p.Status != "home" || p.Occupation == "child")
                     continue;
                 LifeState l = NpcSimStore.Life(p);
                 if (l == null)
@@ -207,7 +221,8 @@ namespace NpcMinds
                     continue;
                 if (NpcResidence.HasLease(ts, p.Key))
                     continue;
-                int lean = NpcTiesRich.BallotLean(land, p) + NpcTiesRich.BallotLean(p, land);
+                // Reason: with no landlord to like or dislike them (the town lets it), who can best pay the rent.
+                int lean = land != null ? NpcTiesRich.BallotLean(land, p) + NpcTiesRich.BallotLean(p, land) : p.Gold;
                 if (lean > bestScore)
                 {
                     bestScore = lean;

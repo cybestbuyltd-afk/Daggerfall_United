@@ -59,9 +59,10 @@ namespace NpcMinds
             string line;
             if (action == GoHome)
             {
-                if (!NpcRomance.EnsureHome(p) || CurrentBuilding() == p.HomeKey)
+                // Reason: the walk home ends at the door of the house they live in (a built house has its own).
+                if (!NpcRomance.EnsureHome(p) || CurrentBuilding() == NpcSiteDoors.HomeDoor(p))
                     return "";
-                building = p.HomeKey;
+                building = NpcSiteDoors.HomeDoor(p);
                 line = "(" + p.Name + " walks with you to " + p.HomeName + " - it is marked on your map.)";
             }
             else if (action == GoTavern)
@@ -283,7 +284,7 @@ namespace NpcMinds
             foreach (NpcProfile p in NpcProfileStore.AllInTown(region, town))
             {
                 if (NpcSiteDoors.LivesHere(p, building) && NpcFamilyLife.OughtToBeHome(p) &&
-                    (site != null || StaticHome(p) != building) && !p.Key.Contains("|past"))
+                    (site != null || StaticHome(p) != building || p.GrownDay >= 0) && !p.Key.Contains("|past"))
                     Want(p);
                 if (NpcSiteDoors.WorksHere(p, building) && OnDuty(p, site))
                     Want(p);
@@ -329,7 +330,8 @@ namespace NpcMinds
 
         static void Want(NpcProfile p)
         {
-            if (p != null && wanted.Count < Cap() && !wanted.Exists(x => x.Key == p.Key))
+            // Reason: Request M - a baby is in the cradle; Daggerfall has no picture of one, so no body is put up for it.
+            if (p != null && NpcLook.CanShow(p) && wanted.Count < Cap() && !wanted.Exists(x => x.Key == p.Key))
                 wanted.Add(p);
         }
 

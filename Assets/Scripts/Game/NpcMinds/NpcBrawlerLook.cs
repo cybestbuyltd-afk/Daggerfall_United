@@ -45,6 +45,7 @@ namespace NpcMinds
             {
                 Debug.LogWarning("NPC Minds fighter gender: " + ex.Message);
             }
+            NpcFighterLook.Wear(go, p);
         }
 
         /// <summary>

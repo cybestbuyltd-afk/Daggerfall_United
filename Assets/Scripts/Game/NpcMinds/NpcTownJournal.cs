@@ -122,9 +122,7 @@ namespace NpcMinds
                 if (NpcProfileStore.FindByKey(target.Key) != null)
                     continue;
                 NpcProfile p = NpcProfileStore.GetOrCreate(target);
-                p.FaceRecord = npc.PersonFaceRecordId;
-                p.Outfit = npc.PersonOutfitVariant;
-                p.LookRace = npc.DisplayRace.ToString();
+                NpcLook.Seen(p, npc);
                 added++;
             }
             if (added > 0)

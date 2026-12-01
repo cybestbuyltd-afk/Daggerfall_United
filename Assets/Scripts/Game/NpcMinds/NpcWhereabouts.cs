@@ -54,8 +54,8 @@ namespace NpcMinds
             LifeState life = NpcSimStore.Life(who);
             string act = life != null ? (life.Activity ?? "") : "";
             string doing = life != null ? (life.Doing ?? "") : "";
-            // Reason: same roof - speaker can say "home" if both share HomeKey and subject is in home activity.
-            if (speaker.HomeKey != 0 && speaker.HomeKey == who.HomeKey && (act == "home" || act == "asleep" || act == "eating"))
+            // Reason: same roof. Two families can share a copied plan's key and still be two houses.
+            if (NpcHouseholds.SameRoof(speaker, who) && (act == "home" || act == "asleep" || act == "eating"))
                 return who.Name + " is at home.";
             if (act == "work" || (!string.IsNullOrEmpty(who.WorkName) && doing.IndexOf("work") >= 0))
             {

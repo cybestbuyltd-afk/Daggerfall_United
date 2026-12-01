@@ -33,6 +33,7 @@ namespace NpcMinds
         public int Joy, Anger, Fear, Sadness, Jealousy;   // -30..30
         public string FeelWhy = "";
         public string PromiseBy = "", PromiseText = "", PromiseDone = "";
+        public string LearnSkill = "", LearnDomain = "", LearnHow = "", Taught = "";   // D21 - what the player really explained how to do; the skill of theirs they explained to the player
         public int PromiseDays;
         public bool PromiseKept, CaughtLie;
         public string VouchFor = "";
@@ -138,7 +139,7 @@ namespace NpcMinds
                 messages = new List<string[]>
                 {
                     new[] { "system", NpcPrompt.Build(p, daysSince, justSaid.Length > 0 ? JustSaidLines : 0) },
-                    new[] { "user", justSaid + BuildUserLine(kind, playerLine) + (kind == KindTalk ? NpcSkillCheck.Roll(p, playerLine) + NpcPlanTalk.Truth(p, playerLine) + NpcPeopleFinder.Truth(p, playerLine) + NpcPlanFetch.Truth(p, playerLine) + NpcRemedy.Truth(p, playerLine) + NpcPlanBring.Truth(p, playerLine) + NpcPastCheck.Truth(p, playerLine) + NpcPastCheck.GaveTruth(p, playerLine) + NpcCraft.Truth(p, playerLine) + NpcCraftGive.Truth(p, playerLine) + NpcHerbChoice.Truth(p, playerLine) + NpcPlanOffer.Truth(p, playerLine) + NpcPersuade.Truth(p, playerLine) + NpcHandover.Truth(p, playerLine) + NpcShop.Truth(p, playerLine) : "") +
+                    new[] { "user", justSaid + BuildUserLine(kind, playerLine) + (kind == KindTalk ? NpcSkillCheck.Roll(p, playerLine) + NpcPlanTalk.Truth(p, playerLine) + NpcPeopleFinder.Truth(p, playerLine) + NpcPlanFetch.Truth(p, playerLine) + NpcRemedy.Truth(p, playerLine) + NpcPlanBring.Truth(p, playerLine) + NpcPastCheck.Truth(p, playerLine) + NpcPastCheck.GaveTruth(p, playerLine) + NpcCraft.Truth(p, playerLine) + NpcCraftGive.Truth(p, playerLine) + NpcHerbChoice.Truth(p, playerLine) + NpcPlanOffer.Truth(p, playerLine) + NpcPersuade.Truth(p, playerLine) + NpcHandover.Truth(p, playerLine) + NpcShop.Truth(p, playerLine) + NpcSkillTalk.Truth(p, playerLine) + NpcSkillAsk.Truth(p, playerLine) : "") +
                         (kind == KindTalk || kind == KindVanilla ? NpcTownGuide.Truth(p, playerLine) : "") + NpcJobs.Truth(p) + NpcDateTruth.Truth(p, playerLine) + NpcPersonKin.Truth(p, playerLine) + NpcSelfImage.Truth(p, playerLine) },
                 };
             }
@@ -166,7 +167,9 @@ namespace NpcMinds
             Action<string> ok = null;
             ok = text =>
             {
-                NpcReply r = Parse(text);
+                NpcReply r;
+                // Reason: an answer that cannot be read must free the line, or every later talk stays "still thinking".
+                try { r = Parse(text); } catch (Exception ex) { fail("unreadable answer: " + ex.Message); return; }
                 // Reason: only the spoken line can be a refusal - a JSON reply in character was judged refused by words in its other fields.
                 bool refused = NpcInCharacter.OutOfCharacter(string.IsNullOrEmpty(r.Say) ? text : r.Say);
                 // #region agent log
@@ -278,7 +281,7 @@ namespace NpcMinds
             int start = json.IndexOf('{');
             int end = json.LastIndexOf('}');
             fsData data;
-            if (start >= 0 && end > start && fsJsonParser.Parse(json.Substring(start, end - start + 1), out data).Succeeded && data.IsDictionary)
+            if (start >= 0 && end > start && NpcJsonSafe.Parse(json.Substring(start, end - start + 1), out data) && data.IsDictionary)
             {
                 Dictionary<string, fsData> d = data.AsDictionary;
                 r.Say = Str(d, "say");
@@ -331,6 +334,7 @@ namespace NpcMinds
                     r.PromiseKept = Bool(done, "kept");
                 }
                 r.Plan = NpcPlan.Parse(Obj(d, "plan"));
+                NpcSkillTalk.Read(d, r);
                 r.Meaning = NpcMeaning.Read(Obj(d, "meaning"));
                 Dictionary<string, fsData> intent = Obj(d, "intent");
                 if (intent != null)

@@ -77,12 +77,12 @@ namespace NpcMinds
                 return "";
             foreach (string row in ts.Leases)
             {
-                string[] f = row != null ? row.Split('|') : null;
-                if (f == null || f.Length < 2)
+                NpcLease l = NpcLease.OpenWith(row, p.Key);
+                if (l == null)
                     continue;
-                if (f[0] == p.Key && f[1] == o.Key)
+                if (l.Landlord == p.Key && l.Tenant == o.Key)
                     return "rents a room from you";
-                if (f[0] == o.Key && f[1] == p.Key)
+                if (l.Landlord == o.Key && l.Tenant == p.Key)
                     return "your landlord";
             }
             return "";

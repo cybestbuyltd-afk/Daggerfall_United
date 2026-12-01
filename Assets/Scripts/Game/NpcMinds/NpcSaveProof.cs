@@ -87,6 +87,65 @@ namespace NpcMinds
             return true;
         }
 
+        /// <summary>What this game's NPC world holds, on one line - to compare one game with another.</summary>
+        public static string Summary()
+        {
+            WorldState w = NpcWorldStore.World;
+            int met = 0, memories = 0, talk = 0, journal = 0;
+            foreach (NpcProfile p in NpcProfileStore.All())
+            {
+                if (p.TimesMet > 0) met++;
+                memories += p.Memories.Count;
+                talk += p.Chat.Count;
+            }
+            foreach (TownState t in w.Towns)
+                journal += t.Journal.Count;
+            SimState s = NpcSimStore.State;
+            return "world='" + (NpcProfileStore.WorldId ?? "") + "' files='" + NpcProfileStore.StoreName() + "' day=" + NpcDays.Today +
+                   " folk=" + NpcProfileStore.All().Count + " met=" + met + " memories=" + memories + " talk=" + talk +
+                   " towns=" + w.Towns.Count + " journal=" + journal + " log=" + w.StoryLog.Count + " deeds=" + w.Deeds.Count +
+                   " chapters=" + w.Book.Count + " news=" + w.News.Count + " failed=" + w.QuestsFailed +
+                   " simTowns=" + s.Towns.Count + " simPeople=" + s.People.Count + " habits=" + NpcHabits.State.Habits.Count;
+        }
+
+        /// <summary>"" when this game has only just begun: day 1, nobody met, nothing remembered, nothing from before today.</summary>
+        public static string NotFresh()
+        {
+            WorldState w = NpcWorldStore.World;
+            int today = NpcProfileStore.CurrentDay();
+            var why = new List<string>();
+            if (NpcDays.Today != 1) why.Add("it is day " + NpcDays.Today);
+            if (string.IsNullOrEmpty(NpcProfileStore.WorldId)) why.Add("the world has no id");
+            foreach (NpcProfile p in NpcProfileStore.All())
+                if (p.TimesMet > 0 || p.Memories.Count > 0 || p.Chat.Count > 0 || (p.LastMetDay >= 0 && p.LastMetDay < today))
+                {
+                    why.Add(p.Name + " is known from before");
+                    break;
+                }
+            foreach (LogEntry e in NpcStoryLog.OfKind(null))
+                if (e.Day != today)
+                {
+                    why.Add("the story log holds day " + e.Day);
+                    break;
+                }
+            foreach (TownState t in w.Towns)
+                foreach (string line in t.Journal)
+                    if (NpcTownJournal.Day(line) != today && !why.Contains("a town journal holds another day"))
+                        why.Add("a town journal holds another day");
+            if (w.Book.Count > 0) why.Add(w.Book.Count + " chapters");
+            if (w.Deeds.Count > 0) why.Add("deeds: " + w.Deeds[0]);
+            if (w.QuestsFailed > 0 || w.QuestsDone > 0 || w.KillCount > 0) why.Add("a record of quests or kills");
+            if (w.Plans.Count > 0 || w.Sagas.Count > 0 || w.Leads.Count > 0 || w.Nemeses.Count > 0) why.Add("plans, stories, leads or enemies");
+            if (NpcHabits.State.Habits.Count > 0) why.Add("habits");
+            return string.Join("; ", why.ToArray());
+        }
+
+        /// <summary>The four store files of this game, for a test to remove its own world afterwards.</summary>
+        public static string[] Files()
+        {
+            return new[] { NpcProfileStore.FilePath, NpcWorldStore.FilePath, NpcSimStore.FilePath, NpcHabits.FilePath };
+        }
+
         static string Have(string[] tags, List<string> lines)
         {
             string found = "";

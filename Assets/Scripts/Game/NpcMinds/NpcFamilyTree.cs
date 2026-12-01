@@ -15,13 +15,17 @@ namespace NpcMinds
             List<NpcProfile> alive = folk.FindAll(p => p != null && p.Status != "dead");
             pages.Add("== Households (shared roof) ==");
             int homes = 0;
-            var seenHome = new HashSet<int>();
+            var seenHome = new HashSet<string>();
             foreach (NpcProfile p in alive)
             {
-                if (p.HomeKey == 0 || seenHome.Contains(p.HomeKey))
+                if (p.HomeKey == 0)
                     continue;
-                seenHome.Add(p.HomeKey);
-                List<NpcProfile> roof = alive.FindAll(o => o.HomeKey == p.HomeKey);
+                // Reason: two families can carry one copied plan's key. Each finished house is its own roof.
+                string id = NpcHouseholds.HomeId(p, NpcSimStore.Town(p.Region, p.Town));
+                if (id.Length == 0 || seenHome.Contains(id))
+                    continue;
+                seenHome.Add(id);
+                List<NpcProfile> roof = alive.FindAll(o => o == p || NpcHouseholds.SameRoof(o, p));
                 if (roof.Count == 0)
                     continue;
                 homes++;

@@ -79,7 +79,8 @@ namespace NpcMinds
         /// <summary>How this councillor governs: honest / biased / corrupt from honesty and greed.</summary>
         public static string Conduct(NpcProfile c)
         {
-            if (c == null)
+            // Reason: L16 / D22 - the player's conduct in office is what the player does; none is rolled for them.
+            if (c == null || NpcPlayerCouncil.IsPlayerKey(c.Key))
                 return Honest;
             LifeState l = NpcSimStore.Life(c);
             if (l.Honesty < 35 && l.Generosity < 40)
@@ -123,7 +124,7 @@ namespace NpcMinds
             foreach (string key in ts.Council)
             {
                 NpcProfile c = NpcProfileStore.FindByKey(key);
-                if (c == null || !SocietySim.CanAct(c))
+                if (c == null || !SocietySim.CanAct(c) || NpcPlayerCouncil.IsPlayerKey(key)) // Reason: L16 - nothing is taken, kept clean or remembered in the player's name.
                     continue;
                 string kind = Conduct(c);
                 if (kind == Corrupt)

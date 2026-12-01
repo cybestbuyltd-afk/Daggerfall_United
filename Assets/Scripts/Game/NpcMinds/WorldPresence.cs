@@ -62,12 +62,30 @@ namespace NpcMinds
             bool changed = false;
             foreach (StaticNPC npc in npcs)
             {
+                // Reason: a picture NPC Minds put up is placed and taken away by NpcPartnerBody, never by this scan.
+                if (NpcBody.IsFlatBody(npc))
+                    continue;
                 NpcProfile p = NpcProfileStore.FindByKey(NpcTarget.KeyOf(npc));
                 if (p == null)
                     continue;
+                // Reason: Request M - the picture the game drew for this person is theirs wherever they are shown.
+                changed |= NpcLook.Note(p, npc);
                 // Reason: once an NPC is seen as part of a quest it is protected forever, so the
                 // main quest and other quests can always find their people.
-                if (!p.Protected && (NpcTarget.IsQuestNpc(npc) || npc.IsChildNPC))
+                bool story = NpcTarget.IsStory(npc);
+                if (story && !p.StoryPerson)
+                {
+                    p.StoryPerson = true;
+                    changed = true;
+                }
+                // Reason: Request M - a child's picture stands for a child. Once that person has come of age they
+                // wear their grown body (NpcPartnerBody shows it), so the small picture leaves the house for good.
+                if (npc.IsChildNPC && !story && NpcLifeStage.GrownKey(p.Key))
+                {
+                    npc.gameObject.SetActive(false);
+                    continue;
+                }
+                if (!p.Protected && (story || npc.IsChildNPC))
                 {
                     p.Protected = true;
                     if (p.Status != "home")
@@ -76,7 +94,7 @@ namespace NpcMinds
                     continue;
                 }
                 // Reason: staff who stepped away for a plan with the player are out fighting beside them.
-                if ((p.Protected && !NpcPlan.IsMember(p.Key)) || (!Gone(p) && !OutOfHome(npc, p)))
+                if (!Away(npc, p))
                     continue;
                 npc.gameObject.SetActive(false);
                 hidden.Add(npc);
@@ -122,12 +140,23 @@ namespace NpcMinds
                     continue;
                 }
                 NpcProfile p = NpcProfileStore.FindByKey(NpcTarget.KeyOf(npc));
-                if (p == null || (p.Protected && !NpcPlan.IsMember(p.Key)) || (!Gone(p) && !OutOfHome(npc, p)))
+                if (p == null || !Away(npc, p))
                 {
                     npc.gameObject.SetActive(true);
                     hidden.RemoveAt(i);
                 }
             }
+        }
+
+        /// <summary>True when this stock figure must not be standing here now.</summary>
+        static bool Away(StaticNPC npc, NpcProfile p)
+        {
+            // Reason: childhood keeps a child from harm (Protected) but not from going out to play; story children stay.
+            if (npc.IsChildNPC && NpcLifeStage.IsChild(p))
+                return !p.StoryPerson && OutOfHome(npc, p);
+            if (p.Protected && !NpcPlan.IsMember(p.Key))
+                return false;
+            return Gone(p) || OutOfHome(npc, p);
         }
 
         /// <summary>
@@ -136,12 +165,16 @@ namespace NpcMinds
         /// </summary>
         static bool OutOfHome(StaticNPC npc, NpcProfile p)
         {
-            if (!NpcMindsConfig.Settings.SocietySim || npc.IsChildNPC || p.Key.Contains("|past"))
+            if (!NpcMindsConfig.Settings.SocietySim || p.Key.Contains("|past"))
                 return false;
             PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
             int building = pee.IsPlayerInsideBuilding ? pee.BuildingDiscoveryData.buildingKey : 0;
             if (building == 0 || npc.Data.buildingKey != building || !NpcSiteDoors.IsResidence(building))
                 return false;
+            // Reason: Request M - a child of the house is out in the street at the hours their day says play
+            // (NpcChildPlay shows them by the door); at every other hour the child is where the game drew them.
+            if (npc.IsChildNPC)
+                return NpcChildPlay.AtPlay(p);
             return !NpcSiteDoors.LivesHere(p, building) || !NpcFamilyLife.OughtToBeHome(p);
         }
 

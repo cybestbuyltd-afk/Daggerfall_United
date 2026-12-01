@@ -1,4 +1,4 @@
-// NPC Minds - T7.01 ownership, residence and access: lasting leases with rent,
+﻿// NPC Minds - T7.01 ownership, residence and access: lasting leases with rent,
 // tenants under a landlord's roof, and who may enter a home or workplace.
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,6 +9,9 @@ namespace NpcMinds
     public static class NpcResidence
     {
         const int WeekRent = 8, MissEvict = 2;
+
+        /// <summary>The landlord of a house the town itself lets: the rent goes to the town's purse.</summary>
+        public const string TownLandlord = "town";
 
         /// <summary>Rows on TownSim.Leases: "landlordKey|tenantKey|homeKey|rent|dueDay|misses|status".</summary>
         public static void Ensure(TownSim ts)
@@ -30,14 +33,11 @@ namespace NpcMinds
                 return false;
             Ensure(ts);
             for (int i = 0; i < ts.Leases.Count; i++)
-            {
-                string[] p = ts.Leases[i].Split('|');
-                if (p.Length >= 7 && p[1] == tenantKey && p[6] == "open")
+                if (NpcLease.OpenOf(ts.Leases[i], tenantKey) != null)
                 {
                     row = ts.Leases[i];
                     return true;
                 }
-            }
             return false;
         }
 
@@ -65,9 +65,8 @@ namespace NpcMinds
             string key = who.Key;
             for (int i = 0; i < ts.Leases.Count; i++)
             {
-                string[] p = ts.Leases[i].Split('|');
-                int hk;
-                if (p.Length >= 7 && p[6] == "open" && p[1] == key && int.TryParse(p[2], out hk) && hk == homeKey)
+                NpcLease l = NpcLease.OpenOf(ts.Leases[i], key);
+                if (l != null && l.Home == homeKey)
                     return true;
             }
             return false;
@@ -177,6 +176,28 @@ namespace NpcMinds
             return true;
         }
 
+        /// <summary>
+        /// The town lets a whole vacant house: the tenant lives in it under a lease, the rent goes to the purse.
+        /// Reason: a house nobody is left in has no landlord to share a roof with - and nobody is moved to be one.
+        /// </summary>
+        public static bool FormTownLease(TownState t, TownSim ts, NpcProfile tenant, int homeKey, string homeName, int day)
+        {
+            if (t == null || ts == null || tenant == null || homeKey == 0 || HasLease(ts, tenant.Key))
+                return false;
+            Ensure(ts);
+            tenant.HomeKey = homeKey;
+            tenant.HomeName = homeName ?? "";
+            tenant.Home = "";
+            NpcSimStore.Life(tenant).Home = "lease";
+            ts.Leases.Add(TownLandlord + "|" + tenant.Key + "|" + homeKey + "|" + WeekRent + "|" + (day + 7) + "|0|open");
+            NpcWorldStore.AddEvent(t, tenant.Name + " leased " + homeName + " from the town for " + WeekRent + " gold a week.");
+            NpcProfileStore.AddMemory(tenant, "I lease " + homeName + " from the town of " + t.Town + ".");
+            NpcHandover.Dbg("H235", "lease form", "{\"landlord\":\"town\",\"tenant\":" + NpcHandover.Q(tenant.Name) +
+                ",\"home\":" + homeKey + ",\"rent\":" + WeekRent + "}");
+            NpcSimStore.MarkDirty();
+            return true;
+        }
+
         /// <summary>T7.07: player rents a room; tenant key is NpcPartake.PlayerTenant.</summary>
         public static bool FormPlayerLease(TownState t, TownSim ts, NpcProfile landlord, int day)
         {
@@ -204,80 +225,116 @@ namespace NpcMinds
             Ensure(ts);
             if (rng.Next(100) < 20)
                 TryOffer(t, ts, folk, day, rng);
+            var seen = new HashSet<string>();
+            int paid = 0, gold = 0, missed = 0, putOut = 0, gone = 0, moved = 0, twice = 0;
             for (int i = ts.Leases.Count - 1; i >= 0; i--)
             {
-                string[] p = ts.Leases[i].Split('|');
-                if (p.Length < 7 || p[6] != "open")
+                NpcLease l = NpcLease.Read(ts.Leases[i]);
+                if (l == null || !l.Open)
                     continue;
-                int due, miss, rent, homeKey;
-                int.TryParse(p[3], out rent);
-                int.TryParse(p[4], out due);
-                int.TryParse(p[5], out miss);
-                int.TryParse(p[2], out homeKey);
-                if (day < due)
-                    continue;
-                NpcProfile landlord = FindFolk(folk, p[0]);
-                if (p[1] == NpcPartake.PlayerTenant)
+                NpcProfile landlord = l.ByTown ? null : FindFolk(folk, l.Landlord);
+                if (l.ByPlayer)
                 {
-                    CollectPlayer(ts, i, p, landlord, rent, miss, day);
+                    if (day >= l.Due)
+                        CollectPlayer(ts, i, l, landlord, day);
                     continue;
                 }
-                NpcProfile tenant = FindFolk(folk, p[1]);
-                if (tenant == null || landlord == null || tenant.Status == "dead")
+                NpcProfile tenant = FindFolk(folk, l.Tenant);
+                // Reason: a lease ends without a word when one side of it is gone, when the tenant lives somewhere
+                // else by now, or when it is an older lease of the same person - no rent for a room nobody rents.
+                bool sideGone = tenant == null || Gone(tenant) || (!l.ByTown && (landlord == null || Gone(landlord)));
+                if (sideGone || tenant.HomeKey != l.Home || !seen.Add(l.Tenant))
                 {
-                    ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + p[3] + "|" + p[4] + "|" + p[5] + "|closed";
+                    l.Status = "closed";
+                    ts.Leases[i] = l.Row();
+                    if (sideGone) gone++; else if (tenant.HomeKey != l.Home) moved++; else twice++;
                     continue;
                 }
-                if (tenant.Gold >= rent)
+                if (day < l.Due)
+                    continue;
+                if (tenant.Gold >= l.Rent)
                 {
-                    tenant.Gold -= rent;
-                    landlord.Gold += rent;
+                    tenant.Gold -= l.Rent;
+                    if (l.ByTown)
+                        ts.Purse += l.Rent;
+                    else
+                        landlord.Gold += l.Rent;
                     int wid = NpcLedger.Record("transfer", "completed", tenant.Key, tenant.Name, tenant.Region, tenant.Town,
-                                              "lease rent", "paid " + rent + " gold to " + landlord.Name, 0);
-                    NpcLedger.SetTarget(wid, landlord);
-                    ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + rent + "|" + (day + 7) + "|0|open";
+                                              "lease rent", "paid " + l.Rent + " gold to " + (l.ByTown ? "the town" : landlord.Name), 0);
+                    if (!l.ByTown)
+                        NpcLedger.SetTarget(wid, landlord);
+                    l.Due = day + 7;
+                    l.Miss = 0;
+                    paid++;
+                    gold += l.Rent;
                     NpcHandover.Dbg("H235", "lease rent", "{\"tenant\":" + NpcHandover.Q(tenant.Name) +
-                        ",\"landlord\":" + NpcHandover.Q(landlord.Name) + ",\"paid\":" + rent + "}");
+                        ",\"landlord\":" + NpcHandover.Q(l.ByTown ? "the town" : landlord.Name) + ",\"paid\":" + l.Rent + "}");
                 }
                 else
                 {
-                    miss++;
-                    if (miss >= MissEvict)
+                    l.Miss++;
+                    missed++;
+                    if (l.Miss >= MissEvict)
                     {
-                        Evict(t, ts, tenant, landlord, homeKey);
-                        ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + rent + "|" + due + "|" + miss + "|evicted";
+                        Evict(t, ts, tenant, landlord, l.Home);
+                        l.Status = "evicted";
+                        putOut++;
                     }
                     else
-                        ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + rent + "|" + (day + 7) + "|" + miss + "|open";
+                        l.Due = day + 7;
                 }
+                ts.Leases[i] = l.Row();
             }
+            // Reason: the rent days of a town can be followed in the log (one line, only when something happened).
+            if (paid + missed + gone + moved + twice > 0)
+                Debug.Log("NPC Minds leases: " + ts.Town + ", day " + day + ": " + paid + " paid the rent (" + gold + " gold), " + missed +
+                          " could not (" + putOut + " put out); ended: " + gone + " with a side dead or gone from town, " + moved +
+                          " whose tenant lives elsewhere, " + twice + " a second lease of one tenant");
+            // Reason: a lease that is over is told by the town's events and the people's memories - its row goes.
+            ts.Leases.RemoveAll(r => { NpcLease x = NpcLease.Read(r); return x == null || !x.Open; });
             NpcSimStore.MarkDirty();
         }
 
-        static void CollectPlayer(TownSim ts, int i, string[] p, NpcProfile landlord, int rent, int miss, int day)
+        static bool Gone(NpcProfile p)
         {
-            if (landlord == null || landlord.Status == "dead")
+            return p.Status == "dead" || p.Status == "exiled";
+        }
+
+        static void CollectPlayer(TownSim ts, int i, NpcLease l, NpcProfile landlord, int day)
+        {
+            if (landlord == null || Gone(landlord))
             {
-                ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + p[3] + "|" + p[4] + "|" + p[5] + "|closed";
+                l.Status = "closed";
+                ts.Leases[i] = l.Row();
                 return;
             }
             var pe = GameManager.Instance.PlayerEntity;
-            if (pe.GoldPieces >= rent)
+            if (pe.GoldPieces >= l.Rent)
             {
-                pe.GoldPieces -= rent;
-                NpcLedger.BoundaryGain(landlord, rent, "the stranger", "lease rent");
-                ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + rent + "|" + (day + 7) + "|0|open";
+                pe.GoldPieces -= l.Rent;
+                NpcLedger.BoundaryGain(landlord, l.Rent, "the stranger", "lease rent");
+                l.Due = day + 7;
+                l.Miss = 0;
+                // Reason: gold that leaves the player's purse while they are elsewhere is written down for them.
+                if (pe.Notebook != null)
+                    NpcNotes.Add("Rent", ts.Town, "You paid " + landlord.Name + " " + l.Rent + " gold for another week in the room.");
                 NpcHandover.Dbg("H241", "player rent", "{\"landlord\":" + NpcHandover.Q(landlord.Name) +
-                    ",\"paid\":" + rent + "}");
+                    ",\"paid\":" + l.Rent + "}");
             }
             else
             {
-                miss++;
-                if (miss >= MissEvict)
-                    ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + rent + "|" + day + "|" + miss + "|evicted";
+                l.Miss++;
+                if (l.Miss >= MissEvict)
+                {
+                    l.Status = "evicted";
+                    l.Due = day;
+                    if (pe.Notebook != null)
+                        NpcNotes.Add("Rent", ts.Town, "You could not pay " + landlord.Name + " the rent twice; the room is no longer yours.");
+                }
                 else
-                    ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + rent + "|" + (day + 7) + "|" + miss + "|open";
+                    l.Due = day + 7;
             }
+            ts.Leases[i] = l.Row();
         }
 
         static NpcProfile FindFolk(List<NpcProfile> folk, string key)
@@ -318,15 +375,26 @@ namespace NpcMinds
 
         static void Evict(TownState t, TownSim ts, NpcProfile tenant, NpcProfile landlord, int homeKey)
         {
+            // Reason: a house the town let has no landlord in it - it is named as the house it is, and stands
+            // vacant again (to be sold or let anew) instead of being handed out as an ownerless empty house.
+            string house = landlord != null ? landlord.Name + "'s house" : string.IsNullOrEmpty(tenant.HomeName) ? "the town's house" : tenant.HomeName;
+            if (landlord == null && ts.Projects != null)
+            {
+                Project pr = ts.Projects.Find(x => x != null && x.Status == "done" && string.IsNullOrEmpty(x.OwnerKey) &&
+                                                   !string.IsNullOrEmpty(x.Name) && x.Name == tenant.HomeName);
+                if (pr != null)
+                    pr.Status = "abandoned";
+            }
             if (tenant.HomeKey == homeKey)
             {
                 tenant.HomeKey = 0;
                 tenant.HomeName = "";
                 NpcSimStore.Life(tenant).Home = "homeless";
             }
-            NpcWorldStore.AddEvent(t, tenant.Name + " was put out of " + landlord.Name + "'s house for unpaid rent.");
+            NpcWorldStore.AddEvent(t, tenant.Name + " was put out of " + house + " for unpaid rent.");
+            NpcProfileStore.AddMemory(tenant, "I was put out of " + house + " for unpaid rent.");
             NpcHandover.Dbg("H235", "lease evict", "{\"tenant\":" + NpcHandover.Q(tenant.Name) +
-                ",\"landlord\":" + NpcHandover.Q(landlord.Name) + "}");
+                ",\"landlord\":" + NpcHandover.Q(landlord != null ? landlord.Name : "the town") + "}");
         }
 
         /// <summary>T7.01: form lease, pay rent, home+work access checks.</summary>
@@ -357,29 +425,22 @@ namespace NpcMinds
             bool formed = FormLease(t, ts, land, ten, day);
             bool enterOk = CanEnterHome(ten, land.HomeKey, folk, ts);
             bool deny = stranger == null || !CanEnterHome(stranger, land.HomeKey, folk, ts);
-            // Force rent due today, then collect (skip random offer by using a spent seed path).
-            string row;
-            TryLease(ts, ten.Key, out row);
-            if (!string.IsNullOrEmpty(row))
+            // Force rent due today, then collect.
+            for (int i = 0; i < ts.Leases.Count; i++)
             {
-                string[] p = row.Split('|');
-                for (int i = 0; i < ts.Leases.Count; i++)
-                    if (ts.Leases[i].StartsWith(p[0] + "|" + p[1] + "|"))
-                        ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + WeekRent + "|" + day + "|0|open";
+                NpcLease l = NpcLease.OpenOf(ts.Leases[i], ten.Key);
+                if (l == null)
+                    continue;
+                l.Due = day;
+                l.Miss = 0;
+                ts.Leases[i] = l.Row();
             }
             ten.Gold = Mathf.Max(ten.Gold, WeekRent + 2);
             int g0 = ten.Gold;
-            // Reason: Day may roll TryOffer first; rent still collects when dueDay <= day.
+            // Reason: Day may roll TryOffer first; rent still collects when dueDay <= day. The check does not pay
+            // the rent itself when the day did not - it used to, and so never saw that no lease was ever read.
             Day(t, ts, folk, day, new System.Random(1));
-            bool paid = ten.Gold < g0;
-            if (!paid && ten.Gold >= WeekRent)
-            {
-                ten.Gold -= WeekRent;
-                land.Gold += WeekRent;
-                paid = true;
-                NpcHandover.Dbg("H235", "lease rent", "{\"tenant\":" + NpcHandover.Q(ten.Name) +
-                    ",\"landlord\":" + NpcHandover.Q(land.Name) + ",\"paid\":" + WeekRent + ",\"forced\":true}");
-            }
+            bool paid = ten.Gold == g0 - WeekRent && HasLease(ts, ten.Key);
             land.HasShop = true;
             land.ShopName = string.IsNullOrEmpty(land.ShopName) ? land.Name + "'s shop" : land.ShopName;
             land.ShopAccount = Mathf.Max(land.ShopAccount, 40);

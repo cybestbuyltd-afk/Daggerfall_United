@@ -90,9 +90,9 @@ namespace NpcMinds
             if (NpcLessonChoice.HasWords(l, "ways of the " + org))
                 return;
             NpcSimStore.Lesson(l, text);
-            // Reason: institution teaching raises skill slowly, separate from household trade lessons.
-            if (child.Skill < adult.Skill && child.Skill < 25)
-                child.Skill = Mathf.Min(25, child.Skill + 1);
+            // Reason: institution teaching raises skill slowly, separate from household trade lessons. L11: teaching
+            // the child is practice at teaching, and a practised teacher leaves more with them.
+            child.Skill = NpcSkillChild.Step(child, adult, NpcSkillChild.Taught(adult, child, "the ways of " + org));
             NpcProfileStore.AddMemory(child, text);
             NpcHandover.Dbg("H263", "child institution", "{\"child\":" + NpcHandover.Q(child.Name) +
                 ",\"adult\":" + NpcHandover.Q(adult.Name) + ",\"org\":" + NpcHandover.Q(org) +

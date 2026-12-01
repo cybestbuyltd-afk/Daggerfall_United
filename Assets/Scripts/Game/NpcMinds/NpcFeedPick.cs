@@ -22,7 +22,7 @@ namespace NpcMinds
                 // Reason: F-close-scan — all friend/sweet/foe rows, not RelationTo first.
                 bool kin = NpcClose.Is(o, hungry);
                 if (NpcClose.Foe(o, hungry)) continue;
-                bool house = kin && hungry.HomeKey != 0 && o.HomeKey == hungry.HomeKey;
+                bool house = kin && NpcHouseholds.SameRoof(o, hungry);
                 bool kind = lo.Generosity >= 60 && lo.Empathy >= 50;
                 if (!house && !kin && !kind) continue;
                 // Reason: F-feed-pick — warmer bonds step in first; household kin get a tip.

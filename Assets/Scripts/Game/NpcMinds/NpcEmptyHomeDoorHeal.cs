@@ -25,7 +25,8 @@ namespace NpcMinds
                 for (int i = 0; i < folk.Count; i++)
                 {
                     NpcProfile x = folk[i];
-                    if (x == null || x.HomeKey == 0 || x.Occupation == "child")
+                    // Reason: the family of a built house is not at home behind the door of the plan's key.
+                    if (x == null || x.HomeKey == 0 || x.Occupation == "child" || NpcSiteDoors.BuiltOn(x, x.HomeKey, true) != null)
                         continue;
                     owner = x;
                     break;
@@ -44,7 +45,7 @@ namespace NpcMinds
                 life.Activity = NpcRoutine.Work;
                 bool homeNo = !(NpcSiteDoors.LivesHere(owner, key) && NpcFamilyLife.OughtToBeHome(owner));
                 life.Activity = NpcRoutine.Home;
-                string label = NpcEmptyHomeDoor.OwnerLabel(key);
+                string label = NpcEmptyHomeDoor.OwnerLabel(key, ots.Region, ots.Town);
                 bool labelOk = !string.IsNullOrEmpty(label) && label != "this house";
                 bool ok = homeYes && homeNo && labelOk;
                 if (ok)

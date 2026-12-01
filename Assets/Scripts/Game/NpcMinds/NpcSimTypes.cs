@@ -59,6 +59,12 @@ namespace NpcMinds
         public List<string> SelfImage = new List<string>();
         // Reason: F-cycle-vow / CONNECT §23 - "text|dueDay|done|aboutKey" open vows that deeds keep.
         public List<string> Vows = new List<string>();
+        // Reason: D21 - the skill book: named skills they really learned, the urge to learn and what they are after.
+        public List<LearnedSkill> Skills = new List<LearnedSkill>();
+        public int LearnUrge;                   // 0..100; when full they do one thing about it (NpcSkillUrge)
+        public int LastThinkDay = -1;           // last day they thought their skills over (NpcSkillThink)
+        public string WantSkill = "";           // a skill they have set their mind on learning
+        public string BulliedBy = "";           // who last shook them down while they could not defend themself
     }
 
     /// <summary>T4.07 - a lasting agreement between two parties (delivery, purchase, rent, escort).</summary>
@@ -240,6 +246,7 @@ namespace NpcMinds
         // Reason: OT-F1 - autonomous conversations with participants, topic, turns, ending.
         public List<TalkChat> Chats = new List<TalkChat>();
         public int NextChatId = 1;
+        public List<string> ChatShown = new List<string>();   // which chat lines the HUD already showed (not history)
         // Reason: OT-H1 - exploration leads grounded in registry places (never invented names).
         public List<string> Explores = new List<string>();
         public int NextExploreId = 1;
@@ -247,6 +254,12 @@ namespace NpcMinds
         public List<string> ExploreSteps = new List<string>();
         // Reason: CONNECT §21 - craft books "day|guild|trade|authorKey|line" preserved in town.
         public List<string> CraftBooks = new List<string>();
+        // Reason: D21 - skills people wrote down for others to read; SkillDay = the last day the urge to learn ran here.
+        public List<WrittenSkill> SkillBook = new List<WrittenSkill>();
+        public int SkillDay = -1;
+        // Reason: L14 - the last classes held at the guild hall (newest last) and how many there were in all.
+        public List<HallClass> Classes = new List<HallClass>();
+        public int ClassesHeld;
     }
 
     /// <summary>OT-F1/F2: one NPC–NPC conversation (street/home/shop/tavern/hall); public chats can be overheard.</summary>

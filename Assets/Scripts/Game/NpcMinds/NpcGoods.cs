@@ -363,7 +363,8 @@ namespace NpcMinds
 
         static int Clamp(int price, int basePrice)
         {
-            return Mathf.Clamp(price, Mathf.Max(1, Mathf.RoundToInt(basePrice * MinBargain)), Mathf.Max(1, Mathf.RoundToInt(basePrice * MaxBargain)));
+            int low = NpcSkillStall.Lowest(string.IsNullOrEmpty(offerKey) ? null : NpcProfileStore.FindByKey(offerKey), basePrice);
+            return Mathf.Clamp(price, low, Mathf.Max(low, Mathf.RoundToInt(basePrice * MaxBargain)));
         }
 
         /// <summary>

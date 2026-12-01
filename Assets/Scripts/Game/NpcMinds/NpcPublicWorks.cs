@@ -387,7 +387,7 @@ namespace NpcMinds
         }
 
         /// <summary>A grown-up who has no home of their own: the newest arrival first.</summary>
-        static NpcProfile NewHouseholder(List<NpcProfile> folk)
+        internal static NpcProfile NewHouseholder(List<NpcProfile> folk)
         {
             NpcProfile best = null;
             foreach (NpcProfile p in folk)

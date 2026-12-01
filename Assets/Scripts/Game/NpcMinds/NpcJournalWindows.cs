@@ -82,10 +82,10 @@ namespace NpcMinds
                 int d = NpcTownJournal.Day(t.Journal[i]);
                 if (d != day)
                 {
-                    pages.Add("== " + NpcTownJournal.Date(d, true) + " ==");
+                    pages.Add("== " + NpcDays.Full(d) + " ==");
                     day = d;
                 }
-                pages.Add("- " + text);
+                pages.Add("- " + NpcDays.Untagged(text));
             }
             if (day == int.MinValue)
                 pages.Add("Nothing of this kind has happened here yet.");
@@ -126,7 +126,7 @@ namespace NpcMinds
                 foreach (SagaState s in sagas)
                 {
                     SagaState saga = s;
-                    Row((s.Ended ? "  " : "* ") + s.Title + (s.Ended ? " (ended)" : ""), () => uiManager.PushWindow(new SagaWindow(uiManager, this, saga)));
+                    Row((s.Ended ? "  " : "* ") + NpcJournalText.Story(s.Title) + (s.Ended ? " (ended)" : ""), () => uiManager.PushWindow(new SagaWindow(uiManager, this, saga)));
                 }
             }
 
@@ -154,7 +154,7 @@ namespace NpcMinds
                 if (notes[i].Day != day)
                 {
                     day = notes[i].Day;
-                    pages.Add("== " + NpcTownJournal.Date(day, true) + " ==");
+                    pages.Add("== " + NpcDays.Full(day) + " ==");
                 }
                 pages.Add("- " + (string.IsNullOrEmpty(notes[i].Place) ? "" : notes[i].Place + ": ") + notes[i].Text);
             }

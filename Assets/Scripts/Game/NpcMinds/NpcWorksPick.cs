@@ -439,7 +439,7 @@ namespace NpcMinds
                 p.Occupation == "weaver" || p.Occupation == "carpenter" || p.Occupation == "builder" ||
                 p.Occupation == "herbalist")).Count;
             // Reason: uncapped crafts*3 let Gothway guild beat a failing well in TestPolity.
-            int raw = crafts >= 3 ? 50 + crafts * 3 : crafts > 0 ? 25 : 5;
+            int raw = (crafts >= 3 ? 50 + crafts * 3 : crafts > 0 ? 25 : 5) + NpcSkillHall.Wanted(folk); // Reason: L14 - those turned away by a teacher want a hall.
             return Mathf.Min(95, raw);
         }
 

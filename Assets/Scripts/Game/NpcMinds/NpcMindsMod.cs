@@ -36,6 +36,7 @@ namespace NpcMinds
             Instance = go.AddComponent<NpcMindsMod>();
             NpcBrain.NewSessionTag();
             NpcMindsConfig.Load();
+            NpcStoreTidy.Run();
             HookModSettings(initParams.Mod);
             WorldEvents.Hook();
             NpcPartnerLife.Hook();
@@ -47,13 +48,16 @@ namespace NpcMinds
                 ResetSession();
                 NpcSharedHome.OnLoad();
                 // Reason: a save made before world ids uses the character's name only; a newer save names its own world.
-                NpcProfileStore.SetWorld("");
+                NpcProfileStore.LeaveForLoad();
             };
             DaggerfallWorkshop.Game.Utility.StartGameBehaviour.OnNewGame += () =>
             {
                 ResetSession();
                 NpcProfileStore.SetWorld(System.Guid.NewGuid().ToString("N").Substring(0, 8));
             };
+            // Reason: a new character (or an imported classic save) has its name and clock only now; its NPC world
+            // is new and empty, and this day is its day one.
+            DaggerfallWorkshop.Game.Utility.StartGameBehaviour.OnStartGame += (sender, e) => NpcDays.Begin();
             initParams.Mod.SaveDataInterface = new NpcSaveSlot();
             // Reason: the VR build has no reference to this mod, so it reports its push-to-talk button by message.
             initParams.Mod.MessageReceiver = (message, data, callBack) =>
@@ -82,7 +86,7 @@ namespace NpcMinds
             NpcCompanion.ResetAlly();
             NpcReactions.Reset();
             NpcApproach.Reset();
-            NpcPartnerBody.Reset();
+            NpcPartnerBody.Reset(); NpcChildPlay.Reset();
             NpcStreetChatter.Reset();
             NpcScenes.Reset();
             NpcNemesis.Reset();
@@ -177,7 +181,7 @@ namespace NpcMinds
                 {
                     WorldPresence.Tick, NpcCompanion.Tick, NpcReactions.Tick, NpcSurroundings.Tick, NpcLooks.Tick, NpcSightings.Tick,
                     NpcEmptyHomeDoor.Tick,
-                    NpcLeads.Tick, NpcRescue.Tick, TownTalk.Tick, NpcFamilyLife.Tick, NpcPartnerBody.Tick, NpcPlan.Tick, NpcApproach.Tick,
+                    NpcLeads.Tick, NpcRescue.Tick, TownTalk.Tick, NpcFamilyLife.Tick, NpcPartnerBody.Tick, NpcChildPlay.Tick, NpcPlan.Tick, NpcApproach.Tick,
                     NpcStreetChatter.Tick, NpcTalkShow.Tick, NpcScenes.Tick, NpcNemesis.Tick, NpcCrisis.Tick, NpcLetters.Tick, NpcRenown.Tick,
                     NpcMorale.Tick, NpcAlerts.Tick, NpcStoryBook.Tick, NpcPlanTrack.Tick, NpcJobs.Tick, NpcWaypoint.Tick,
                     NpcPlanOutcome.Tick, NpcAttackNotice.Tick, NpcStreetPaths.Tick, NpcStreetViolence.Tick, SlowTick,
@@ -288,7 +292,7 @@ namespace NpcMinds
             NpcCompanion.ResetAlly();
             NpcReactions.Reset();
             NpcApproach.Reset();
-            NpcPartnerBody.Reset();
+            NpcPartnerBody.Reset(); NpcChildPlay.Reset();
             NpcStreetChatter.Reset();
             NpcScenes.Reset();
             NpcNemesis.Reset();

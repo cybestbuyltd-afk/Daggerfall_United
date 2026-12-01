@@ -376,8 +376,8 @@ namespace NpcMinds
             if (own != 0)
             {
                 s.Building = own;
-                try { name = GameManager.Instance.TalkManager.GetBuildingNameForBuildingKey(own); }
-                catch (System.Exception) { name = ""; }
+                // Reason: a shop the town built is not in the game's list of buildings, so its own name is used.
+                name = NpcPeopleFinder.BuildingName(own, t);
             }
             else
             {
@@ -399,7 +399,8 @@ namespace NpcMinds
                 }
                 else if (NpcRomance.EnsureHome(t) && t.HomeKey != 0)
                 {
-                    s.Building = t.HomeKey;
+                    // Reason: the house they live in - a built house by its own door (NpcSiteDoors.HomeDoor).
+                    s.Building = NpcSiteDoors.HomeDoor(t);
                     name = t.HomeName;
                 }
                 else if (go != null)
@@ -446,7 +447,7 @@ namespace NpcMinds
             if (p == null)
                 return 0;
             if (p.WorkKey != 0)
-                return p.WorkKey;
+                return NpcSiteDoors.WorkDoor(p);
             string[] parts = (p.Key ?? "").Split('|');
             int key;
             return parts.Length >= 4 && int.TryParse(parts[2], out key) ? key : 0;
@@ -471,29 +472,7 @@ namespace NpcMinds
         /// <summary>City watch near the player: patrolling guards on the street and watch soldiers.</summary>
         public static int GuardsNear(float meters)
         {
-            GameManager gm = GameManager.Instance;
-            if (gm.PlayerObject == null || gm.PlayerEnterExit.IsPlayerInside)
-                return 0;
-            Vector3 at = gm.PlayerObject.transform.position;
-            int n = 0;
-            foreach (GameObject go in DaggerfallWorkshop.ActiveGameObjectDatabase.GetActiveCivilianMobileObjects())
-            {
-                if (go == null || !go.activeInHierarchy || Vector3.Distance(go.transform.position, at) > meters)
-                    continue;
-                MobilePersonNPC m = go.GetComponent<MobilePersonNPC>();
-                if (m != null && m.IsGuard)
-                    n++;
-            }
-            foreach (GameObject go in DaggerfallWorkshop.ActiveGameObjectDatabase.GetActiveEnemyObjects())
-            {
-                if (go == null || !go.activeInHierarchy || Vector3.Distance(go.transform.position, at) > meters)
-                    continue;
-                DaggerfallWorkshop.Game.Entity.DaggerfallEntityBehaviour b = go.GetComponent<DaggerfallWorkshop.Game.Entity.DaggerfallEntityBehaviour>();
-                DaggerfallWorkshop.Game.Entity.EnemyEntity e = b != null ? b.Entity as DaggerfallWorkshop.Game.Entity.EnemyEntity : null;
-                if (e != null && e.MobileEnemy.ID == (int)MobileTypes.Knight_CityWatch)
-                    n++;
-            }
-            return n;
+            return NpcPlanGuards.Near(meters);
         }
 
         /// <summary>A known person of the town whose full name, or first name, is in the text.</summary>

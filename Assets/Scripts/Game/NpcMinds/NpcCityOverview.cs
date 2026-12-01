@@ -303,13 +303,14 @@ namespace NpcMinds
             for (int i = ts.History.Count - 1; i >= 0; i--)
             {
                 string[] f = ts.History[i].Split('|');
-                if (f.Length < 3)
+                // Reason: bookkeeping rows (which street-talk line was shown) are not the town's history.
+                if (f.Length < 3 || (f[2] = NpcJournalWorld.HistoryText(f[1], f[2])).Length == 0)
                     continue;
                 int d = Day(f[0]);
                 if (d != day)
                 {
                     day = d;
-                    pages.Add("== " + NpcTownJournal.Date(d, true) + " ==");
+                    pages.Add("== " + NpcDays.Full(d) + " ==");
                 }
                 string kind;
                 pages.Add("- " + (KindWords.TryGetValue(f[1], out kind) ? kind : Cap(f[1])) + ": " + f[2]);

@@ -113,7 +113,9 @@ namespace NpcMinds
             {
                 if (!NpcRomance.EnsureHome(p))
                     return "";
-                building = p.HomeKey;
+                // Reason: by the home key a meeting at a built house was set - and marked on the map under that
+                // house's name - at the house its plan came from.
+                building = NpcSiteDoors.HomeDoor(p);
                 place = p.HomeName;
             }
             else if (action == MeetPlace)

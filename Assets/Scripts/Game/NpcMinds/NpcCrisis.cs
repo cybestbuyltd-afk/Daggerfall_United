@@ -66,14 +66,9 @@ namespace NpcMinds
                 foreach (NpcProfile p in folk)
                     if (SocietySim.CanAct(p) && rng.NextDouble() < 0.08)
                     {
-                        bool dies = NpcMindsConfig.Settings.AllowDeaths && !p.Protected && rng.NextDouble() < 0.04;
-                        if (dies)
-                        {
-                            p.Status = "dead";
-                            p.StatusUntilDay = -1;
-                            NpcWorldStore.AddEvent(t, p.Name + " died of the plague.");
-                            NpcFeelings.Mourn(p, folk);
-                        }
+                        // Reason: Request M - a plague death is a death like any other: kin are told, there is a funeral, a will.
+                        if (NpcLifeStage.Mortal(p) && rng.NextDouble() < 0.04)
+                            NpcFamily.PassAway(p, t, folk, "of the plague");
                         else
                         {
                             // Reason: T5.05 - plague seeds a real illness ailment so contagion and care can follow.

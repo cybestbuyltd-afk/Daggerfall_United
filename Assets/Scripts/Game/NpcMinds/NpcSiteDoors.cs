@@ -74,10 +74,22 @@ namespace NpcMinds
         {
             if (p == null || door == 0)
                 return false;
+            // Reason: the family of a built house carries the borrowed plan's key - in the house the plan came from
+            // they are strangers, and that house's own family is at home there.
             if (p.HomeKey != 0 && p.HomeKey == door)
-                return true;
+            {
+                // Reason: the site's own key exists as soon as the house is planned. Living there starts when it is finished.
+                if (IsSiteKey(door))
+                {
+                    Project own = SiteOf(door);
+                    return own != null && own.Status == "done";
+                }
+                return BuiltOn(p, door, true) == null;
+            }
             Project site = SiteOf(door);
             if (site == null || (site.Kind != "house" && site.Kind != NpcPublicWorks.TownHouse))
+                return false;
+            if (site.Status != "done")
                 return false;
             // Reason: the recorded owner of this build lives here even if an old HomeKey drifted.
             if (!string.IsNullOrEmpty(site.OwnerKey) && p.Key == site.OwnerKey)
@@ -89,15 +101,97 @@ namespace NpcMinds
             return string.IsNullOrEmpty(p.HomeName) || p.HomeName == site.Name;
         }
 
+        /// <summary>The built site on this borrowed plan that is this person's home (or workplace), by the same rules
+        /// LivesHere / WorksHere use at the site's own door; null when they belong to the building the plan came from.</summary>
+        public static Project BuiltOn(NpcProfile p, int planKey, bool home)
+        {
+            // Reason: building keys repeat from town to town - the built houses that count are those of the person's own town.
+            TownSim ts = TownOf(p);
+            if (p == null || planKey == 0 || ts == null || ts.Projects == null)
+                return null;
+            foreach (Project pr in ts.Projects)
+            {
+                if (pr == null || pr.TemplateKey != planKey || (pr.Status != "done" && pr.Status != "building"))
+                    continue;
+                bool house = pr.Kind == "house" || pr.Kind == NpcPublicWorks.TownHouse;
+                if (house != home)
+                    continue;
+                if (home ? ((!string.IsNullOrEmpty(pr.OwnerKey) && p.Key == pr.OwnerKey) || string.IsNullOrEmpty(p.HomeName) || p.HomeName == pr.Name)
+                         : (string.IsNullOrEmpty(pr.Name) || p.WorkName == pr.Name))
+                    return pr;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The key of the door of the house this person lives in: the own door of a house the town built, else
+        /// the game's house under their home key; 0 when they have no house.
+        /// </summary>
+        public static int HomeDoor(NpcProfile p)
+        {
+            if (p == null || p.HomeKey == 0)
+                return 0;
+            // Reason: the family of a built house is recorded on the key of the plan it borrowed (D24). Whatever
+            // is done "at their home" - a shared home, a night there, a walk or a meeting there - is done at the
+            // house they live in, not at the house the plan came from.
+            Project site = BuiltOn(p, p.HomeKey, true);
+            return site != null && site.Status == "done" ? KeyOf(site) : p.HomeKey;
+        }
+
+        /// <summary>
+        /// The key of the door of the building this person works in: the own door of a shop or hall the town built,
+        /// else the game's building under their work key; 0 when they have no workplace.
+        /// </summary>
+        public static int WorkDoor(NpcProfile p)
+        {
+            if (p == null || p.WorkKey == 0)
+                return 0;
+            // Reason: the staff of a built shop or hall are recorded on the key of the plan it borrowed (D24).
+            // Whatever is done "at their work" is done at that building, not at the one the plan came from.
+            Project site = BuiltOn(p, p.WorkKey, false);
+            return site != null && site.Status == "done" ? KeyOf(site) : p.WorkKey;
+        }
+
+        static SimState townState;
+        static string townKey;
+        static TownSim townFound;
+
+        /// <summary>The town record of the town this person lives in; null when the town has none (never makes one).</summary>
+        static TownSim TownOf(NpcProfile p)
+        {
+            SimState state = NpcSimStore.State;
+            if (p == null || state == null || state.Towns == null)
+                return null;
+            string key = p.Region + "|" + p.Town;
+            // Reason: asked once per person in loops over a whole town - remember the last answer of this game.
+            if (state != townState || key != townKey || townFound == null)
+            {
+                townState = state;
+                townKey = key;
+                townFound = state.Towns.Find(x => x != null && x.Key == key);
+            }
+            return townFound;
+        }
+
         /// <summary>True when this person's workplace is the building the player is standing in.</summary>
         public static bool WorksHere(NpcProfile p, int door)
         {
             if (p == null || p.WorkKey == 0 || door == 0)
                 return false;
+            // Reason: as for homes - the staff of a built shop or hall do not stand in the building its plan came from.
             if (p.WorkKey == door)
-                return true;
+            {
+                if (IsSiteKey(door))
+                {
+                    Project own = SiteOf(door);
+                    return own != null && own.Status == "done";
+                }
+                return BuiltOn(p, door, false) == null;
+            }
             Project site = SiteOf(door);
             if (site == null || site.Kind == "house" || site.Kind == NpcPublicWorks.TownHouse)
+                return false;
+            if (site.Status != "done")
                 return false;
             if (p.WorkKey != site.TemplateKey)
                 return false;

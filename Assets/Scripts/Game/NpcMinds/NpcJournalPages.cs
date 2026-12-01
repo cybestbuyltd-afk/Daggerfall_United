@@ -28,7 +28,7 @@ namespace NpcMinds
 {
     public partial class NpcJournalWindow
     {
-        static readonly string[] TabNames = { "Contents", "Quests", "Plans", "Leads", "People", "City", "Events", "History" };
+        static readonly string[] TabNames = { "Contents", "Quests", "Plans", "Leads", "People", "City", "Events", "Days", "History" };
 
         Rect bookRect;
         bool single;
@@ -38,6 +38,8 @@ namespace NpcMinds
             Rect screen = ParentPanel.Rectangle;
             NpcJournalStyle.Begin(screen);
             areas.Clear();
+            detailRect = new Rect();
+            listRect = new Rect();
             float tabOut = S(150);
             float availW = screen.width * 0.97f - tabOut, availH = screen.height * 0.95f;
             float bw = Mathf.Min(availW, availH * NpcJournalBook.Aspect);
@@ -87,7 +89,7 @@ namespace NpcMinds
                 DrawSource(b);
         }
 
-        /// <summary>Ribbon bookmarks on the right edge: Contents and the seven chapters. They tuck under the cover.</summary>
+        /// <summary>Ribbon bookmarks on the right edge: Contents and the eight chapters. They tuck under the cover.</summary>
         void DrawTabs(Rect b, float tabOut, float pulse)
         {
             Rect screen = ParentPanel.Rectangle;
@@ -128,24 +130,35 @@ namespace NpcMinds
             float tx = x + S(70), tw = w - S(70) - S(50);
             float th = NpcJournalStyle.Height("Adventurer's Journal", JFont.Title, tw);
             NpcJournalStyle.Text(new Rect(tx, y, tw, th + S(4)), "Adventurer's Journal", JFont.Title, NpcJournalStyle.Ink);
-            string date = NpcTownJournal.Date(NpcProfileStore.CurrentDay(), true);
-            float dh = NpcJournalStyle.Height(date, JFont.Small, tw);
-            NpcJournalStyle.Text(new Rect(tx, y + th + S(2), tw, dh + S(4)), date, JFont.Small, NpcJournalStyle.InkSoft);
-            y += Mathf.Max(S(60), th + dh + S(6)) + S(14);
+            int today = NpcProfileStore.CurrentDay();
+            string date = "Day " + NpcDays.Today + " of your journey  \u00B7  " + NpcTownJournal.Date(today, true);
+            // Reason: the date line may use the whole page width - it broke before its last word.
+            float dw = w - S(70);
+            float dh = NpcJournalStyle.Height(date, JFont.Small, dw);
+            NpcJournalStyle.Text(new Rect(tx, y + th + S(5), dw, dh + S(4)), date, JFont.Small, NpcJournalStyle.InkSoft);
+            y += Mathf.Max(S(60), th + dh + S(9)) + S(14);
             NpcJournalBook.Flourish(x, y, w);
             y += S(18);
             y = SearchBox(new Rect(x, y, w, S(44)), r) + S(16);
             NpcJournalStyle.Text(new Rect(x, y, w, S(36)), "Contents", JFont.Heading, NpcJournalStyle.Ink);
             y += NpcJournalStyle.Size(JFont.Heading) + S(12);
-            float gap = S(12), tileW = (w - gap) / 2, tileH = S(96);
-            for (int i = 1; i <= 6; i++)
+            float gap = S(10), tileW = (w - gap) / 2, tileH = S(86);
+            int chapters = NpcJournalText.CatNames.Length - 1;
+            for (int i = 1; i <= chapters; i++)
             {
                 int col = (i - 1) % 2, row = (i - 1) / 2;
                 DrawTile((JCat)i, new Rect(x + col * (tileW + gap), y + row * (tileH + gap), tileW, tileH), r, false);
             }
-            y += 3 * (tileH + gap);
-            DrawTile(JCat.History, new Rect(x, y, w, tileH), r, true);
-            y += tileH + S(18);
+            y += (chapters + 1) / 2 * (tileH + gap) + S(4);
+            // Reason: "what happened today" is the most asked question - one click from the first page.
+            JEntry day = NpcJournalData.Find(NpcJournalData.IdOf("day", today.ToString()));
+            if (day != null)
+            {
+                Rect btn = new Rect(x, y, w, S(46));
+                NpcJournalBook.Button(btn, NpcJournalStyle.Fit("Today's page  \u203A  " + day.Summary, JFont.BodyBold, w - S(30), 1), IsHot("today"), true);
+                Add("today", btn, r, "contents", () => Pick(day, true));
+                y += S(56);
+            }
             if (single)
             {
                 int n = NpcJournalData.Attention().Count;
@@ -173,7 +186,8 @@ namespace NpcMinds
             string name = NpcJournalText.CatNames[(int)c];
             int n = NpcJournalData.Count(c);
             // Reason: R9 - Events Open means recent days, not "active work"; label matches the filter.
-            string count = n + (c == JCat.History ? (n == 1 ? " entry" : " entries") : c == JCat.Events ? " recent" : " active");
+            string count = n + (c == JCat.History ? (n == 1 ? " entry" : " entries") : c == JCat.Days ? (n == 1 ? " day" : " days") : c == JCat.Events ? " recent" :
+                                c == JCat.People ? " known" : c == JCat.City ? " open" : " active");
             float nh = NpcJournalStyle.Height(name, JFont.BodyBold, tw) + S(4), ch = NpcJournalStyle.Size(JFont.Small) + S(6);
             string blurb = banner ? NpcJournalText.CatBlurbs[(int)c] : "";
             float bh = blurb.Length > 0 ? NpcJournalStyle.Height(blurb, JFont.Small, tw) : 0f;
@@ -253,8 +267,8 @@ namespace NpcMinds
             NpcJournalBook.Flourish(r.x, y, w);
             y += S(16);
             string hint = NpcJournalVR.Present
-                ? "Trigger chooses \u00B7 B or grip goes back \u00B7 stick up / down scrolls or turns pages \u00B7 stick left / right changes chapter"
-                : "Esc or " + NpcMindsConfig.Settings.JournalKey + " closes \u00B7 arrows, Tab and Enter move \u00B7 PgUp / PgDn turn pages \u00B7 right click goes back";
+                ? "Trigger chooses \u00B7 B or grip goes back \u00B7 stick up / down turns pages \u00B7 stick left / right changes chapter"
+                : "Esc or " + NpcMindsConfig.Settings.JournalKey + " closes \u00B7 arrows, Tab and Enter move \u00B7 PgUp / PgDn or the wheel turn pages \u00B7 right click goes back";
             float hintH = NpcJournalStyle.Height(hint, JFont.Small, w);
             Rect list = new Rect(r.x, y, w, r.yMax - y - hintH - S(14));
             NpcJournalStyle.Text(new Rect(r.x, r.yMax - hintH, w, hintH + S(4)), hint, JFont.Small, NpcJournalStyle.InkFaint);
@@ -263,7 +277,16 @@ namespace NpcMinds
             y = top;
             float rw = w - S(14);
             NpcJournalStyle.Clip(list);
-            List<JEntry> rows = searching ? NpcJournalData.List(JCat.Overview, 0, search) : NpcJournalData.Attention();
+            List<JEntry> rows = searching ? Found() : NpcJournalData.Attention();
+            if (searching && rows.Count > 0)
+            {
+                // Reason: a common word matches thousands of events; the newest are shown and the count says so.
+                string n = foundAll > rows.Count ? "The newest " + rows.Count + " of " + foundAll + " matches - add a word to narrow it down."
+                                                 : foundAll + (foundAll == 1 ? " match." : " matches, newest first.");
+                float fh = NpcJournalStyle.Height(n, JFont.Small, rw);
+                NpcJournalStyle.Text(new Rect(r.x, y, rw, fh + S(4)), n, JFont.Small, NpcJournalStyle.InkSoft);
+                y += fh + S(8);
+            }
             if (rows.Count == 0)
             {
                 string none = searching ? "Nothing matches. Try fewer words." :
@@ -283,25 +306,48 @@ namespace NpcMinds
             NpcJournalStyle.Bar(list, ScrollOf("overview"), contentHeight["overview"]);
         }
 
+        const int FoundShown = 150;
+        string foundKey = "";
+        List<JEntry> found = new List<JEntry>();
+        int foundAll;
+
+        /// <summary>The search results over every chapter, looked up once for each change of the words or the data.</summary>
+        List<JEntry> Found()
+        {
+            string key = search.Trim() + "|" + NpcJournalData.Stamp;
+            if (key == foundKey)
+                return found;
+            foundKey = key;
+            found = NpcJournalData.List(JCat.Overview, 0, search);
+            foundAll = found.Count;
+            if (found.Count > FoundShown)
+                found = found.GetRange(0, FoundShown);
+            return found;
+        }
+
         void DrawChooseHint(Rect r)
         {
-            NpcJournalBook.PlaqueAt(r.x, r.y, "\u203A  " + NpcJournalText.CatNames[(int)cat]);
-            float y = r.y + S(70);
+            float top = r.y;
+            if (trail.Count > 0)
+                top = BackLink(r, "\u2039  Back to " + NpcJournalStyle.Fit(trail[trail.Count - 1].Title, JFont.BodyBold, r.width * 0.6f, 1), () => Back(false), "back:trail") + S(6);
+            NpcJournalBook.PlaqueAt(r.x, top, "\u203A  " + NpcJournalText.CatNames[(int)cat]);
+            float y = top + S(70);
             NpcJournalStyle.Icon(new Rect(r.center.x - S(48), y, S(96), S(96)), cat, NpcJournalStyle.InkFaint);
-            string hint = NpcJournalData.Count(cat) > 0 ? "Choose an entry on the left page to read it here." : NpcJournalText.CatBlurbs[(int)cat];
+            string hint = NpcJournalData.Count(cat) > 0 ? "Choose an entry on the left page to read it here. Long entries run over several pages; lines marked \u203A open the person, town, day or event they name."
+                                                        : NpcJournalText.CatBlurbs[(int)cat];
             float h = NpcJournalStyle.Height(hint, JFont.Body, r.width - S(40));
             NpcJournalStyle.Text(new Rect(r.x + S(20), y + S(120), r.width - S(40), h + S(4)), hint, JFont.Body, NpcJournalStyle.InkSoft, TextAnchor.UpperCenter);
         }
 
         /// <summary>A small "back" text link at the top of a page. Returns the y under it.</summary>
-        float BackLink(Rect r, string label, System.Action act)
+        float BackLink(Rect r, string label, System.Action act, string id = "back")
         {
-            Rect b = new Rect(r.x, r.y, NpcJournalStyle.Width(label, JFont.Body) + S(28), S(44));
-            if (IsHot("back"))
+            Rect b = new Rect(r.x, r.y, Mathf.Min(r.width, NpcJournalStyle.Width(label, JFont.BodyBold) + S(28)), S(44));
+            if (IsHot(id))
                 NpcJournalStyle.Fill(b, NpcJournalStyle.Hover);
             NpcJournalStyle.Text(b, label, JFont.BodyBold, NpcJournalStyle.InkSoft, TextAnchor.MiddleLeft);
             NpcJournalStyle.Fill(new Rect(b.x, b.yMax - S(6), b.width - S(28), Mathf.Max(1f, S(1))), NpcJournalStyle.GoldDim);
-            Add("back", b, r, null, act);
+            Add(id, b, r, null, act);
             return b.yMax;
         }
     }

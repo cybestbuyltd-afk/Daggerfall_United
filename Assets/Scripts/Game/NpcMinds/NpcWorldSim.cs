@@ -115,7 +115,7 @@ namespace NpcMinds
             // Reason: F-guild-task-remote - guild assignments/GoAlone lived only in SocietySim.
             NpcGuildLife.Day(t, folk, day, rng);
             NpcGuildTrain.Day(t, folk, day, rng);
-            NpcCraftBook.Day(t, folk, day, rng);
+            NpcCraftBook.Day(t, folk, day, rng); NpcSkillUrge.Day(t, folk, day, rng);
             NpcApprentice.Day(t, folk, day, rng);
             NpcEconomy.Day(t, folk, day, rng);
             NpcBonds.Day(t, folk, day, rng, budget);

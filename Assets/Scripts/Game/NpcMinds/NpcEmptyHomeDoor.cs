@@ -56,33 +56,40 @@ namespace NpcMinds
             return false;
         }
 
-        /// <summary>House label for hover / prompts: site name, owner, or discovered display.</summary>
+        /// <summary>House label for hover / prompts in the town the player is in: site name, household, or the game's name.</summary>
         public static string OwnerLabel(int buildingKey)
+        {
+            PlayerGPS gps = GameManager.Instance != null ? GameManager.Instance.PlayerGPS : null;
+            if (gps == null || !gps.CurrentLocation.Loaded)
+                return buildingKey == 0 ? "" : "this house";
+            return OwnerLabel(buildingKey, gps.CurrentRegionName, gps.CurrentLocation.Name);
+        }
+
+        /// <summary>House label for a door of the named town.</summary>
+        public static string OwnerLabel(int buildingKey, string region, string town)
         {
             if (buildingKey == 0)
                 return "";
-            Project site = NpcSiteDoors.SiteOf(buildingKey);
+            PlayerGPS gps = GameManager.Instance != null ? GameManager.Instance.PlayerGPS : null;
+            bool here = gps != null && gps.CurrentLocation.Loaded && gps.CurrentRegionName == region && gps.CurrentLocation.Name == town;
+            Project site = here ? NpcSiteDoors.SiteOf(buildingKey) : null;
             if (site != null && !string.IsNullOrEmpty(site.Name))
                 return site.Name;
-            // Reason: heal + remote towns — do not limit to the player's current location folk.
-            List<NpcProfile> all = NpcProfileStore.All();
-            if (all != null)
-            {
-                for (int i = 0; i < all.Count; i++)
-                {
-                    NpcProfile p = all[i];
-                    if (p == null || !NpcSiteDoors.LivesHere(p, buildingKey))
-                        continue;
-                    if (!string.IsNullOrEmpty(p.HomeName))
-                        return p.HomeName;
-                    if (!string.IsNullOrEmpty(p.Name))
-                        return p.Name + "'s house";
-                }
-            }
-            PlayerGPS gps = GameManager.Instance != null ? GameManager.Instance.PlayerGPS : null;
+            // Reason: only the living people of that very town - building keys repeat from town to town, so looking
+            // through everybody named a door after a person of another town, and the dead keep no house.
+            string label = NpcHouseName.Of(buildingKey, NpcProfileStore.AllInTown(region, town), NpcSimStore.Town(region, town));
+            if (label != "")
+                return label;
             PlayerGPS.DiscoveredBuilding db;
-            if (gps != null && gps.GetDiscoveredBuilding(buildingKey, out db) && !string.IsNullOrEmpty(db.displayName))
-                return db.displayName;
+            if (here && gps.GetDiscoveredBuilding(buildingKey, out db) && !string.IsNullOrEmpty(db.displayName))
+            {
+                // Reason: nobody lives here - a household's name still on the map is out of date; the game's own stands.
+                bool ours = db.isOverrideName && db.displayName.EndsWith("'s house");
+                if (!ours)
+                    return db.displayName;
+                if (!string.IsNullOrEmpty(db.oldDisplayName))
+                    return db.oldDisplayName;
+            }
             return "this house";
         }
 

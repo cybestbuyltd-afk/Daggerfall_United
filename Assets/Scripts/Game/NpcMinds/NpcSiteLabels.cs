@@ -41,7 +41,10 @@ namespace NpcMinds
                 NpcSiteStaff.HealShopDuty(pr);
             }
             else
+            {
                 NpcSiteDoors.QuietResidence(pee.Interior, key);
+                NpcHouseName.Inside(key);
+            }
         }
 
         static void OnPreEnter(PlayerEnterExit.TransitionEventArgs args)
@@ -103,7 +106,10 @@ namespace NpcMinds
                 NpcSiteStaff.HealShopDuty(pr);
             }
             else
+            {
                 NpcSiteDoors.QuietResidence(args.DaggerfallInterior, args.StaticDoor.buildingKey);
+                NpcHouseName.Inside(args.StaticDoor.buildingKey);
+            }
         }
 
         /// <summary>Mark every enterable finished site under its project name (map + later door clicks).</summary>
@@ -141,23 +147,10 @@ namespace NpcMinds
             TownSim ts = NpcSimStore.Town(gps.CurrentRegionName, gps.CurrentLocation.Name);
             if (ts == null || ts.Projects == null)
                 return null;
-            Project own = NpcSiteDoors.Find(ts, buildingKey);
-            if (own != null)
-                return own;
-            // Reason: only one project may claim a vanilla key; shared keys used to rename the herbalist's shop.
-            return ts.Projects.Find(p => p != null && p.TemplateKey == buildingKey && p.TemplateKey != 0 &&
-                                         (p.Status == "done" || p.Status == "building") &&
-                                         !SharedKey(ts, p));
-        }
-
-        static bool SharedKey(TownSim ts, Project pr)
-        {
-            int n = 0;
-            foreach (Project o in ts.Projects)
-                if (o != null && o.TemplateKey == pr.TemplateKey && o.TemplateKey != 0 &&
-                    (o.Status == "done" || o.Status == "building"))
-                    n++;
-            return n > 1;
+            // Reason: a built site answers only to its own door key. The plan's key belongs to the building the plan was
+            // borrowed from, which stays itself - its own family, shop or guild. Matching the plan's key here led a click
+            // on that building's door into the built site (the game's house 196871 opened as "Alabane's house").
+            return NpcSiteDoors.Find(ts, buildingKey);
         }
 
         /// <summary>Chord: Barbara (or first home) type/name/doors — ok when House* + unique name + doors present.</summary>

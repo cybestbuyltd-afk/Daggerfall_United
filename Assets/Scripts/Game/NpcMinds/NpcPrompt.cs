@@ -38,6 +38,7 @@ namespace NpcMinds
             NpcPersonKin.Describe(sb, p);
             NpcSelfImage.Describe(sb, p);
             NpcHabits.Describe(sb, p);
+            NpcSkillShow.Describe(sb, p);
             NpcCrew.Describe(sb, p);
             NpcSimStore.Describe(sb, p);
             OwnLife(sb, p);
@@ -362,7 +363,7 @@ namespace NpcMinds
             sb.Append("\"promise\":{\"by\":\"\",\"text\":\"\",\"days\":0},\"promise_done\":{\"text\":\"\",\"kept\":false},");
             sb.Append("\"caught_lie\":false,\"goal_help\":0,\"vouch_for\":\"\",\"show_way\":\"\",\"sight\":\"\",\"trip\":\"\",\"claims\":[],\"meet_hour\":-1,");
             sb.Append("\"action\":\"none\",\"rumor\":\"\",\"gift_gold\":0,");
-            sb.Append("\"quest\":{\"kind\":\"\",\"foe\":\"\",\"title\":\"\",\"brief\":\"\",\"success\":\"\"}");
+            sb.Append("\"quest\":{\"kind\":\"\",\"foe\":\"\",\"title\":\"\",\"brief\":\"\",\"success\":\"\"}").Append(NpcSkillTalk.Skeleton(p));
             bool plans = s.AllowStories && p.Occupation != "child";
             if (plans)
                 sb.Append(",\"plan\":{\"goal\":\"\",\"steps\":[]}")
@@ -372,7 +373,7 @@ namespace NpcMinds
             sb.Append("}\n");
             // Reason: most fields are empty on most turns; writing them all out only costs output tokens.
             sb.Append("say, mood, disposition_change and player_hostility are always required").Append(p.BioFromAi ? "" : " (and bio, personality, goal, secret now)")
-              .Append(", and meaning; leave out every other field you would leave empty, 0, false or \"none\".\n");
+              .Append(", and meaning; leave out every other field you would leave empty, 0, false or \"none\". Write no field twice.\n");
             NpcMeaning.Rules(sb);
 
             sb.Append("disposition_change: -10..10 based on how the player treats you right now (threats: -35..-25).\n");
@@ -383,6 +384,7 @@ namespace NpcMinds
             NpcLongMemory.Rules(sb);
             NpcLife.Rules(sb);
             NpcPersuade.Rules(sb);
+            NpcSkillTalk.Rules(sb, p);
             sb.Append("show_way: the exact name of a place from your lists (a town place or a place outside town) when you tell the player how to get there or they ask you to mark it; else empty. Never say you marked something without setting it.\n");
             sb.Append("When the player asks where a townsperson is, never guess or make up a place (no \"often seen at the guild or the tavern\"). ")
               .Append("If the player's message carries \"The truth the game knows\", tell them exactly that place; otherwise say you will point the way. ")

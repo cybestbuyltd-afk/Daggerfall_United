@@ -45,7 +45,7 @@ namespace NpcMinds
                     p.Occupation = next;
                     l.Xp = Mathf.Max(0, l.Xp / 2);
                     l.IdleDays = 0;
-                    NpcProfileStore.AddMemory(p, "I left being a " + was + " and took up work as a " + next + ".");
+                    NpcProfileStore.AddMemory(p, "I left being " + NpcWords.A(was) + " and took up work as " + NpcWords.A(next) + ".");
                     if (t != null)
                         NpcWorldStore.Record(t, p.Name + " changed trade from " + was + " to " + next + ".");
                     NpcHandover.Dbg("H207", "career change", "{\"npc\":" + NpcHandover.Q(p.Name) +

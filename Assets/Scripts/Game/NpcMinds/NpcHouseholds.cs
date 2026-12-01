@@ -1,4 +1,4 @@
-// NPC Minds - household repair: who really lives together.
+﻿// NPC Minds - household repair: who really lives together.
 // Reason: test seeding and old fallbacks left spouses in separate houses, strangers sharing one house, and homes on
 // shop or placeholder keys (1, 8000+, 9000+, a cookshop). The wrong people stood in houses and nobody could name
 // the family they live with. Runs before NpcHomes.Settle, which then houses whoever was left without a real home.
@@ -11,7 +11,7 @@ namespace NpcMinds
 {
     public static class NpcHouseholds
     {
-        public static int LastInvalid, LastJoined, LastKids, LastOwnHouse;
+        public static int LastInvalid, LastJoined, LastKids, LastOwnHouse, LastBuilt;
 
         static bool Alive(NpcProfile p)
         {
@@ -46,13 +46,30 @@ namespace NpcMinds
         {
             if (p == null || p.HomeKey == 0)
                 return "";
+            // Reason: a finished house that does not stand yet (no plan key - its site was never shown) is nobody's
+            // home so far: its owner still lives where they did. Read as a home it had the key 0, and whoever joined
+            // the owner there was made homeless together with them, day after day.
             if (ts != null && ts.Projects != null)
                 foreach (Project pr in ts.Projects)
-                    if (pr != null && pr.Status == "done" && IsHouse(pr) &&
+                    if (pr != null && pr.Status == "done" && pr.TemplateKey != 0 && IsHouse(pr) &&
                         (NpcSiteDoors.KeyOf(pr) == p.HomeKey || pr.OwnerKey == p.Key ||
                          (pr.TemplateKey == p.HomeKey && !string.IsNullOrEmpty(pr.Name) && p.HomeName == pr.Name)))
                         return "site:" + pr.Id;
             return p.HomeKey.ToString();
+        }
+
+        /// <summary>True when both live under one roof. Two families can share a copied plan's key and still be two households.</summary>
+        public static bool SameRoof(NpcProfile a, NpcProfile b)
+        {
+            if (a == null || b == null || a == b || a.HomeKey == 0 || a.HomeKey != b.HomeKey)
+                return false;
+            if (a.Region != b.Region || a.Town != b.Town)
+                return false;
+            // Reason: the plan key is shared by the house that lent it and the house that was built from it.
+            // HomeId is the roof; the raw key is not.
+            TownSim ts = NpcSimStore.Town(a.Region, a.Town);
+            string id = HomeId(a, ts);
+            return id.Length > 0 && id == HomeId(b, ts);
         }
 
         static bool HasLease(TownSim ts, NpcProfile p)
@@ -60,11 +77,8 @@ namespace NpcMinds
             if (ts == null || ts.Leases == null || p == null)
                 return false;
             foreach (string row in ts.Leases)
-            {
-                string[] f = row != null ? row.Split('|') : null;
-                if (f != null && f.Length >= 2 && (f[0] == p.Key || f[1] == p.Key))
+                if (NpcLease.OpenWith(row, p.Key) != null)
                     return true;
-            }
             return false;
         }
 
@@ -121,7 +135,7 @@ namespace NpcMinds
         /// <summary>Repairs this town's households while the building directory is loaded. Returns how many people moved.</summary>
         public static int Heal(TownState t, List<NpcProfile> folk, BuildingDirectory dir)
         {
-            LastInvalid = LastJoined = LastKids = LastOwnHouse = 0;
+            LastInvalid = LastJoined = LastKids = LastOwnHouse = LastBuilt = 0;
             if (t == null || folk == null || dir == null)
                 return -1;
             TownSim ts = NpcSimStore.Town(t.Region, t.Town);
@@ -129,6 +143,10 @@ namespace NpcMinds
             HashSet<int> homes = Homes(dir, ts);
             if (homes.Count == 0)
                 return -1;
+            NpcHomeTrace.Note(folk, t.Region, t.Town, "since the last repair");
+            // Reason: a built house is the home of the family it was built for; whoever was put on its door as if
+            // it stood empty is moved first, so the steps below see every household as it really is.
+            LastBuilt = NpcBuiltHomes.Heal(folk, dir, ts);
 
             // Reason: a shop, hall or placeholder key is no bed; join a spouse or parent, else Settle finds a free house.
             foreach (NpcProfile p in folk)
@@ -162,9 +180,9 @@ namespace NpcMinds
                 NpcProfile stay = sOwns && !pOwns ? s : pOwns && !sOwns ? p : string.CompareOrdinal(p.Key, s.Key) < 0 ? p : s;
                 NpcProfile go = stay == p ? s : p;
                 // Reason: Settle evicts above Cap, which would split the couple again; use the other home if it has room.
-                if (NpcHomes.Occupants(folk, stay.HomeKey) >= NpcHomes.Cap)
+                if (NpcHomes.Housemates(folk, stay) >= NpcHomes.Cap)
                 {
-                    if (NpcHomes.Occupants(folk, go.HomeKey) < NpcHomes.Cap)
+                    if (NpcHomes.Housemates(folk, go) < NpcHomes.Cap)
                     {
                         NpcProfile swap = stay;
                         stay = go;
@@ -191,12 +209,16 @@ namespace NpcMinds
             OwnHouses(folk, dir, homes, ts);
             FollowParents(folk, homes, ts);
             Unify(folk, ts);
+            // Reason: the houses the player has found are shown under the names their households go by now.
+            int names = NpcHouseName.PublishAll(folk, dir, ts);
+            NpcHomeTrace.Note(folk, t.Region, t.Town, "in the repair");
 
-            int moved = LastInvalid + LastJoined + LastKids + LastOwnHouse;
+            int moved = LastInvalid + LastJoined + LastKids + LastOwnHouse + LastBuilt;
             if (moved > 0)
                 NpcProfileStore.MarkDirty();
             UnityEngine.Debug.Log("NPC Minds households " + t.Town + ": invalid=" + LastInvalid + " joined=" + LastJoined +
-                                  " kids=" + LastKids + " ownHouse=" + LastOwnHouse);
+                                  " kids=" + LastKids + " ownHouse=" + LastOwnHouse + " builtHouse=" + LastBuilt +
+                                  " namesSetRight=" + names);
             return moved;
         }
 
@@ -309,9 +331,23 @@ namespace NpcMinds
         }
 
         /// <summary>The person the house is named after, else the site owner, else the longest settled.</summary>
-        static NpcProfile Owner(List<NpcProfile> g, TownSim ts)
+        internal static NpcProfile Owner(List<NpcProfile> g, TownSim ts)
         {
-            NpcProfile best = g.Find(Owns);
+            NpcProfile best = null;
+            int bestN = 0;
+            // Reason: when two people each call the house theirs (a newcomer kept an old name), the name most of the
+            // household uses stands, then the longer settled - not whoever comes first in the town's list.
+            foreach (NpcProfile p in g)
+            {
+                if (!Owns(p))
+                    continue;
+                int n = g.FindAll(o => o.HomeName == p.HomeName).Count;
+                if (best == null || n > bestN || (n == bestN && p.ArrivedDay < best.ArrivedDay))
+                {
+                    best = p;
+                    bestN = n;
+                }
+            }
             if (best != null)
                 return best;
             if (ts != null && ts.Projects != null)
@@ -344,6 +380,9 @@ namespace NpcMinds
             {
                 NpcProfile owner = Owner(g, ts);
                 string label = string.IsNullOrEmpty(owner.HomeName) ? owner.Name + "'s house" : owner.HomeName;
+                // Reason: a house called after somebody who died or moved out is called after who lives in it now.
+                if (NpcHouseName.NamedAfterAbsent(label, g))
+                    label = NpcHouseName.Head(g).Name + "'s house";
                 foreach (NpcProfile p in g)
                     p.HomeName = label;
             }

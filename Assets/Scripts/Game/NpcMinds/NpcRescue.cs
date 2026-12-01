@@ -29,7 +29,7 @@ namespace NpcMinds
     {
         public const string HelpFight = "help_fight", FetchWatch = "fetch_watch";
         const int Watchmen = 2, HelpOpinion = 6, MinOpinion = -20, InjuredDays = 2;
-        const float QuietSeconds = 8f, FightRange = 40f, Cooldown = 90f, CheckInterval = 0.5f, MaxFightSeconds = 90f;
+        const float QuietSeconds = 8f, FightRange = 40f, Cooldown = 90f, CheckInterval = 0.5f, MaxFightSeconds = 90f, Unset = -1000000f;
 
         static string pendingAction;
         static NpcProfile pendingProfile;
@@ -43,7 +43,7 @@ namespace NpcMinds
         static StaticNPC hiddenStatic;
         static string foeName = "";
         static readonly List<GameObject> watchmen = new List<GameObject>();
-        static float quietSince = -1f, nextAllowed, nextCheck, fightStarted = -1f;
+        static float quietSince = Unset, nextAllowed, nextCheck, fightStarted = Unset;
 
         public static bool Pending { get { return pendingAction != null; } }
 
@@ -131,18 +131,21 @@ namespace NpcMinds
                 helperProfile = null;
                 helper = null;
             }
-            // Reason: the helpers stay while anyone hostile is still near; a few quiet seconds later they leave.
-            if (Busy())
-            {
-                quietSince = -1f;
-                // Reason: F-street-fighters-linger — never leave watch/fighters stuck forever if a stray hostile remains.
-                if (fightStarted > 0f && Time.time - fightStarted >= MaxFightSeconds)
-                    Finish();
-            }
-            else if (quietSince < 0f)
-                quietSince = Time.time;
-            else if (Time.time - quietSince >= QuietSeconds)
+            if (Over(Busy(), Time.time))
                 Finish();
+        }
+
+        // The helpers stay while anyone hostile is still near; a few quiet seconds later they leave.
+        // Reason: F-street-fighters-linger - a stray hostile never keeps watch/fighters for ever (MaxFightSeconds).
+        // "Not set" is Unset, not "below zero": in the first minutes of a session a time counted back from now lies
+        // below zero, and the leave check failed whenever a hostile stood near (L17).
+        static bool Over(bool busy, float now)
+        {
+            if (busy)
+                quietSince = Unset;
+            else if (quietSince <= Unset)
+                quietSince = now;
+            return busy ? fightStarted > Unset && now - fightStarted >= MaxFightSeconds : now - quietSince >= QuietSeconds;
         }
 
         public static void Clear()
@@ -161,8 +164,8 @@ namespace NpcMinds
                 if (w != null)
                     UnityEngine.Object.Destroy(w);
             watchmen.Clear();
-            quietSince = -1f;
-            fightStarted = -1f;
+            quietSince = Unset;
+            fightStarted = Unset;
         }
 
         static void Execute()
@@ -176,7 +179,7 @@ namespace NpcMinds
             if (p == null || !InTown())
                 return;
             nextAllowed = Time.time + Cooldown;
-            quietSince = -1f;
+            quietSince = Unset;
             fightStarted = Time.time;
             TownState town = NpcWorldStore.Town(p.Region, p.Town);
             if (action == HelpFight)
@@ -301,8 +304,8 @@ namespace NpcMinds
             watchmen.Clear();
             helper = null;
             helperProfile = null;
-            quietSince = -1f;
-            fightStarted = -1f;
+            quietSince = Unset;
+            fightStarted = Unset;
             NpcProfileStore.MarkDirty();
         }
 
@@ -365,7 +368,7 @@ namespace NpcMinds
             {
                 GameManager gm = GameManager.Instance;
                 if (gm == null || gm.PlayerObject == null || !InTown())
-                    return WriteLeave("leave ok=False need outdoors");
+                    return WriteTest("leave_test.txt", "leave ok=False need outdoors");
                 Clear();
                 for (int i = 0; i < Watchmen; i++)
                 {
@@ -379,8 +382,15 @@ namespace NpcMinds
                 quietSince = Time.time - QuietSeconds - 1f;
                 fightStarted = Time.time - MaxFightSeconds - 1f;
                 nextCheck = 0f;
+                bool busy = Busy();
                 Tick();
                 bool gone = watchmen.Count == 0;
+                // Reason: five seconds into a session, with a hostile near and without: both ways still end the fight.
+                fightStarted = 5f - MaxFightSeconds;
+                bool early = Over(true, 5f);
+                quietSince = 5f - QuietSeconds;
+                early = early && Over(false, 5f);
+                quietSince = fightStarted = Unset;
                 // Reason: body-stable — RestoreWalker only wakes when NameNPC still matches (no MakeStranger swap).
                 string keptName = "";
                 bool bodyOk = false, recycledOk = false;
@@ -401,8 +411,8 @@ namespace NpcMinds
                 }
                 else
                     bodyOk = recycledOk = true; // Reason: no street walker in view — leave-body check N/A, do not fail leave.
-                bool ok = spawned >= 1 && gone && bodyOk && recycledOk;
-                result = "leave spawned=" + spawned + " gone=" + gone + " body=" + bodyOk + " recycledStays=" + recycledOk +
+                bool ok = spawned >= 1 && gone && early && bodyOk && recycledOk;
+                result = "leave spawned=" + spawned + " gone=" + gone + " hostileNear=" + busy + " at=" + Time.time.ToString("0") + "s early=" + early + " body=" + bodyOk + " recycledStays=" + recycledOk +
                          (keptName.Length > 0 ? " who=" + keptName : "") + " ok=" + ok;
                 if (ok)
                     NpcHud.Say("Leave test: watch gone, body kept", 5f);
@@ -411,16 +421,16 @@ namespace NpcMinds
             {
                 result = "leave ok=False err=" + (ex.Message != null ? ex.Message : "ex");
             }
-            return WriteLeave(result);
+            return WriteTest("leave_test.txt", result);
         }
 
-        static string WriteLeave(string result)
+        static string WriteTest(string file, string result)
         {
             try
             {
                 string dir = System.IO.Path.Combine(Application.persistentDataPath, "NpcMinds");
                 if (!System.IO.Directory.Exists(dir)) System.IO.Directory.CreateDirectory(dir);
-                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "leave_test.txt"), result);
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, file), result);
             }
             catch { }
             return result;
@@ -435,7 +445,7 @@ namespace NpcMinds
             try
             {
                 if (!InTown())
-                    return WriteStruck("struck ok=False need outdoors");
+                    return WriteTest("struck_test.txt", "struck ok=False need outdoors");
                 MobilePersonNPC walker = null;
                 foreach (MobilePersonNPC m in UnityEngine.Object.FindObjectsOfType<MobilePersonNPC>())
                 {
@@ -445,7 +455,7 @@ namespace NpcMinds
                 p = folk != null
                     ? folk.Find(x => x != null && SocietySim.CanAct(x) && x.Occupation != "child") : null;
                 if (walker == null || p == null)
-                    return WriteStruck("struck ok=False need walker+folk");
+                    return WriteTest("struck_test.txt", "struck ok=False need walker+folk");
                 Clear();
                 saved = p.Status;
                 foeName = "a Thief";
@@ -476,19 +486,7 @@ namespace NpcMinds
                     p.Status = saved;
                 Clear();
             }
-            return WriteStruck(result);
-        }
-
-        static string WriteStruck(string result)
-        {
-            try
-            {
-                string dir = System.IO.Path.Combine(Application.persistentDataPath, "NpcMinds");
-                if (!System.IO.Directory.Exists(dir)) System.IO.Directory.CreateDirectory(dir);
-                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "struck_test.txt"), result);
-            }
-            catch { }
-            return result;
+            return WriteTest("struck_test.txt", result);
         }
     }
 }

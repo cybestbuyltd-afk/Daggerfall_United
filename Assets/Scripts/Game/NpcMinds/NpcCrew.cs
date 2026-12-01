@@ -228,7 +228,7 @@ namespace NpcMinds
         {
             if (string.IsNullOrEmpty(p.Origin))
                 return;
-            sb.Append("How you came here: you are from ").Append(p.Origin).Append(" and came on day ").Append(p.ArrivedDay)
+            sb.Append("How you came here: you are from ").Append(p.Origin).Append(" and came ").Append(NpcDays.Spoken(p.ArrivedDay))
               .Append(p.CameFor.Length > 0 ? " to " + p.CameFor : "").Append(". You live in ").Append(p.Town).Append(" now.\n");
         }
 
@@ -249,7 +249,7 @@ namespace NpcMinds
             if (own != null)
                 rows.Add("- Own deed: " + NpcProfileStore.Clip(own.Goal, 60) + (own.Situation.Length > 0 ? " (" + NpcProfileStore.Clip(own.Situation, 60) + ")" : ""));
             if (!string.IsNullOrEmpty(p.Origin))
-                rows.Add("- Came from " + p.Origin + " on day " + p.ArrivedDay + (p.CameFor.Length > 0 ? " to " + NpcProfileStore.Clip(p.CameFor, 50) : ""));
+                rows.Add("- Came from " + p.Origin + " " + NpcDays.Spoken(p.ArrivedDay) + (p.CameFor.Length > 0 ? " to " + NpcProfileStore.Clip(p.CameFor, 50) : ""));
             if (NpcNeeds.Has(p))
                 rows.Add("- Worried about: " + NpcProfileStore.Clip(p.NeedText, 70));
         }
@@ -262,7 +262,7 @@ namespace NpcMinds
                 case "with_player": return "with you" + (string.IsNullOrEmpty(p.AwayPlace) ? "" : " (" + p.AwayPlace + ")");
                 default:
                     return p.Status + (string.IsNullOrEmpty(p.AwayPlace) ? "" : " - " + p.AwayPlace) +
-                           (p.StatusUntilDay >= 0 && p.StatusUntilDay < 100000 ? " (until day " + p.StatusUntilDay + ")" : "");
+                           (p.StatusUntilDay >= 0 && p.StatusUntilDay < 100000 ? " (until " + NpcDays.Date(p.StatusUntilDay) + ")" : "");
             }
         }
 

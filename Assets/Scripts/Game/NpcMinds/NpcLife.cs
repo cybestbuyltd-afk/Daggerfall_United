@@ -41,7 +41,7 @@ namespace NpcMinds
                 s.GoalHelped = true;
             p.GoalProgress = Mathf.Clamp(p.GoalProgress + help, 0, NpcDailyCap.GoalTalkCeiling);
             p.Disposition = Mathf.Clamp(p.Disposition + HelpOpinion, -100, 100);
-            NpcProfileStore.AddMemory(p, "The stranger helped me toward my dream: " + p.Goal + ".");
+            NpcProfileStore.AddMemory(p, "The stranger helped me toward my dream: " + NpcWords.First(p.Goal) + ".");
             NpcFeelings.Feel(p, 15, 0, 0, 0, 0, "the stranger helped me with my dream");
             if (p.GoalProgress >= 100)
                 Achieve(p, NpcWorldStore.Town(p.Region, p.Town), true);
@@ -69,7 +69,7 @@ namespace NpcMinds
                     if (p.GoalProgress <= 0 && rng.Next(100) < GiveUpPercent)
                         GiveUp(p, t, rng);
                     else if (budget.Take())
-                        NpcWorldStore.AddEvent(t, p.Name + " suffered a setback in trying to " + p.Goal + ".");
+                        NpcWorldStore.AddEvent(t, p.Name + " suffered a setback in trying to " + NpcWords.Third(p.Goal) + ".");
                     continue;
                 }
                 p.GoalProgress = Mathf.Clamp(p.GoalProgress + rng.Next(-1, 4), 0, 100);
@@ -182,8 +182,8 @@ namespace NpcMinds
             if (ok)
                 return SetOut(p, helped || used.Count > 0);
             p.GoalProgress = Mathf.Max(0, p.GoalProgress - 10);
-            NpcWorldStore.Record(t, p.Name + " thought of trying to " + p.Goal + with + ", but did not dare yet (" + ProgressWord(p.GoalProgress) + ").");
-            NpcProfileStore.AddMemory(p, "I meant to " + p.Goal + with + ", but I lost my nerve. Next time.");
+            NpcWorldStore.Record(t, p.Name + " thought of trying to " + NpcWords.Third(p.Goal) + with + ", but did not dare yet (" + ProgressWord(p.GoalProgress) + ").");
+            NpcProfileStore.AddMemory(p, "I meant to " + NpcWords.First(p.Goal) + with + ", but I lost my nerve. Next time.");
             NpcFeelings.Feel(p, 0, 5, 0, 15, 0, "I lost my nerve to " + p.Goal);
             return p.Name + " thought of going at once, but did not dare yet.";
         }
@@ -215,7 +215,7 @@ namespace NpcMinds
             if (helped)
                 plan.Choices.Add(HelpedMark);
             NpcAgentTick.Begin(p, plan, GoalSource, "dream: " + p.Goal);
-            return p.Name + " set out at once to " + p.Goal + " - how it goes is not known yet.";
+            return p.Name + " set out at once to " + NpcWords.Third(p.Goal) + " - how it goes is not known yet.";
         }
 
         static bool NeedsPerson(string goal)
@@ -285,10 +285,10 @@ namespace NpcMinds
 
         static void Achieve(NpcProfile p, TownState t, bool helped)
         {
-            string text = p.Name + " has finally managed to " + p.Goal + (helped ? ", with the stranger's help" : "") + "!";
+            string text = p.Name + " has finally managed to " + NpcWords.Third(p.Goal) + (helped ? ", with the stranger's help" : "") + "!";
             NpcWorldStore.AddEvent(t, text);
             NpcWorldStore.AddNews(p.Region, p.Town, text);
-            NpcProfileStore.AddMemory(p, "At last I managed to " + p.Goal + ".");
+            NpcProfileStore.AddMemory(p, "At last I managed to " + NpcWords.First(p.Goal) + ".");
             NpcFeelings.Feel(p, 60, 0, 0, -40, 0, "my dream came true");
             if (helped)
                 NpcWorldStore.AddGossip(t, p.Name + " says the stranger helped make " + NpcRomance.Her(p) + " dream come true.", 4);
@@ -314,8 +314,8 @@ namespace NpcMinds
 
         static void GiveUp(NpcProfile p, TownState t, System.Random rng)
         {
-            NpcWorldStore.AddEvent(t, p.Name + " gave up on trying to " + p.Goal + ".");
-            NpcProfileStore.AddMemory(p, "I gave up my dream to " + p.Goal + ". It was never meant to be.");
+            NpcWorldStore.AddEvent(t, p.Name + " gave up on trying to " + NpcWords.Third(p.Goal) + ".");
+            NpcProfileStore.AddMemory(p, "I gave up my dream to " + NpcWords.First(p.Goal) + ". It was never meant to be.");
             NpcFeelings.Feel(p, 0, 5, 0, 35, 0, "I gave up my dream");
             p.Goal = NpcProfileStore.RandomGoal(rng);
             p.GoalProgress = 5;

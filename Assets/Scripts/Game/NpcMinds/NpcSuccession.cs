@@ -1,4 +1,4 @@
-// NPC Minds - T7.02 succession: when someone dies, assets and obligations pass to an heir,
+﻿// NPC Minds - T7.02 succession: when someone dies, assets and obligations pass to an heir,
 // and essential roles (guard, priest, council, shop) are filled so the town keeps working.
 using System.Collections.Generic;
 using UnityEngine;
@@ -57,19 +57,31 @@ namespace NpcMinds
             NpcWorldStore.AddEvent(t, heir.Name + " inherited " + heir.ShopName + " and its till.");
         }
 
-        static void PassHome(NpcProfile dead, NpcProfile heir, TownState t)
+        internal static void PassHome(NpcProfile dead, NpcProfile heir, TownState t)
         {
             if (dead.HomeKey == 0)
                 return;
-            if (heir.HomeKey == 0 || heir.HomeKey == dead.HomeKey)
+            int key = dead.HomeKey;
+            if (heir.HomeKey == 0 || heir.HomeKey == key)
             {
-                heir.HomeKey = dead.HomeKey;
-                heir.HomeName = dead.HomeName;
+                string was = dead.HomeName;
+                heir.HomeKey = key;
+                heir.HomeName = was;
+                // Reason: a house called after the one who died is the heir's house from now on, for all who live in
+                // it - it was called after the dead for good (a child heir waits; the grown of the house name it).
+                if (was == dead.Name + "'s house" && heir.Occupation != "child")
+                {
+                    heir.HomeName = heir.Name + "'s house";
+                    foreach (NpcProfile p in NpcProfileStore.AllInTown(heir.Region, heir.Town))
+                        if (p != dead && p.Status != "dead" && p.Status != "exiled" && p.HomeKey == key && p.HomeName == was)
+                            p.HomeName = heir.HomeName;
+                }
                 NpcSimStore.Life(heir).Home = "";
                 NpcWorldStore.AddEvent(t, heir.Name + " inherited the house of " + dead.Name + ".");
             }
             dead.HomeKey = 0;
             dead.HomeName = "";
+            NpcHouseName.Publish(key, false, heir.Region, heir.Town);
         }
 
         static void PassLeases(NpcProfile dead, NpcProfile heir, TownSim ts)
@@ -79,14 +91,15 @@ namespace NpcMinds
             NpcResidence.Ensure(ts);
             for (int i = 0; i < ts.Leases.Count; i++)
             {
-                string[] p = ts.Leases[i].Split('|');
-                if (p.Length < 7 || p[6] != "open")
+                NpcLease l = NpcLease.OpenWith(ts.Leases[i], dead.Key);
+                if (l == null)
                     continue;
-                // Dead was landlord: heir collects. Dead was tenant: lease ends.
-                if (p[0] == dead.Key)
-                    ts.Leases[i] = heir.Key + "|" + p[1] + "|" + p[2] + "|" + p[3] + "|" + p[4] + "|" + p[5] + "|open";
-                else if (p[1] == dead.Key)
-                    ts.Leases[i] = p[0] + "|" + p[1] + "|" + p[2] + "|" + p[3] + "|" + p[4] + "|" + p[5] + "|closed";
+                // Dead was landlord: heir collects (an heir who was the tenant owes nobody). Dead was tenant: lease ends.
+                if (l.Landlord == dead.Key && l.Tenant != heir.Key)
+                    l.Landlord = heir.Key;
+                else
+                    l.Status = "closed";
+                ts.Leases[i] = l.Row();
             }
         }
 

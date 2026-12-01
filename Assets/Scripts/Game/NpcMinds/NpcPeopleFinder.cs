@@ -151,7 +151,7 @@ namespace NpcMinds
                 return false;
             Vector3 at = GameManager.Instance.PlayerObject.transform.position;
             foreach (StaticNPC n in ActiveGameObjectDatabase.GetActiveStaticNPCs())
-                if (n != null && n.isActiveAndEnabled && n.DisplayName == t.Name &&
+                if (n != null && n.isActiveAndEnabled && NpcBody.NameOf(n) == t.Name &&
                     Vector3.Distance(at, n.transform.position) <= 25f)
                     return true;
             return false;
@@ -224,7 +224,9 @@ namespace NpcMinds
             // their own house (the same one for good), shown there as themselves.
             if (NpcRomance.EnsureHome(t) && t.HomeKey != 0)
             {
-                w.Building = t.HomeKey;
+                // Reason: somebody living in a house the town built carries the key of the plan it borrowed; by
+                // that key the mark stood on the house the plan came from and they were to be shown inside it.
+                w.Building = NpcSiteDoors.HomeDoor(t);
                 w.Place = t.HomeName;
                 w.Home = true;
                 return w;
@@ -237,8 +239,12 @@ namespace NpcMinds
 
         public static string BuildingName(int building, NpcProfile t)
         {
-            if (building == t.HomeKey && !string.IsNullOrEmpty(t.HomeName))
+            if (building == NpcSiteDoors.HomeDoor(t) && !string.IsNullOrEmpty(t.HomeName))
                 return t.HomeName;
+            // Reason: a built house is not in the game's list of buildings - it goes by its own name.
+            Project site = NpcSiteDoors.IsSiteKey(building) ? NpcSiteDoors.SiteOf(building) : null;
+            if (site != null && !string.IsNullOrEmpty(site.Name))
+                return site.Name;
             try
             {
                 string name = GameManager.Instance.TalkManager.GetBuildingNameForBuildingKey(building);

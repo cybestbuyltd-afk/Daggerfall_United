@@ -1,5 +1,6 @@
-// NPC Minds - journal sources for what happened: every town journal line, town crises and the town talk about what
-// the player claimed, plus the History of finished quests, plan results and ended stories.
+// NPC Minds - journal sources for what happened: every town journal line (with its hour and topic), town crises and
+// the town talk about what the player claimed, plus the History of finished quests, plan results and ended stories.
+// An event's page also lists what else happened in that town that day and the other events of the people it names.
 using System;
 using System.Collections.Generic;
 using DaggerfallConnect.Arena2;
@@ -29,6 +30,7 @@ namespace NpcMinds
         const int RecentDays = 7;
         // Reason: R9 - distant towns flooded Events (327 "active"); keep only a short window there.
         const int DistantDays = 2;
+        const int SameDayShown = 40, AboutShown = 8, NamedShown = 3;
         const string ResultPrefix = "Plan result: ";
 
         // Reason: "went to the watch about the bandits the stranger spoke of" - the visit happened, the bandits are only told of.
@@ -45,17 +47,30 @@ namespace NpcMinds
                 bool here = IsHere(t.Region, t.Town);
                 List<Project> works = here ? NpcSimStore.Town(t.Region, t.Town).Projects : new List<Project>();
                 var seen = new Dictionary<string, int>();
+                var firsts = new Dictionary<string, JEntry>();
                 for (int i = 0; i < t.Journal.Count; i++)
                 {
                     string line = t.Journal[i];
                     if (!NpcTownJournal.Talked(line) || line.Contains("This journal records what happens here"))
                         continue;
-                    string text = NpcTownJournal.ToYou(NpcTownJournal.Text(line));
+                    // Reason: older worlds wrote the same line many times a day ("went to the city watch about the
+                    // bandits" eight times over) - it is one event, shown once with how often it was recorded.
+                    JEntry again;
+                    if (firsts.TryGetValue(line, out again))
+                    {
+                        again.Times++;
+                        continue;
+                    }
+                    string stored = NpcTownJournal.Text(line);
+                    string text = NpcJournalText.Clean(stored);
                     int day = NpcTownJournal.Day(line);
                     string id = EventId(t, line, seen);
                     KeepPin("event:" + t.Region + ":" + t.Town + ":" + i, id);
                     var e = new JEntry { Id = id, Cat = JCat.Events, Title = text }.At(t.Region, t.Town);
                     e.EventDay = day;
+                    e.Minute = NpcJournalDays.HourOf(t.Town, day, stored);
+                    e.Topic = NpcJournalTopics.Of(stored);
+                    NpcJournalData.Link("line", NpcJournalData.LineKey(t.Town, day, stored), id);
                     e.AtSite(works.Find(p => !string.IsNullOrEmpty(p.Name) && p.Name.Length > 4 && text.Contains(p.Name)));
                     // Reason: distant routine travel/deed lines pad Events without changing truth.
                     e.Open = StillOpen(here, day, today) && (here || !IsRoutineLine(text));
@@ -76,18 +91,71 @@ namespace NpcMinds
                         : told ? "What was done is recorded; what they spoke of is not yet independently confirmed" : "Recorded as it happened in " + t.Town;
                     e.Description = text;
                     e.Summary = NpcJournalText.When(day);
-                    e.Fact("What happened", text);
-                    e.Fact("Named in it", e.People.Count > 0 ? string.Join(", ", e.People.ToArray()) : "No one you know by name");
-                    e.Fact("Witnesses", "Not recorded");
+                    e.Fact("About", NpcJournalTopics.Names[e.Topic]);
                     e.Fact("Evidence", teller.Length > 0 ? "Only the word of " + teller : told ? "Only the word of those who told it" : "The town's own record");
-                    e.Fact("Outcome", "Not recorded beyond this entry");
+                    if (e.Minute < 0)
+                        e.Fact("Hour", "Not recorded - it happened while you were away");
+                    e.More = Related;
+                    firsts[line] = e;
                     all.Add(e);
                 }
+                foreach (JEntry e in firsts.Values)
+                    if (e.Times > 1)
+                        e.Fact("Recorded", e.Times + " times that day");
                 foreach (TalkTopic topic in t.Talk)
                     all.Add(Talk(t, topic, today));
             }
             foreach (Crisis c in NpcWorldStore.World.Crises)
                 all.Add(FromCrisis(c));
+        }
+
+        static int DayOf(JEntry e) { return e.EventDay >= 0 ? e.EventDay : e.Received; }
+
+        /// <summary>
+        /// What belongs with an event, gathered when its page is opened: the rest of that day in that town, the other
+        /// events of each person it names, and the day's and the council's pages.
+        /// </summary>
+        static void Related(JEntry e)
+        {
+            int day = DayOf(e);
+            List<JEntry> events = NpcJournalData.All.FindAll(x => x.Cat == JCat.Events && x.Id != e.Id);
+            List<JEntry> same = events.FindAll(x => x.Town == e.Town && DayOf(x) == day);
+            if (same.Count > 0)
+            {
+                same.Sort((a, b) => a.Minute != b.Minute ? a.Minute.CompareTo(b.Minute) : a.Seq.CompareTo(b.Seq));
+                int n = Math.Min(same.Count, SameDayShown);
+                JSection s = e.Section("The same day in " + e.Town, same.Count + (same.Count == 1 ? " other thing" : " other things") + " happened there that day" +
+                    (n < same.Count ? "; the first " + n + " are listed - the day's page has them all." : "."));
+                for (int i = 0; i < n; i++)
+                    s.Add(NpcJournalText.Hour(same[i].Minute), same[i].Title, same[i].Id);
+            }
+            for (int p = 0; p < e.People.Count && p < NamedShown; p++)
+            {
+                string name = e.People[p];
+                List<JEntry> theirs = events.FindAll(x => x.People.Contains(name));
+                if (theirs.Count == 0)
+                    continue;
+                // Reason: what happened to them just before and after says most about this event - nearest days first.
+                theirs.Sort((a, b) => Math.Abs(DayOf(a) - day) != Math.Abs(DayOf(b) - day) ? Math.Abs(DayOf(a) - day).CompareTo(Math.Abs(DayOf(b) - day)) : DayOf(b).CompareTo(DayOf(a)));
+                int n = Math.Min(theirs.Count, AboutShown);
+                JSection s = e.Section("More about " + name, theirs.Count + (theirs.Count == 1 ? " other event names" : " other events name") + " them" +
+                    (n < theirs.Count ? "; the " + n + " nearest in time are listed." : "."));
+                for (int i = 0; i < n; i++)
+                    s.Add(NpcDays.Label(DayOf(theirs[i])), theirs[i].Title, theirs[i].Id);
+            }
+            SeeAlso(e, day);
+        }
+
+        static void SeeAlso(JEntry e, int day)
+        {
+            JSection also = e.Section("See also");
+            if (day >= 0)
+                also.Add("The day", NpcJournalText.DayName(day), NpcJournalData.IdOf("day", day.ToString()));
+            if (e.MapPlace.Length > 0)
+                also.Add("The town", "Council of " + e.MapPlace, NpcJournalData.IdOf("town", e.MapRegion + "|" + e.MapPlace));
+            also.Lines.RemoveAll(l => l.Link.Length == 0);
+            if (also.Lines.Count == 0)
+                e.Sections.Remove(also);
         }
 
         /// <summary>
@@ -177,6 +245,8 @@ namespace NpcMinds
                 e.Note(-1, f[0] + " (" + (f[1] == "believe" ? "believes it" : f[1] == "doubt" ? "doubts it" : "unsure") + "): " + f[2]);
             }
             e.Summary = e.Confirm;
+            e.Topic = 5;
+            e.More = x => SeeAlso(x, DayOf(x));
             return e;
         }
 
@@ -192,11 +262,12 @@ namespace NpcMinds
             e.Confirm = "Confirmed - it is happening in the town";
             e.Description = kind + " struck " + c.Town + " on " + NpcTownJournal.Date(c.StartDay, true) + (string.IsNullOrEmpty(c.Victim) ? "." : ". " + c.Victim + " was hit worst.");
             e.Person(c.Victim);
-            e.Fact("What happened", e.Description);
             e.Fact("Outcome", c.Over ? "Over" + (c.EndDay > 0 ? " on " + NpcTownJournal.Date(c.EndDay, true) : "") : "Still going on");
             if (!c.Over)
                 e.Attention = kind + " in " + c.Town;
             e.Summary = e.StatusText;
+            e.Topic = 3;
+            e.More = Related;
             return e;
         }
 
@@ -233,7 +304,7 @@ namespace NpcMinds
                 if (!s.Ended)
                     continue;
                 string[] last = s.Chapters.Count > 0 ? s.Chapters[s.Chapters.Count - 1].Split('|') : new string[0];
-                var e = new JEntry { Id = "saga:" + s.Title, Cat = JCat.History, Open = false, Title = "Story: " + s.Title, Location = s.Town, Status = JStatus.Done, StatusText = "Ended" };
+                var e = new JEntry { Id = "saga:" + s.Title, Cat = JCat.History, Open = false, Title = "Story: " + NpcJournalText.Story(s.Title), Location = s.Town, Status = JStatus.Done, StatusText = "Ended" };
                 int day;
                 if (last.Length > 0 && int.TryParse(last[0], out day))
                     e.EventDay = day;

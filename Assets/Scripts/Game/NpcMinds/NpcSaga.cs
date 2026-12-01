@@ -277,7 +277,7 @@ namespace NpcMinds
         {
             int a = text.IndexOf('{'), b = text.LastIndexOf('}');
             fsData data;
-            if (a < 0 || b <= a || !fsJsonParser.Parse(text.Substring(a, b - a + 1), out data).Succeeded || !data.IsDictionary)
+            if (a < 0 || b <= a || !NpcJsonSafe.Parse(text.Substring(a, b - a + 1), out data) || !data.IsDictionary)
                 return false;
             Dictionary<string, fsData> d = data.AsDictionary;
             string story = Str(d, "story");

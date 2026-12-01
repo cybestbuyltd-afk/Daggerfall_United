@@ -41,7 +41,7 @@ namespace NpcMinds
                 NpcProfile p = folk[i];
                 if (p == null || p == child || !SocietySim.CanAct(p) || p.Occupation == "child")
                     continue;
-                if (p.HomeKey != child.HomeKey)
+                if (!NpcHouseholds.SameRoof(p, child))
                     continue;
                 if (!NpcFamily.IsKin(child, p) && !NpcFamily.IsKin(p, child))
                     continue;
@@ -61,17 +61,27 @@ namespace NpcMinds
             return AmongKinTeachers(folk, child);
         }
 
+        /// <summary>The lesson itself, for checks that bring a child and an adult together themselves.</summary>
+        public static void TeachNow(NpcProfile child, NpcProfile adult)
+        {
+            if (child != null && adult != null)
+                Teach(child, adult, NpcWorldStore.Today());
+        }
+
         static void Teach(NpcProfile child, NpcProfile adult, int day)
         {
             string trade = string.IsNullOrEmpty(adult.Occupation) ? "work" : adult.Occupation;
             string text = adult.Name + " showed me the ways of a " + trade + " at home.";
             LifeState l = NpcSimStore.Life(child);
+            // Reason: L11 - the lesson is told of once; after it the child goes on learning the trade at home, quietly.
             if (NpcLessonChoice.HasWords(l, "ways of a " + trade))
+            {
+                NpcSkillChild.AtHome(child, adult, false);
                 return;
+            }
             NpcSimStore.Lesson(l, text);
             // Reason: skill ticks up slowly from real household teaching (bounded, not AI invent).
-            if (child.Skill < adult.Skill && child.Skill < 25)
-                child.Skill = Mathf.Min(25, child.Skill + 1);
+            child.Skill = NpcSkillChild.Step(child, adult, NpcSkillChild.AtHome(child, adult, true));
             NpcProfileStore.AddMemory(child, text);
             NpcHandover.Dbg("H262", "child learned", "{\"child\":" + NpcHandover.Q(child.Name) +
                 ",\"adult\":" + NpcHandover.Q(adult.Name) + ",\"trade\":" + NpcHandover.Q(trade) +

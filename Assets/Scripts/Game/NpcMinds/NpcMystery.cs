@@ -85,7 +85,7 @@ namespace NpcMinds
             {
                 "I saw " + he + " slip away from " + victim.Name + "'s house that night.",
                 "Whoever it was, they looked " + culprit.Race + " to me.",
-                "They smelled of " + SocietySim.GoodsWord(culprit) + " - like someone who works as a " + culprit.Occupation + ".",
+                "They smelled of " + SocietySim.GoodsWord(culprit) + " - like someone who works as " + NpcWords.A(culprit.Occupation) + ".",
             };
             if (kind == Murder)
                 truths.Add("Both " + culprit.Name + " and " + alike.Name + " had bitter words with " + victim.Name + " lately.");

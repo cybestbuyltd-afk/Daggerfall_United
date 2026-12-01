@@ -123,7 +123,7 @@ namespace NpcMinds
                 // Reason: wares sell to foreign buyers whether or not the purse paid the maker today - counting only paid
                 // traders trapped Ripidge (20 idle merchants, purse 0) with no coin coming in to pay anyone.
                 if (Traders.Contains(p.Occupation ?? ""))
-                    wares += 1 + Mathf.Min(2, l.Xp / 30);
+                    wares += NpcSkills.AtTrade(p, l, 1 + Mathf.Min(2, l.Xp / 30));
                 // Reason: a day the player watched hour by hour already had its meals; only unseen days eat here.
                 // The day is summed up as it ends, so "watched" means hours were lived since the day before began.
                 // Reason: F-eatgoods-remote - DayLife prefers EatGoods; remotes only called market Eat.
@@ -226,7 +226,7 @@ namespace NpcMinds
             if (Growers.Contains(job))
             {
                 // Reason: T4.02 - food yield comes from farmland/fish pools, not thin air.
-                int made = NpcResources.HarvestFood(ts, job, skill, l, p, rng);
+                int made = NpcSkills.AtTrade(p, l, NpcResources.HarvestFood(ts, job, skill, l, p, rng));
                 int keep = Mathf.Min(made, Mathf.Max(0, 4 - l.Food));
                 l.Food += keep;
                 int sold = made - keep;
@@ -283,7 +283,7 @@ namespace NpcMinds
                 int wid = NpcLedger.Record("transfer", "completed", "", "town purse", p.Region, p.Town,
                                           "wage", "paid " + paid + " gold to " + p.Name, 0);
                 NpcLedger.SetTarget(wid, p);
-                l.Xp++;
+                l.Xp++; NpcSkills.Practice(p, l);
                 l.WorkDays++;
                 l.IdleDays = 0;
             }
@@ -292,14 +292,14 @@ namespace NpcMinds
                 // Reason: T4.06 - till/employer pays after this; still counts as a work day so idle does not rise.
                 if (hurt >= 0.5f)
                 {
-                    l.Xp++;
+                    l.Xp++; NpcSkills.Practice(p, l);
                     l.WorkDays++;
                     l.IdleDays = 0;
                 }
             }
             else if (job != "child" && job != "adventurer" && job != "thief")
             {
-                l.IdleDays++;
+                l.IdleDays++; NpcSkills.Failed(p, l);
                 l.WorkDays = 0;
                 if (l.IdleDays == 5)
                     NpcProfileStore.AddMemory(p, "Nobody in " + p.Town + " has paid me for work in days. Coin is short.");

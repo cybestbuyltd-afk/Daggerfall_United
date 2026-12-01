@@ -158,7 +158,7 @@ namespace NpcMinds
             SagaState s = NpcSaga.Active;
             if (s == null)
                 return;
-            var e = new JEntry { Id = "saga:" + s.Title, Cat = JCat.Quests, Saga = s, Title = s.Title, Location = s.Town, PersonKey = s.GiverKey };
+            var e = new JEntry { Id = "saga:" + s.Title, Cat = JCat.Quests, Saga = s, Title = NpcJournalText.Story(s.Title), Location = s.Town, PersonKey = s.GiverKey };
             e.Description = s.Premise;
             e.Source = "Your story with " + s.GiverName;
             e.Confirm = "Written as you live it";

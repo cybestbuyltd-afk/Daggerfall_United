@@ -2,6 +2,7 @@
 // spread; a chapter shows its entries on the left page and the chosen entry on the right; ribbon bookmarks switch
 // chapters and every page change turns a page (skippable, off with reduced motion). It replaces the game's quest journal (and mods that replace it), so it must be
 // a DaggerfallQuestJournalWindow; everything is drawn by hand in screen pixels so text stays large and wraps.
+// Input is in NpcJournalInput, the spreads in NpcJournalPages / Chapter / Detail, an entry's pages in NpcJournalBlocks.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,7 +26,7 @@ namespace NpcMinds
 
         // Reason: kept across openings so the journal comes back where the player left it.
         static JCat cat = JCat.Overview;
-        static readonly int[] filters = new int[8];
+        static readonly int[] filters = new int[NpcJournalText.CatNames.Length];
         static string search = "";
         static readonly Dictionary<JCat, string> picked = new Dictionary<JCat, string>();
         static readonly Dictionary<string, float> scroll = new Dictionary<string, float>();
@@ -83,12 +84,14 @@ namespace NpcMinds
             // Reason: the book always opens on its Contents; each chapter keeps its chosen entry and list page.
             cat = JCat.Overview;
             detailPage = false;
+            trail.Clear();
+            testWindow = this;
             NpcJournalData.Refresh();
             if (!string.IsNullOrEmpty(Picked) && NpcJournalData.Find(Picked) == null)
                 picked.Remove(cat);
             // #region agent log
             var counts = new System.Text.StringBuilder();
-            for (int i = 1; i < 8; i++)
+            for (int i = 1; i < NpcJournalText.CatNames.Length; i++)
                 counts.Append(i > 1 ? "," : "").Append(NpcHandover.Q(((JCat)i).ToString())).Append(':').Append(NpcJournalData.Count((JCat)i));
             NpcHandover.Dbg("J2", "journal opened", "{\"type\":" + NpcHandover.Q(GetType().Name) + ",\"mode\":" + NpcHandover.Q(DisplayMode.ToString()) +
                 ",\"all\":" + NpcJournalData.All.Count + ",\"attention\":" + NpcJournalData.Attention().Count + ",\"screen\":" + NpcHandover.Q(ParentPanel.Rectangle.ToString()) +
@@ -155,48 +158,12 @@ namespace NpcMinds
             Keys();
         }
 
-        /// <summary>
-        /// VR thumbsticks: up / down scrolls the page under the laser (or turns the entry list's pages when the laser
-        /// is on the list), a flick left / right goes to the previous / next chapter.
-        /// </summary>
-        void Sticks()
-        {
-            Vector2 st = NpcJournalVR.Stick();
-            Vector2 was = lastStick;
-            lastStick = st;
-            if (sourceTitle != null && Mathf.Abs(st.y) > 0.3f)
-            {
-                Scroll("source", -st.y * S(1400) * Time.unscaledDeltaTime);
-                return;
-            }
-            string under = AreaAt(ParentPanel.MousePosition);
-            if (Mathf.Abs(st.y) > 0.3f && Mathf.Abs(st.y) >= Mathf.Abs(st.x))
-            {
-                if (under != null)
-                    Scroll(under, -st.y * S(1400) * Time.unscaledDeltaTime);
-                else if (cat != JCat.Overview && Mathf.Abs(was.y) <= 0.3f)
-                    TurnListPage(st.y < 0 ? 1 : -1);
-                else
-                    return;
-                // #region agent log
-                if (Mathf.Abs(was.y) <= 0.3f)
-                    NpcHandover.Dbg("J11", "vr stick", "{\"kind\":\"vertical\",\"y\":" + st.y.ToString("0.00") + ",\"area\":" + NpcHandover.Q(under ?? "") + ",\"cat\":" + NpcHandover.Q(cat.ToString()) + ",\"page\":" + ListPage + "}");
-                // #endregion
-            }
-            else if (Mathf.Abs(st.x) > 0.6f && Mathf.Abs(was.x) <= 0.3f && sourceTitle == null && !editing)
-            {
-                int next = ((int)cat + (st.x > 0 ? 1 : -1) + 8) % 8;
-                GoTo((JCat)next);
-                // #region agent log
-                NpcHandover.Dbg("J11", "vr stick", "{\"kind\":\"chapter\",\"x\":" + st.x.ToString("0.00") + ",\"cat\":" + NpcHandover.Q(cat.ToString()) + "}");
-                // #endregion
-            }
-        }
-
-        /// <summary>One step back: the source sheet, the single-page entry, the Contents, then closing.</summary>
+        /// <summary>One step back: the source sheet, the entry a link was followed from, the single-page entry, the
+        /// Contents, then closing.</summary>
         void Back(bool mayClose)
         {
             if (sourceTitle != null) sourceTitle = null;
+            else if (BackAlongTrail()) { }
             else if (single && detailPage) { detailPage = false; StartFlip(false); }
             else if (cat != JCat.Overview) GoTo(JCat.Overview);
             else if (mayClose) CloseWindow();
@@ -222,148 +189,6 @@ namespace NpcMinds
                 // #endregion
             }
             catch (Exception) { }
-        }
-
-        /// <summary>The scroll area under the mouse; a description box wins over the page it sits on.</summary>
-        string AreaAt(Vector2 m)
-        {
-            string best = null;
-            foreach (KeyValuePair<string, Rect> a in areas)
-                if (a.Value.Contains(m) && contentHeight.ContainsKey(a.Key) && contentHeight[a.Key] > a.Value.height && (best == null || a.Key.StartsWith("desc:")))
-                    best = a.Key;
-            return best;
-        }
-
-        void Mouse()
-        {
-            Vector2 m = ParentPanel.MousePosition;
-            hover = "";
-            Hit over = null;
-            foreach (Hit h in hits)
-                if (h.View.Contains(m) && h.R.Contains(m))
-                    over = h;
-            if (over != null)
-                hover = over.Id;
-            float wheel = Input.GetAxis("Mouse ScrollWheel");
-            string under = AreaAt(m);
-            if (wheel != 0f && under != null)
-                Scroll(under, -wheel * S(600));
-            InputManager input = InputManager.Instance;
-            // Reason: the VR build moves the mouse far off screen while the laser is on its keyboard, but the trigger
-            // still clicks - that click must not end the typing it is doing.
-            bool onScreen = ParentPanel.Rectangle.Contains(m);
-            if (input.GetMouseButtonDown(1) && onScreen && !editing)
-                Back(false);
-            if (input.GetMouseButtonDown(0) && onScreen)
-            {
-                dragArea = under != null && m.x >= areas[under].xMax - S(14) ? under : null;
-                if (dragArea == null && over != null)
-                {
-                    keyboardUsed = false;
-                    focus = over.Id;
-                    if (over.Enabled && over.Do != null)
-                        over.Do();
-                }
-                else if (dragArea == null && editing)
-                    editing = false;
-            }
-            if (dragArea != null && input.GetMouseButton(0) && areas.ContainsKey(dragArea))
-            {
-                Rect a = areas[dragArea];
-                float t = Mathf.Clamp01((m.y - a.y) / a.height);
-                scroll[dragArea] = t * (contentHeight[dragArea] - a.height);
-            }
-            else
-                dragArea = null;
-        }
-
-        void Keys()
-        {
-            DaggerfallUI ui = DaggerfallUI.Instance;
-            KeyCode key = ui.LastKeyCode;
-            char typed = ui.LastCharacterTyped;
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            if (editing)
-            {
-                if (key == KeyCode.Escape || key == KeyCode.Return || key == KeyCode.KeypadEnter || key == KeyCode.Tab || InputManager.Instance.GetBackButtonUp())
-                    editing = false;
-                else if (key == KeyCode.Backspace)
-                    SetSearch(search.Length > 0 ? search.Substring(0, search.Length - 1) : "");
-                else if (typed >= ' ' && typed != (char)127 && search.Length < 60)
-                    SetSearch(search + typed);
-                return;
-            }
-            bool back = key == KeyCode.Escape || key == KeyCode.Backspace || InputManager.Instance.GetBackButtonUp() || Input.GetKeyDown(KeyCode.JoystickButton1);
-            if (back)
-            {
-                dbgWhy = "back key=" + key + " backUp=" + InputManager.Instance.GetBackButtonUp();
-                Back(key != KeyCode.Backspace);
-                return;
-            }
-            if (Time.realtimeSinceStartup - openedAt > 0.25f && ClosePressed())
-            {
-                dbgWhy = "close key=" + key;
-                CloseWindow();
-                return;
-            }
-            int dir = key == KeyCode.DownArrow || key == KeyCode.RightArrow || (key == KeyCode.Tab && !shift) ? 1
-                    : key == KeyCode.UpArrow || key == KeyCode.LeftArrow || (key == KeyCode.Tab && shift) ? -1 : 0;
-            if (dir != 0)
-                MoveFocus(dir);
-            if (key == KeyCode.PageDown || key == KeyCode.PageUp)
-            {
-                int d = key == KeyCode.PageDown ? 1 : -1;
-                string under = AreaAt(ParentPanel.MousePosition) ?? FocusArea();
-                // Reason: the entry list is paged, not scrolled - PgUp / PgDn turn its pages unless a page is being read.
-                if (cat != JCat.Overview && (under == null || !(under.StartsWith("detail:") || under.StartsWith("desc:"))))
-                    TurnListPage(d);
-                else if (under != null)
-                    Scroll(under, d * S(500));
-            }
-            if (key == KeyCode.Return || key == KeyCode.KeypadEnter || key == KeyCode.Space || Input.GetKeyDown(KeyCode.JoystickButton0))
-            {
-                Hit h = hits.Find(x => x.Id == focus);
-                if (h != null && h.Enabled && h.Do != null)
-                    h.Do();
-            }
-        }
-
-        bool ClosePressed()
-        {
-            InputManager input = InputManager.Instance;
-            KeyCode j = NpcMindsConfig.ParseKey(NpcMindsConfig.Settings.JournalKey, KeyCode.J);
-            return Input.GetKeyDown(j) || input.GetKeyDown(input.GetBinding(InputManager.Actions.LogBook));
-        }
-
-        void MoveFocus(int dir)
-        {
-            if (hits.Count == 0)
-                return;
-            int i = hits.FindIndex(x => x.Id == focus);
-            i = i < 0 ? (dir > 0 ? 0 : hits.Count - 1) : (i + dir + hits.Count) % hits.Count;
-            focus = hits[i].Id;
-            keyboardUsed = true;
-            Reveal(hits[i]);
-        }
-
-        /// <summary>Scrolls the focused control into view.</summary>
-        void Reveal(Hit h)
-        {
-            if (string.IsNullOrEmpty(h.Area) || !areas.ContainsKey(h.Area))
-                return;
-            Rect a = areas[h.Area];
-            if (h.R.y < a.y)
-                Scroll(h.Area, h.R.y - a.y - S(8));
-            else if (h.R.yMax > a.yMax)
-                Scroll(h.Area, h.R.yMax - a.yMax + S(8));
-        }
-
-        string FocusArea()
-        {
-            Hit h = hits.Find(x => x.Id == focus);
-            if (h != null && !string.IsNullOrEmpty(h.Area))
-                return h.Area;
-            return cat == JCat.Overview ? "overview" : null;
         }
 
         void Scroll(string area, float by)
@@ -396,6 +221,8 @@ namespace NpcMinds
             if (c == cat && !(single && detailPage))
                 return;
             bool forward = (int)c > (int)cat;
+            trail.Clear();
+            dayFilter = -1;
             cat = c;
             detailPage = false;
             sourceTitle = null;
@@ -403,16 +230,25 @@ namespace NpcMinds
             StartFlip(forward);
         }
 
-        /// <summary>Shows an entry on the right page. fromContents = picked on the Contents spread, so its chapter opens
-        /// on the list page that holds it. Each entry keeps its own reading position.</summary>
+        /// <summary>Shows an entry picked from a list, on its first page. fromContents = picked on the Contents spread,
+        /// so its chapter opens on the list page that holds it.</summary>
         void Pick(JEntry e, bool fromContents)
         {
-            bool turn = e.Cat != cat || single;
+            trail.Clear();
+            // Reason: choosing another row of the same list is not a page turn - only the right page changes.
+            Show(e, fromContents, e.Cat != cat || single);
+        }
+
+        /// <summary>Shows an entry on the right page, from its first page. reveal = turn the list to the page that holds it.</summary>
+        void Show(JEntry e, bool reveal, bool turn)
+        {
             cat = e.Cat;
             picked[cat] = e.Id;
+            entryPage.Remove(e.Id);
             detailPage = true;
             sourceTitle = null;
-            if (fromContents)
+            editing = false;
+            if (reveal)
                 revealPick = true;
             if (turn)
                 StartFlip(true);

@@ -1,4 +1,4 @@
-// NPC Minds - the in-game help (J > Help): what the player can do in the world, topic by topic.
+﻿// NPC Minds - the in-game help (J > Help): what the player can do in the world, topic by topic.
 // Keep in step with NpcMinds_FEATURES.txt. {T} {J} {S} {V} are the talk, journal, settings and voice keys.
 using System.Collections.Generic;
 
@@ -99,6 +99,8 @@ namespace NpcMinds
                 "- They know your real record: lie about your deeds and a sharp one notices.",
                 "- Ask for directions (or say \"mark it on my map\"): a real place is marked on your map, and a gold marker on screen leads you there with the distance. There is no guard tower - the watch patrols the streets.",
                 "- Tell them news (\"thieves plan to rob the king\") and the whole town debates it.",
+                "- People learn. Work makes them better at their trade; need, neighbours, the town's writings, exploring and their own ideas give them new skills - also ones nobody had before. Bio & memories and their journal page list what they can really do. A shopkeeper who has grown good at selling gives less away when you bargain. Children are taught the family's trade at home and start from it when they come of age. Ask who in town is good at something, or ask someone capable to teach you: once a day they show you their way, and where it is like a skill of yours you gain a little practice. A town with a guild hall holds classes every third day; the council page lists them.",
+                "- Teach them: explain how something is done (\"I will teach you how to keep bees: ...\") and they note it as told by you - it is theirs once they have tried it.",
                 "- Buttons on the left: About yourself, Any work, Rumors, News, Goods, Meal, Healing, Travel with me, Bio & memories.",
                 "- TELL ME ABOUT / WHERE IS still work - the NPC says it in their own voice." },
             new[] {
@@ -129,14 +131,22 @@ namespace NpcMinds
             new[] {
                 "- Flirt with anyone; they answer from their own heart.",
                 "- Go now (\"let's go to the tavern\", \"show me your house\") or meet later at a real place and hour - stand them up and they are hurt.",
-                "- Sweetheart, then partner: their house becomes yours (unless you already own one in that region); rest there like at home.",
+                "- Sweetheart, then partner: the house they live in becomes yours too (unless you already own one in that region) and stays yours when you marry; rest there like at home.",
                 "- Marriage: when they love you and you have been together 3+ days, ask - and walk to the temple.",
                 "- Court someone else and your partner may find out - jealousy has consequences.",
-                "- Couples have children; people age, die old and leave wills." },
+                "- Couples have children: a baby is in the cradle, a child stands at home, plays by their door at midday and talks like a child; at 16 they come of age, take a trade and get their one grown body.",
+                "- People grow old; old age, the plague or a grave sickness nobody treats can kill. There is a funeral, kin mourn, the will is read.",
+                "- One body for life: nobody's picture is ever replaced - at home, on the road or in a fight they look as you know them." },
             new[] {
                 "== Journal ({J}) ==",
                 "- Every town keeps a dated record of what really happened there, sorted into topics: your doings, people, crime, danger, trade and town talk.",
                 "- Come back after a while and you are told how much happened.",
+                "- Chapters (ribbons on the right): Quests, Plans, Leads, People, City, Events, Days, History. Contents has a search over all of them and Today's page.",
+                "- Every single event has its own entry: what, where, the day and hour, who, and what else happened there that day.",
+                "- Long entries run over pages: the arrows under the entry, PgUp / PgDn or the mouse wheel turn them; In this entry jumps to a part.",
+                "- Dark red lines marked \u203A open the person, council, day or event they name; Back to ... (or Esc, right click) returns the way you came.",
+                "- Events and City can be narrowed to one town and one topic; Day by Day tells each day of your journey in full.",
+                "- Days count from the day this game began. A new game starts on Day 1 with empty records; each save keeps its own.",
                 "== Story book ==",
                 "- Everything you live through is registered as it happens: talks with their real words, deeds, fights, crimes, quests, travel, dungeons, notes and every town's happenings.",
                 "- Each day becomes a chapter (AI-written, or a plain chronicle without AI).",
@@ -179,6 +189,7 @@ namespace NpcMinds
                 "- Prices follow their opinion of you and your town reputation.",
                 "- Invest in a merchant, smith, cook or farmer (50+ gold, 150+ opens a stall): your share grows weekly - collect it by talking to them. A business can go bust.",
                 "- Take part: donate to the town purse, support a petition or council fund, fund a shop hire, rent a room, or commission craft work - real gold moves each time.",
+                "- A rented room costs 8 gold a week: it is taken from your purse on the rent day and noted in the journal; two unpaid weeks and the room is no longer yours.",
                 "- Wills: someone with no family who loved you may leave you their gold." },
             new[] {
                 "- \"Travel with me\": they follow you through doors and dungeons for 2 days.",

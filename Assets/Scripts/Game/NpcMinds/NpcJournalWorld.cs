@@ -1,5 +1,6 @@
-// NPC Minds - journal sources for the world around the player: the people they met, and each town's council,
-// proposals, votes and building works, read from the saved profiles and the town simulation.
+// NPC Minds - journal sources for the towns the player knows: each town's council, proposals, votes and building
+// works, read from the town simulation. A council's page lists its councillors, every proposal and work (each opens
+// its own entry), its feasts and the whole of the town's remembered history. People are in NpcJournalPeople.
 using System.Collections.Generic;
 using DaggerfallWorkshop.Game;
 using UnityEngine;
@@ -26,78 +27,12 @@ namespace NpcMinds
 {
     public static class NpcJournalWorld
     {
-        const int MemoriesShown = 8, HistoryShown = 10;
-
         /// <summary>Player stands in this sim town right now.</summary>
         static bool IsHere(TownSim t)
         {
             if (t == null) return false;
             PlayerGPS gps = GameManager.Instance.PlayerGPS;
             return gps != null && gps.CurrentLocation.Loaded && t.Town == gps.CurrentLocation.Name && t.Region == gps.CurrentRegionName;
-        }
-
-        public static void AddPeople(List<JEntry> all)
-        {
-            foreach (NpcProfile p in NpcProfileStore.All())
-            {
-                if (p.TimesMet <= 0 || string.IsNullOrEmpty(p.Name) || p.Key.Contains("|past"))
-                    continue;
-                bool gone = p.Status == "dead" || p.Status == "exiled";
-                var e = new JEntry { Id = "person:" + p.Key, Cat = JCat.People, PersonKey = p.Key, Title = p.Name, Open = !gone };
-                e.Location = p.Town + (string.IsNullOrEmpty(p.Region) ? "" : ", " + p.Region);
-                string job = !string.IsNullOrEmpty(p.Occupation) ? p.Occupation : p.Role;
-                e.Summary = NpcJournalText.Cap(job) + (string.IsNullOrEmpty(p.Town) ? "" : " of " + p.Town) + " - " + Feeling(p.Disposition);
-                e.Description = string.IsNullOrEmpty(p.Bio) ? "You know little about them yet." : p.Bio;
-                e.Source = "You met them " + p.TimesMet + (p.TimesMet == 1 ? " time" : " times");
-                e.Confirm = "Known in person";
-                e.EventDay = p.LastMetDay;
-                e.Fact("Known as", p.Name + (string.IsNullOrEmpty(p.Race) ? "" : ", " + p.Race) + (string.IsNullOrEmpty(p.Gender) ? "" : ", " + p.Gender));
-                e.Fact("Work", NpcJournalText.Cap(job) + (p.HasShop && !string.IsNullOrEmpty(p.ShopName) ? " at " + p.ShopName : ""));
-                e.Fact("Lives", string.IsNullOrEmpty(p.HomeName) ? "" : p.HomeName);
-                e.Fact("Towards you", Feeling(p.Disposition) + " (" + p.Disposition + ")");
-                e.Fact("Mood", p.Mood);
-                e.Fact("Bond", p.Bond == "partner" ? "Your partner" : p.Bond == "sweetheart" ? "Your sweetheart" : "");
-                e.Fact("Married to", p.Spouse);
-                e.Fact("Where now", Where(p));
-                e.Fact("Last met", p.LastMetDay >= 0 ? NpcJournalText.When(p.LastMetDay) : "");
-                if (p.Relations.Count > 0)
-                    e.Fact("Relationships", string.Join("; ", p.Relations.ToArray()));
-                if (p.QuestsGiven > 0)
-                    e.Fact("Work given to you", p.QuestsGiven + (p.QuestsGiven == 1 ? " job" : " jobs"));
-                if (p.Promises != null)
-                    foreach (NpcPromise pr in p.Promises)
-                        e.Note(pr.Day, (pr.By == "player" ? "You promised: " : "They promised: ") + pr.Text + (pr.Done ? " (settled)" : ""));
-                for (int i = Mathf.Max(0, p.Memories.Count - MemoriesShown); i < p.Memories.Count; i++)
-                {
-                    // Reason: T7.08 - private memories (hidden gold, unspoken secrets) stay out of the player journal.
-                    if (!NpcLegible.PlayerFacing(p, p.Memories[i]))
-                        continue;
-                    e.Note(-1, "What " + NpcJournalText.First(p.Name) + " remembers: " + p.Memories[i]);
-                }
-                ActivePlan plan = NpcPlan.Of(p.Key);
-                if (plan != null)
-                    e.Fact("Plan with you", NpcJournalText.Cap(plan.Goal));
-                e.Status = gone ? JStatus.Info : JStatus.Active;
-                e.StatusText = p.Status == "dead" ? "Dead" : p.Status == "exiled" ? "Exiled" : Where(p) == "In town" ? "Known" : NpcJournalText.Cap(p.Status);
-                all.Add(e);
-            }
-        }
-
-        static string Where(NpcProfile p)
-        {
-            switch (p.Status)
-            {
-                case "home": return "In town";
-                case "away": return "Away" + (string.IsNullOrEmpty(p.AwayPlace) ? "" : " - " + p.AwayPlace);
-                case "injured": return "Injured";
-                case "jailed": return "In jail";
-                case "hiding": return "In hiding";
-                case "kidnapped": return "Taken captive";
-                case "with_player": return "With you";
-                case "dead": return "Dead";
-                case "exiled": return "Exiled";
-                default: return NpcJournalText.Cap(p.Status);
-            }
         }
 
         public static string Feeling(int d)
@@ -155,16 +90,131 @@ namespace NpcMinds
             e.Fact("Road", string.IsNullOrEmpty(t.Blocked) ? "Open" : "Blocked - " + t.Blocked);
             if (!string.IsNullOrEmpty(t.Wanted)) e.Fact("Wanted", t.Wanted.Split('|')[0]);
             if (t.Festivals.Count > 0) e.Fact("Festivals", string.Join(", ", t.Festivals.ConvertAll(f => f.Name).ToArray()));
-            for (int i = Mathf.Max(0, t.History.Count - HistoryShown); i < t.History.Count; i++)
-            {
-                string[] f = t.History[i].Split('|');
-                int day;
-                int.TryParse(f[0], out day);
-                e.Note(day, f.Length > 2 ? f[2] : t.History[i]);
-            }
+            NpcJournalData.Link("town", t.Region + "|" + t.Town, e.Id);
+            TownSim town = t;
+            e.More = x => FillCouncil(x, town);
             // Reason: T7.08 - exact books without meeting a councillor are inspection data, not player knowledge.
             NpcLegible.SoftenCityBooks(e, t, NpcLegible.MetCouncillor(t));
             return e;
+        }
+
+        /// <summary>The long parts of a council's page, gathered when it is opened.</summary>
+        static void FillCouncil(JEntry e, TownSim t)
+        {
+            JSection s = e.Section("Councillors", t.Council.Count > 0 ? "" : "No council has been elected yet.");
+            foreach (string key in t.Council)
+            {
+                NpcProfile p = NpcProfileStore.FindByKey(key);
+                if (p == null)
+                    continue;
+                string job = !string.IsNullOrEmpty(p.Occupation) ? p.Occupation : p.Role;
+                // Reason: a councillor the player never met has no page of their own - the name stays plain text.
+                s.Add(NpcJournalText.Cap(job), p.Name + (p.TimesMet > 0 ? "" : "  (not met)"), NpcJournalData.IdOf("person", p.Name));
+            }
+            Matters(e, t, "Open proposals", "Waiting for a vote, or being saved for.", m => m.Status != "done" && m.Status != "failed" && m.Status != "passed");
+            Matters(e, t, "Passed, being carried out", "", m => m.Status == "passed");
+            Matters(e, t, "Decided proposals", "Carried out or rejected, newest first.", m => m.Status == "done" || m.Status == "failed");
+            if (t.Projects.Count > 0)
+            {
+                JSection w = e.Section("Works and buildings", "Each opens its entry.");
+                for (int i = t.Projects.Count - 1; i >= 0; i--)
+                {
+                    Project pr = t.Projects[i];
+                    if (pr == null)
+                        continue;
+                    JEntry x = NpcJournalData.Find("project:" + t.Key + ":" + pr.Id);
+                    w.Add(x != null ? NpcJournalText.Label(x) : NpcJournalText.Cap(pr.Status), NpcJournalText.Cap(pr.Name) + "  -  " + pr.Progress + "%", x != null ? x.Id : "");
+                }
+            }
+            // Reason: D21 - who is known for what, and the know-how the town wrote down.
+            NpcSkillShow.Town(e, t);
+            if (t.Festivals.Count > 0)
+            {
+                JSection f = e.Section("Feast days", "Days the town keeps, and what they remember.");
+                foreach (Festival fe in t.Festivals)
+                    f.Add(fe.Name, (string.IsNullOrEmpty(fe.Why) ? "Kept every year" : NpcJournalText.Cap(fe.Why)) +
+                        (string.IsNullOrEmpty(fe.Founders) ? "" : ". Founded by " + fe.Founders) + (fe.LastHeldYear > 0 ? ". Last held in 3E " + fe.LastHeldYear : "") + ".");
+            }
+            var rows = new List<string[]>();
+            for (int i = t.History.Count - 1; i >= 0; i--)
+            {
+                string[] f = t.History[i].Split('|');
+                string text = HistoryText(f.Length > 2 ? f[1] : "", f.Length > 2 ? f[2] : t.History[i]);
+                if (text.Length > 0)
+                    rows.Add(new[] { f[0], text, f.Length > 3 ? f[3] : "" });
+            }
+            if (rows.Count > 0)
+            {
+                JSection h = e.Section("What the town remembers", rows.Count + (rows.Count == 1 ? " thing" : " things") + ", newest first.");
+                foreach (string[] f in rows)
+                {
+                    int day;
+                    if (!int.TryParse(f[0], out day))
+                        day = -1;
+                    string names = f[2].Length > 0 ? "  (" + f[2] + ")" : "";
+                    h.Add(day >= 0 ? NpcDays.Label(day) : "", NpcJournalText.Cap(NpcJournalText.Clean(f[1])) + names, day >= 0 ? NpcJournalData.IdOf("day", day.ToString()) : "");
+                }
+            }
+        }
+
+        /// <summary>What a stored history row tells a reader: "" for the game's own bookkeeping (which street-talk line
+        /// was already shown, test rows), and without the tag a reminder is stored under.</summary>
+        public static string HistoryText(string kind, string text)
+        {
+            text = text ?? "";
+            if (kind == "chat" || kind == "test" || text.StartsWith("chat-line-") || text.StartsWith("chat-shown-"))
+                return "";
+            if (text.StartsWith("elect-remind-"))
+            {
+                int space = text.IndexOf(' ');
+                text = space > 0 ? text.Substring(space + 1) : "";
+            }
+            return text;
+        }
+
+        static void Matters(JEntry e, TownSim t, string title, string note, System.Predicate<CouncilMotion> which)
+        {
+            List<CouncilMotion> rows = t.Motions.FindAll(which);
+            if (rows.Count == 0)
+                return;
+            JSection s = e.Section(title, note);
+            for (int i = rows.Count - 1; i >= 0; i--)
+            {
+                JEntry x = NpcJournalData.Find("motion:" + t.Key + ":" + rows[i].Id);
+                s.Add(NpcDays.Label(rows[i].Day), NpcJournalText.Cap(rows[i].Text) + (x != null ? "  (" + NpcJournalText.Label(x) + ")" : ""), x != null ? x.Id : "");
+            }
+        }
+
+        /// <summary>A proposal's own record: each stage it went through, and who stood behind it.</summary>
+        static void FillMotion(JEntry e, TownSim t, CouncilMotion m)
+        {
+            if (m.History.Count > 0)
+            {
+                JSection s = e.Section("How it went", "Every stage the council recorded.");
+                foreach (string line in m.History)
+                {
+                    int bar = line.IndexOf('|'), day;
+                    if (bar > 0 && int.TryParse(line.Substring(0, bar), out day))
+                        s.Add(NpcDays.Label(day), NpcJournalText.Cap(NpcJournalText.Clean(line.Substring(bar + 1))), NpcJournalData.IdOf("day", day.ToString()));
+                    else
+                        s.Add("", NpcJournalText.Cap(NpcJournalText.Clean(line)));
+                }
+            }
+            var backers = new List<NpcProfile>();
+            foreach (string key in m.Supporters)
+            {
+                NpcProfile p = key.IndexOf('|') < 0 ? NpcProfileStore.FindByKey(key) : null;
+                if (p != null && !backers.Contains(p))
+                    backers.Add(p);
+            }
+            if (backers.Count > 0)
+            {
+                JSection s = e.Section("Who stood behind it", backers.Count + (backers.Count == 1 ? " townsperson" : " townspeople") + " put their name to it.");
+                foreach (NpcProfile p in backers)
+                    s.Add("", p.Name, NpcJournalData.IdOf("person", p.Name));
+            }
+            e.Section("See also").Add("Council", "Council of " + t.Town, NpcJournalData.IdOf("town", t.Region + "|" + t.Town))
+                                 .Add("Day", NpcJournalText.DayName(m.Day), NpcJournalData.IdOf("day", m.Day.ToString()));
         }
 
         static JEntry Motion(TownSim t, CouncilMotion m)
@@ -197,6 +247,9 @@ namespace NpcMinds
             if (e.Open && m.Status != "open" && !IsHere(t) && NpcProfileStore.CurrentDay() - m.Day > 14)
                 e.Open = false;
             e.Summary = e.StatusText + " - " + e.Source;
+            TownSim town = t;
+            CouncilMotion motion = m;
+            e.More = x => FillMotion(x, town, motion);
             return e;
         }
 
@@ -236,6 +289,11 @@ namespace NpcMinds
                 default: e.Status = JStatus.Cancelled; e.StatusText = NpcJournalText.Cap(pr.Status); e.Open = false; break;
             }
             e.Summary = e.StatusText + " - " + pr.Progress + "% - " + e.Source;
+            if (pr.StartDay >= 0) e.Fact("Begun", NpcJournalText.When(pr.StartDay));
+            if (pr.LastWorkDay >= 0 && pr.Status != "done") e.Fact("Last worked on", NpcJournalText.When(pr.LastWorkDay));
+            if (pr.DoneDay >= 0) e.Fact("Finished", NpcJournalText.When(pr.DoneDay));
+            TownSim sim = t;
+            e.More = x => x.Section("See also").Add("Council", "Council of " + sim.Town, NpcJournalData.IdOf("town", sim.Region + "|" + sim.Town));
             return e;
         }
     }

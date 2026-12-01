@@ -116,7 +116,7 @@ namespace NpcMinds
                         voices.Add(parts[0] + " (" + parts[1] + "s): " + parts[2]);
                 }
                 var sb = new StringBuilder();
-                sb.Append("- [").Append(t.Id).Append("] Day ").Append(t.Day).Append(", the stranger told ")
+                sb.Append("- [").Append(t.Id).Append("] ").Append(NpcJournalText.Cap(NpcDays.Spoken(t.Day))).Append(", the stranger told ")
                   .Append(t.Source == p.Name ? "YOU" : t.Source).Append(": \"").Append(t.Claim).Append("\". ")
                   .Append(believe).Append(" believe it, ").Append(doubt).Append(" doubt it, ").Append(unsure).Append(" are unsure.");
                 if (voices.Count > 0)
@@ -218,7 +218,7 @@ namespace NpcMinds
               .Append("their opinion of the stranger and what the others say. Some believe it, some doubt it, some are unsure; ")
               .Append("people can be fooled or stay sceptical, argue, sway each other or change their mind, and they act on what they believe ")
               .Append("(prepare, warn family, hide valuables, stock food, tell the watch, laugh it off).\n");
-            sb.Append("The stranger (").Append(stranger).Append(") told ").Append(t.Source).Append(" on day ").Append(t.Day)
+            sb.Append("The stranger (").Append(stranger).Append(") told ").Append(t.Source).Append(" ").Append(NpcDays.Spoken(t.Day))
               .Append(": \"").Append(t.Claim).Append("\". Town standing of the stranger: ").Append(town.Standing).Append(".\n");
             if (t.Views.Count > 0)
             {
@@ -248,7 +248,7 @@ namespace NpcMinds
             int start = json.IndexOf('{');
             int end = json.LastIndexOf('}');
             fsData data;
-            if (start < 0 || end <= start || !fsJsonParser.Parse(json.Substring(start, end - start + 1), out data).Succeeded || !data.IsDictionary)
+            if (start < 0 || end <= start || !NpcJsonSafe.Parse(json.Substring(start, end - start + 1), out data) || !data.IsDictionary)
                 return false;
             Dictionary<string, fsData> d = data.AsDictionary;
             fsData list;

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace NpcMinds
 {
-    public static class NpcAilment
+    public static partial class NpcAilment
     {
         const int MildDays = 3, SevereDays = 8, TreatCut = 3, CareCut = 1, TreatCost = 8;
         const double CareChance = 0.55, TreatChance = 0.4, WorsenChance = 0.12;
@@ -16,7 +16,7 @@ namespace NpcMinds
         {
             if (p == null || p.Status == "dead")
                 return;
-            if (severity < 1) severity = 1;
+            severity = NpcMortal.Frail(p, kind, severity < 1 ? 1 : severity);   // Reason: Request M - sickness goes harder with the old.
             if (severity > 3) severity = 3;
             if (kind != "illness") kind = "injury";
             int until = day + (severity >= 3 ? SevereDays : MildDays + severity);
@@ -89,6 +89,7 @@ namespace NpcMinds
                 // Reason: untreated severe wounds can worsen before they heal.
                 if (treated == 0 && sev >= 2 && rng.NextDouble() < WorsenChance)
                 {
+                    if (NpcMortal.Worsened(p, t, folk, kind, sev, rng)) continue;   // Reason: Request M - at its worst and untreated, it can end a life.
                     sev = Mathf.Min(3, sev + 1);
                     until = Mathf.Max(until, day + MildDays + sev);
                     p.StatusUntilDay = until;
@@ -127,7 +128,8 @@ namespace NpcMinds
             }
             healer.Gold += cost;
             treated = 1;
-            until = Mathf.Max(day + 1, until - TreatCut - sev);
+            // Reason: D21 - treating a real patient is practice (the first time it begins the skill); a practised hand mends sooner.
+            until = Mathf.Max(day + 1, until - TreatCut - sev - Mathf.Max(0, NpcSkills.Use(healer, "heal", "Tending the sick", "treating " + p.Name, 2)));
             lasting = 0;
             NpcProfileStore.AddMemory(p, healer.Name + " treated my " + kind + " for " + cost + " gold.");
             NpcProfileStore.AddMemory(healer, "I treated " + p.Name + "'s " + kind + " for " + cost + " gold.");

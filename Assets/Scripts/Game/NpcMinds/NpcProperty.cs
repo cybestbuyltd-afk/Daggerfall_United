@@ -269,6 +269,7 @@ namespace NpcMinds
                     continue;
                 LifeState life = NpcSimStore.Life(hand);
                 life.Xp = Mathf.Min(200, life.Xp + 8);
+                NpcSkillMentor.Built(hand, pr.Name);
                 NpcProfileStore.AddMemory(hand, "I helped finish " + pr.Name + " for " + pr.OwnerName + ".");
                 NpcFeelings.Feel(hand, 10, 0, 0, -5, 0, "the works I laboured on are finished");
                 NpcTraits.Shape(hand, "ambition", 1, "finishing a build is worth the hard days");
@@ -322,9 +323,12 @@ namespace NpcMinds
         /// <summary>Where someone lives if it is a house the town built: walkers go to its door, not the borrowed one.</summary>
         public static Project BuiltHome(NpcProfile p)
         {
-            if (p.HomeKey == 0)
+            if (p == null || p.HomeKey == 0)
                 return null;
-            return NpcSimStore.Town(p.Region, p.Town).Projects.Find(x => IsHome(x) && x.Status == "done" && x.TemplateKey == p.HomeKey && x.Name == p.HomeName);
+            // Reason: walkers used a second rule (the house name had to match exactly, and the owner did not count).
+            // The door they live at is the one HomeDoor already chose. A house still going up is not a home.
+            Project site = NpcSiteDoors.BuiltOn(p, p.HomeKey, true);
+            return site != null && site.Status == "done" ? site : null;
         }
 
         static bool IsHome(Project pr)
@@ -350,7 +354,7 @@ namespace NpcMinds
                 pr = NpcBuildSitePick.Among(ts, p);
             if (pr == null)
                 return false;
-            pr.Progress = Mathf.Min(100, pr.Progress + 5 + Mathf.Min(10, l.Xp / 6));
+            pr.Progress = Mathf.Min(100, pr.Progress + 5 + Mathf.Min(10, l.Xp / 6) + NpcSkills.Edge(p, l, "build", 3));
             pr.LastWorkDay = NpcWorldStore.Today();
             paid = Mathf.Min(pr.Funds, WorkPay);
             pr.Funds -= paid;

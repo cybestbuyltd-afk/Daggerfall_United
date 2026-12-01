@@ -18,11 +18,12 @@ namespace NpcMinds
             if (homes <= 0)
             {
                 int keys = 0;
-                var seen = new HashSet<int>();
+                var seen = new HashSet<string>();
                 for (int i = 0; i < folk.Count; i++)
                 {
                     NpcProfile p = folk[i];
-                    if (p == null || p.HomeKey == 0 || !seen.Add(p.HomeKey))
+                    // Reason: a built house and the house its plan came from are two roofs, even when the key is one.
+                    if (p == null || p.HomeKey == 0 || !seen.Add(NpcHouseholds.HomeId(p, ts)))
                         continue;
                     keys++;
                 }
@@ -47,6 +48,15 @@ namespace NpcMinds
             if (p == null || l == null || p.Occupation != "child")
                 return;
             string place = !string.IsNullOrEmpty(p.HomeName) ? p.HomeName : "home";
+            // Reason: a baby does not play in the streets - their day must not say (and nobody may repeat) what is not so.
+            if (NpcLifeStage.IsBaby(p))
+            {
+                bool night = hour >= 20 || hour < 7;
+                l.Activity = night ? "asleep" : "home";
+                l.Place = place;
+                NpcEconomy.Doing(l, night ? "asleep in the cradle at " + place : "in the cradle at " + place, "a baby stays with the family");
+                return;
+            }
             if (hour >= 22 || hour < 7)
             {
                 l.Activity = "asleep";
@@ -103,7 +113,7 @@ namespace NpcMinds
                     living++;
             ts.Homes = Mathf.Max(ts.Homes, living / SoftCapPerHome + 3);
             bool open = CanBirth(ts, folk);
-            NpcProfile child = folk.Find(p => p != null && p.Occupation == "child" && p.Status == "home");
+            NpcProfile child = folk.Find(p => p != null && p.Occupation == "child" && p.Status == "home" && !NpcLifeStage.IsBaby(p));
             if (child == null)
             {
                 child = folk.Find(p => p != null && p.Status == "home" && p.Occupation != "guard");

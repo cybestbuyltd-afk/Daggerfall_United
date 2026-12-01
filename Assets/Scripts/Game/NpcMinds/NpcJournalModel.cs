@@ -5,7 +5,8 @@ using DaggerfallWorkshop.Game.Questing;
 
 namespace NpcMinds
 {
-    public enum JCat { Overview, Quests, Plans, Leads, People, City, Events, History }
+    // Reason: Days sits before History so the book reads from what is open, through what happened, to what is over.
+    public enum JCat { Overview, Quests, Plans, Leads, People, City, Events, Days, History }
 
     public enum JStatus { Active, Urgent, Waiting, Reported, Confirmed, Disputed, Done, Failed, Cancelled, Info }
 
@@ -21,6 +22,29 @@ namespace NpcMinds
     {
         public int Day = -1;                              // -1 = the record has no day
         public string Text = "";
+    }
+
+    /// <summary>One line of a section: an hour, a date or a name on the left, the text beside it.</summary>
+    public class JLine
+    {
+        public string Label = "";                         // "" = the text takes the whole width
+        public string Text = "";
+        public string Link = "";                          // id of the entry it opens ("" = plain text)
+    }
+
+    /// <summary>A named part of an entry; an entry with many of them runs over as many pages as it needs.</summary>
+    public class JSection
+    {
+        public string Title = "";
+        public string Note = "";                          // a small line under the heading
+        public List<JLine> Lines = new List<JLine>();
+
+        public JSection Add(string label, string text, string link = "")
+        {
+            if (!string.IsNullOrEmpty(text))
+                Lines.Add(new JLine { Label = label ?? "", Text = text, Link = link ?? "" });
+            return this;
+        }
     }
 
     public class JEntry
@@ -44,6 +68,15 @@ namespace NpcMinds
         public List<KeyValuePair<string, string>> Facts = new List<KeyValuePair<string, string>>();
         public string Attention = "";                     // why it needs the player now ("" = it does not)
         public string Search = "";                        // lower-case text the search box matches
+        public string Town = "";                          // the town it belongs to, for the town filter ("" = none)
+        public int Topic = -1;                            // NpcJournalTopics index of an event (-1 = none)
+        public int Minute = -1;                           // minute of the day it happened (-1 = not recorded)
+        public int Times = 1;                             // how often the record holds this very line that day (older worlds repeat some)
+        public int Seq;                                   // its place among all entries (later = recorded later); settles equal times
+        public List<JSection> Sections = new List<JSection>();
+        // Reason: the long parts (a person's whole history, a day hour by hour) are gathered only when the entry
+        // is opened - gathering them for thousands of entries would make the journal slow to open.
+        public System.Action<JEntry> More;
 
         // What the actions can work on (only the ones set make their buttons usable)
         public ActivePlan Plan;
@@ -74,6 +107,7 @@ namespace NpcMinds
             region = region ?? "";
             town = town ?? "";
             Location = town + (region.Length > 0 && town.Length > 0 ? ", " : "") + region;
+            Town = town;
             if (region.Length > 0 && town.Length > 0)
             {
                 MapRegion = region;
@@ -98,6 +132,13 @@ namespace NpcMinds
         {
             if (!string.IsNullOrEmpty(text))
                 Updates.Add(new JUpdate { Day = day, Text = text });
+        }
+
+        public JSection Section(string title, string note = "")
+        {
+            var s = new JSection { Title = title, Note = note ?? "" };
+            Sections.Add(s);
+            return s;
         }
 
         public void Person(string name)
@@ -127,6 +168,7 @@ namespace NpcMinds
                 case JCat.People: return "You have not met anyone yet. Talk to people to get to know them.";
                 case JCat.City: return "No town you know keeps a council yet. Spend some days in a town to see how it is run.";
                 case JCat.Events: return "Nothing happened in the last few days in the towns you know. Choose All for older events.";
+                case JCat.Days: return "Nothing has been recorded yet. Every day you play gets a page here.";
                 default: return "Nothing here yet.";
             }
         }
@@ -134,7 +176,7 @@ namespace NpcMinds
 
     public static class NpcJournalText
     {
-        public static readonly string[] CatNames = { "Overview", "Quests", "Plans & Errands", "Dungeon Leads", "People", "City & Council", "Events & Reports", "History" };
+        public static readonly string[] CatNames = { "Overview", "Quests", "Plans & Errands", "Dungeon Leads", "People", "City & Council", "Events & Reports", "Day by Day", "History" };
 
         public static readonly string[] CatBlurbs =
         {
@@ -144,7 +186,8 @@ namespace NpcMinds
             "Places people told you about. Reported, until you go.",
             "Everyone you have met, and how they stand with you.",
             "Councils, proposals, votes and public works.",
-            "What happened in the towns you know.",
+            "Every single happening in the towns you know.",
+            "Each day of your journey: all that happened, hour by hour.",
             "Finished, failed and abandoned entries.",
         };
 
@@ -156,6 +199,7 @@ namespace NpcMinds
                 case JCat.People: return new[] { "Known", "Gone", "All" };
                 case JCat.City: return new[] { "Open", "Decided", "All" };
                 case JCat.Events: return new[] { "Recent", "Older", "All" };
+                case JCat.Days: return new[] { "All days", "Days you acted", "With a chapter" };
                 case JCat.History: return new[] { "All", "Completed", "Failed & cancelled" };
                 default: return new[] { "Active", "Completed", "All" };
             }
@@ -189,12 +233,103 @@ namespace NpcMinds
             if (day < 0)
                 return "Not recorded";
             int today = NpcProfileStore.CurrentDay();
-            string full = NpcTownJournal.Date(day, true);
+            // Reason: the day of the journey first ("Day 3"), then the calendar date - one tells how long ago, the other when.
+            string full = NpcDays.Full(day);
             int ago = today - day;
             if (ago == 0) return "Today - " + full;
             if (ago == 1) return "Yesterday - " + full;
             if (ago > 1) return ago + " days ago - " + full;
             return full;
+        }
+
+        /// <summary>The short form for lists: "Today", "Yesterday" or "Day 12 - 15 Morning Star".</summary>
+        public static string WhenShort(int day)
+        {
+            if (day < 0)
+                return "";
+            int ago = NpcProfileStore.CurrentDay() - day;
+            return ago == 0 ? "Today" : ago == 1 ? "Yesterday" : NpcDays.Label(day) + " \u00B7 " + NpcDays.Date(day);
+        }
+
+        /// <summary>"Day 12 - Fredas the 15th of Morning Star" (the year is left to the full date).</summary>
+        public static string DayName(int day)
+        {
+            string date = NpcTownJournal.Date(day, true);
+            int year = date.LastIndexOf(", 3E", System.StringComparison.Ordinal);
+            return NpcDays.Label(day) + "  \u00B7  " + (year > 0 ? date.Substring(0, year) : date);
+        }
+
+        /// <summary>"14:05", or "" when the hour was not recorded (it happened while the player was away).</summary>
+        public static string Hour(int minute)
+        {
+            return minute < 0 ? "" : (minute / 60).ToString("00") + ":" + (minute % 60).ToString("00");
+        }
+
+        static readonly System.Text.RegularExpressions.Regex NestedTalk = new System.Text.RegularExpressions.Regex(
+            @"^(.+ (?:talk|joined a talk) at the [^:]+? about) Day \d+: (.+?)\.?$");
+
+        /// <summary>
+        /// A stored line as the player reads it: said to them ("you", not "the stranger"), without clock-day tags.
+        /// Reason: older worlds hold talk lines that quote a tagged, cut-off line ("...talk at the tavern about
+        /// Day 363: Chrystyssa Hawkhouse and Elyzorya Buckingham talk at the street about w.").
+        /// </summary>
+        public static string Clean(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return "";
+            System.Text.RegularExpressions.Match m = NestedTalk.Match(text);
+            if (m.Success)
+                text = m.Groups[1].Value + " the news: \u201C" + m.Groups[2].Value.TrimEnd('.', ' ') + "...\u201D";
+            // Reason: "A knight fighting for the stranger is fighting..." became "for you are fighting" - after a
+            // preposition the stranger is the object, and the verb belongs to someone else.
+            text = AfterPreposition.Replace(text, "$1 you");
+            // Reason: older worlds wrote a belief by its key ("believes X is a can_recover").
+            if (text.IndexOf(" is a can_recover", System.StringComparison.Ordinal) >= 0)
+                text = text.Replace(" is a can_recover", " can recover");
+            if (text.IndexOf(" is a beyond_help", System.StringComparison.Ordinal) >= 0)
+                text = text.Replace(" is a beyond_help", " is beyond help");
+            return NpcTownJournal.ToYou(NpcDays.Untagged(text));
+        }
+
+        /// <summary>
+        /// A living story's title as shown. Reason: in older worlds the AI gave the skeleton's own hint back as the
+        /// title ("story title (keep the same once set)"); that is no name.
+        /// </summary>
+        public static string Story(string title)
+        {
+            return string.IsNullOrEmpty(title) || title.IndexOf("keep the same", System.StringComparison.OrdinalIgnoreCase) >= 0 ? "An unnamed story" : title;
+        }
+
+        static readonly System.Text.RegularExpressions.Regex AfterPreposition = new System.Text.RegularExpressions.Regex(
+            @"\b(for|with|to|of|by|from|about|at|against|beside|near|on|after|behind|towards|toward) the stranger\b(?!['\u2019])");
+
+        static readonly System.Text.RegularExpressions.Regex DayTag = new System.Text.RegularExpressions.Regex(
+            @"^Day (\d{1,7}): (.+)$", System.Text.RegularExpressions.RegexOptions.Singleline);
+
+        /// <summary>
+        /// Splits a stored line that begins with its clock day ("Day 364: ...") into the day and the text.
+        /// day = -1 and the text unchanged when it carries no such tag.
+        /// </summary>
+        public static string Dated(string text, out int day)
+        {
+            day = -1;
+            System.Text.RegularExpressions.Match m = DayTag.Match(text ?? "");
+            int d;
+            if (!m.Success || !int.TryParse(m.Groups[1].Value, out d) || d < NpcDays.ClassicStartDay || d > NpcProfileStore.CurrentDay() + 400)
+                return text ?? "";
+            day = d;
+            return m.Groups[2].Value;
+        }
+
+        static readonly string[] Ordinals = { "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth" };
+
+        /// <summary>"first" .. "tenth", then "11th", "22nd".</summary>
+        public static string Ordinal(int n)
+        {
+            if (n >= 1 && n <= Ordinals.Length)
+                return Ordinals[n - 1];
+            int ten = n % 100, one = n % 10;
+            return n + (ten >= 11 && ten <= 13 ? "th" : one == 1 ? "st" : one == 2 ? "nd" : one == 3 ? "rd" : "th");
         }
 
         public static string Cap(string s)

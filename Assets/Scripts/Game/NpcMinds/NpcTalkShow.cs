@@ -72,34 +72,42 @@ namespace NpcMinds
             return "chat-line-" + chatId + "-" + NpcProfileStore.Clip(line ?? "", 60).Replace("|", "/");
         }
 
+        const int MaxStamps = 80;
+
+        // Reason: the stamps were kept in the town's History, where they pushed real history out (120 rows, most of
+        // them "chat-line-18-...") and stood in the journal under "What the town remembers". They are bookkeeping.
+        static bool Has(TownSim ts, string tag)
+        {
+            if (ts.ChatShown == null)
+                ts.ChatShown = new List<string>();
+            return ts.ChatShown.Contains(tag) || (ts.History != null && ts.History.Exists(h => h != null && h.Contains(tag)));
+        }
+
         static bool LineShown(TownSim ts, int chatId, string line)
         {
-            if (ts == null || ts.History == null || line == null)
-                return false;
-            string tag = LineTag(chatId, line);
-            return ts.History.Exists(h => h != null && h.Contains(tag));
+            return ts != null && line != null && Has(ts, LineTag(chatId, line));
         }
 
         static void MarkShown(TownSim ts, TalkChat c, string line)
         {
-            if (ts.History == null)
-                return;
             string tag = LineTag(c.Id, line);
-            if (ts.History.Exists(h => h != null && h.Contains(tag)))
+            if (Has(ts, tag))
                 return;
-            NpcSimStore.Remember(ts, "chat", tag + " " + NpcProfileStore.Clip(line, 80));
+            // Old stamps of talks long over leave the history for good.
+            if (ts.History != null)
+                ts.History.RemoveAll(h => h != null && (h.Contains("|chat|chat-line-") || h.Contains("|chat|chat-shown-")));
+            ts.ChatShown.Add(tag);
             // Reason: keep turn stamp for older WasShown callers / tests.
             string turnTag = "chat-shown-" + c.Id + "-" + c.Turn;
-            if (!ts.History.Exists(h => h != null && h.Contains(turnTag)))
-                NpcSimStore.Remember(ts, "chat", turnTag + " " + NpcProfileStore.Clip(line, 40));
+            if (!ts.ChatShown.Contains(turnTag))
+                ts.ChatShown.Add(turnTag);
+            NpcProfileStore.TrimList(ts.ChatShown, MaxStamps);
+            NpcSimStore.MarkDirty();
         }
 
         public static bool WasShown(TownSim ts, int chatId, int turn)
         {
-            if (ts == null || ts.History == null)
-                return false;
-            string tag = "chat-shown-" + chatId + "-" + turn;
-            return ts.History.Exists(h => h != null && h.Contains(tag));
+            return ts != null && Has(ts, "chat-shown-" + chatId + "-" + turn);
         }
 
         /// <summary>OT-F4 chord: show stamps history; second show of same turn is no-op; private skipped.</summary>
@@ -117,16 +125,17 @@ namespace NpcMinds
             };
             ts.Chats.Add(pub);
             MarkShown(ts, pub, pub.Lines[1]);
-            bool first = WasShown(ts, pub.Id, pub.Turn) && LineShown(ts, pub.Id, pub.Lines[1]);
-            int hist0 = ts.History.Count;
+            // Reason: the stamps are bookkeeping - none of them may stand in the town's history.
+            bool first = WasShown(ts, pub.Id, pub.Turn) && LineShown(ts, pub.Id, pub.Lines[1]) && !ts.History.Exists(h => h != null && h.Contains("|chat|chat-"));
+            int hist0 = ts.ChatShown.Count;
             MarkShown(ts, pub, pub.Lines[1]);
-            bool noDup = ts.History.Count == hist0;
+            bool noDup = ts.ChatShown.Count == hist0;
             string join = "Gwyn: Mind if I add a word on that?";
             MarkShown(ts, pub, join);
             bool joinMarked = LineShown(ts, pub.Id, join);
-            int hist1 = ts.History.Count;
+            int hist1 = ts.ChatShown.Count;
             MarkShown(ts, pub, join);
-            bool joinDedup = joinMarked && ts.History.Count == hist1;
+            bool joinDedup = joinMarked && ts.ChatShown.Count == hist1;
             var priv = new TalkChat
             {
                 Id = ts.NextChatId++, Place = NpcConverse.Home, Topic = "family", Public = false,

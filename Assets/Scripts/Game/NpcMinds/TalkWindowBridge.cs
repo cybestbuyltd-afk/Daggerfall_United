@@ -330,7 +330,7 @@ namespace NpcMinds
                 NpcProfileStore.Clip(p.Bio, 300),
                 "",
                 "Personality: " + p.Personality,
-                "Goal: " + p.Goal,
+                "Goal: " + NpcWords.Third(p.Goal),
                 "Secret: " + (p.Disposition > 60 ? p.Secret : "???"),
                 "Mood: " + p.Mood + "   Opinion of you: " + p.Disposition + " (" + OpinionWord(p.Disposition) + ")",
                 "Met " + p.TimesMet + " time(s). Jobs given: " + p.QuestsGiven + ". Gold given: " + p.GoldGiven,
@@ -360,6 +360,8 @@ namespace NpcMinds
             NpcCrew.BioRows(p, rows);
             if (NpcEconomy.On)
                 NpcSimStore.BioRows(p, rows);
+            if (NpcEconomy.On)
+                NpcSkillShow.BioRows(p, rows);
             NpcHabits.BioRows(p, rows);
 
             var box = new DaggerfallMessageBox(UI, Talk, true);

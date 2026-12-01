@@ -101,12 +101,12 @@ namespace NpcMinds
                 if (!gm.PlayerEnterExit.IsPlayerInsideBuilding)
                     return;
                 int building = gm.PlayerEnterExit.BuildingDiscoveryData.buildingKey;
+                string region = gm.PlayerGPS.CurrentRegionName;
                 string town = gm.PlayerGPS.CurrentLocation.Name;
                 int today = NpcProfileStore.CurrentDay();
-                foreach (NpcProfile p in NpcProfileStore.AllBonded())
+                NpcProfile p = NightAt(building, region, town, today);
+                if (p != null)
                 {
-                    if (p.HomeKey != building || p.Town != town || p.Status != "home" || p.LastNightDay == today)
-                        continue;
                     p.LastNightDay = today;
                     PlayerEntity pe = gm.PlayerEntity;
                     pe.IncreaseHealth(pe.MaxHealth);
@@ -116,13 +116,23 @@ namespace NpcMinds
                     NpcProfileStore.AddMemory(p, "The stranger spent the night with me at home.");
                     NpcHud.Say("You wake beside " + p.Name + ". Breakfast is waiting, and you feel completely rested.", 6f);
                     NpcProfileStore.MarkDirty();
-                    return;
                 }
             }
             catch (System.Exception ex)
             {
                 Debug.LogWarning("NPC Minds night at home: " + ex.Message);
             }
+        }
+
+        /// <summary>The sweetheart or partner who is at home in the building the player slept in, once a night.</summary>
+        internal static NpcProfile NightAt(int building, string region, string town, int today)
+        {
+            // Reason: the building slept in is known by its door - a built house has its own, and the house its
+            // plan came from is somebody else's home. Two towns can share a name; the region is part of the place.
+            foreach (NpcProfile p in NpcProfileStore.AllBonded())
+                if (NpcSiteDoors.HomeDoor(p) == building && p.Region == region && p.Town == town && p.Status == "home" && p.LastNightDay != today)
+                    return p;
+            return null;
         }
     }
 

@@ -25,8 +25,17 @@ namespace NpcMinds
 {
     public static class NpcSiteEnter
     {
-        /// <summary>Just outside the front door of a finished building, or null.</summary>
+        /// <summary>Just outside the door of a finished building nearest the player, or null.</summary>
         public static Vector3? DoorPosition(Project pr)
+        {
+            GameManager gm = GameManager.Instance;
+            Vector3 from = gm != null && gm.PlayerObject != null ? gm.PlayerObject.transform.position : Vector3.zero;
+            return DoorPosition(pr, from);
+        }
+
+        /// <summary>Just outside the door nearest <paramref name="from"/>, or null. A building can have two doors;
+        /// the map mark and a walk to the door use this same choice.</summary>
+        public static Vector3? DoorPosition(Project pr, Vector3 from)
         {
             GameObject go = NpcSites.Shown(pr);
             if (go == null)
@@ -34,10 +43,26 @@ namespace NpcMinds
             DaggerfallStaticDoors d = go.GetComponent<DaggerfallStaticDoors>();
             if (d == null || d.Doors == null || d.Doors.Length == 0)
                 return null;
-            StaticDoor door = d.Doors[0];
-            door.ownerPosition = go.transform.position;
-            door.ownerRotation = go.transform.rotation;
-            return DaggerfallStaticDoors.GetDoorPosition(door) + DaggerfallStaticDoors.GetDoorNormal(door) * 1.5f;
+            bool any = false;
+            float best = 0f;
+            Vector3 picked = Vector3.zero;
+            foreach (StaticDoor one in d.Doors)
+            {
+                // Reason: the first door and the nearest door are different doors on some houses. Walking in
+                // and the mark on the map have to be the same door.
+                StaticDoor door = one;
+                door.ownerPosition = go.transform.position;
+                door.ownerRotation = go.transform.rotation;
+                Vector3 at = DaggerfallStaticDoors.GetDoorPosition(door) + DaggerfallStaticDoors.GetDoorNormal(door) * 1.5f;
+                float dist = (at - from).sqrMagnitude;
+                if (!any || dist < best)
+                {
+                    any = true;
+                    best = dist;
+                    picked = at;
+                }
+            }
+            return any ? (Vector3?)picked : null;
         }
 
         /// <summary>Test: stand at the door and enter (unique name applied). False when no doors on the site.</summary>

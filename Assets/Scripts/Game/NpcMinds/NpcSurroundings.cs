@@ -253,7 +253,7 @@ namespace NpcMinds
             {
                 if (n == null || !n.isActiveAndEnabled || Vector3.Distance(at, n.transform.position) > RoomRange)
                     continue;
-                string name = n.DisplayName;
+                string name = NpcBody.NameOf(n);
                 if (string.IsNullOrEmpty(name) || name == p.Name)
                     continue;
                 if (names.Count < 6 && !names.Contains(name))

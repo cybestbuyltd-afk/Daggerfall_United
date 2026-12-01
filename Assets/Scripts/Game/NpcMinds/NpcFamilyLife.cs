@@ -260,7 +260,7 @@ namespace NpcMinds
                     continue;
                 foreach (NpcProfile q in folk)
                 {
-                    if (q == null || q == p || q.HomeKey != p.HomeKey || !NpcFamily.IsKin(p, q))
+                    if (q == null || q == p || !NpcHouseholds.SameRoof(p, q) || !NpcFamily.IsKin(p, q))
                         continue;
                     if (!SocietySim.CanAct(q) && q.Occupation != "child")
                         continue;

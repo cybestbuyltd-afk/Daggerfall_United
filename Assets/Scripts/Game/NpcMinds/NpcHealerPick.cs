@@ -21,7 +21,8 @@ namespace NpcMinds
                 // Reason: F-healer-pick — first Find ignored trust; warm healers are sought first.
                 int lean = NpcTiesRich.BallotLean(patient, h) + NpcTiesRich.BallotLean(h, patient);
                 int noise = rng != null ? rng.Next(0, 8) : 0;
-                int s = lean + noise;
+                // Reason: D21 - a practised healer is sought out; a master outweighs a little more liking, not a close bond.
+                int s = lean + noise + NpcSkills.Level(h, "heal") / 5;
                 if (s > bestScore)
                 {
                     bestScore = s;

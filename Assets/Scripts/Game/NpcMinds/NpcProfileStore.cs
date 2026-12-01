@@ -71,7 +71,7 @@ namespace NpcMinds
         public string WorkName = "";              // "the Armorer" when WorkKey is set
         public string WorkPlace = "";             // outdoor area when they work outside a building ("the fields near X")
         public int FaceRecord = -1;               // portrait/outfit of their walking body (street NPCs)
-        public int Outfit = -1;
+        public int Outfit = -1, FlatArchive = -1, FlatRecord = -1;   // walking outfit; their own standing picture (flat), -1 = none
         public string LookRace = "";            // the sprite race their walking body shows (Breton, Redguard or Nord) - kept indoors too
         public int FighterType = -1;              // the fighter they become (MobileTypes), fixed once chosen so they always look the same
         public List<string> Goods = new List<string>();     // goods kinds, turned into real items on trade
@@ -106,8 +106,8 @@ namespace NpcMinds
         public bool SecretKnown;                  // the player learned their secret
         public bool SecretOut;                    // the player spread it around town
         public int HushPaid;                      // times they paid the player to keep quiet
-        public int Age = -1, AgeDay = -1;         // years; day the last birthday was counted
-        public bool Estate;                       // their will was settled after death
+        public int Age = -1, AgeDay = -1, GrownDay = -1;   // years; day the last birthday was counted; day they came of age (-1 = never a child here)
+        public bool Estate, StoryPerson;          // their will was settled after death; the game's own quest/story person (never ages out of their part)
         public int ProposeDay = -1;               // last day they came to the player with a plan of their own
         public string OwnNews = "";               // news this NPC knows first-hand - made real only once they tell it
         public int OwnNewsDay = -1;
@@ -148,7 +148,7 @@ namespace NpcMinds
             "quiet and observant", "nervous and jumpy", "proud of their craft", "sarcastic and tired"
         };
 
-        static readonly string[] Goals =
+        internal static readonly string[] Goals =
         {
             "save enough gold to leave this town", "win back a lost love", "pay off a debt to a dangerous man",
             "find out who robbed their family", "earn a place in a guild", "protect their younger sibling",
@@ -327,7 +327,7 @@ namespace NpcMinds
                 Secret = Secrets[rng.Next(Secrets.Length)],
                 Disposition = rng.Next(-10, 21),
                 BuildingType = target.BuildingType ?? "",
-                Protected = target.IsProtected,
+                Protected = target.IsProtected, StoryPerson = target.Story,
                 Home = target.Place,
             };
             p.Occupation = SocietySim.PickOccupation(target, rng);
@@ -347,7 +347,7 @@ namespace NpcMinds
             for (int i = profiles.Count - 1; i >= 0 && result.Count < max; i--)
             {
                 NpcProfile o = profiles[i];
-                if (o.Key != excludeKey && o.Region == region && o.Town == town)
+                if (o.Key != excludeKey && o.Region == region && o.Town == town && !NpcPlayerCouncil.IsPlayerKey(o.Key)) // Reason: L15 - the player's council record is no townsperson.
                     result.Add(o);
             }
             return result;
@@ -357,7 +357,7 @@ namespace NpcMinds
         {
             EnsureLoaded();
             // Reason: an archived person ("|past") no longer lives in town; they must not work, court, die or be blamed there.
-            return profiles.FindAll(o => o.Region == region && o.Town == town && !o.Key.Contains("|past"));
+            return profiles.FindAll(o => o.Region == region && o.Town == town && !o.Key.Contains("|past") && !NpcPlayerCouncil.IsPlayerKey(o.Key)); // Reason: L15 - nor the player's council record.
         }
 
         public static void Retire(NpcProfile p)
@@ -402,7 +402,7 @@ namespace NpcMinds
             for (int i = 0; i < profiles.Count; i++)
             {
                 NpcProfile o = profiles[i];
-                if (o.Region == region && o.Town == town && string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase))
+                if (o.Region == region && o.Town == town && string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase) && !NpcPlayerCouncil.IsPlayerKey(o.Key))
                     return o;
             }
             return null;
@@ -440,7 +440,7 @@ namespace NpcMinds
             return p.Name + " is a " + p.Race + " " + (string.IsNullOrEmpty(p.Occupation) ? p.Role.ToLowerInvariant() : p.Occupation) +
                    " in " + p.Town +
                    (string.IsNullOrEmpty(work) ? "" : " who works at " + work) +
-                   ". Known as " + p.Personality + ", they dream to " + p.Goal + ".";
+                   ". Known as " + p.Personality + ", they dream to " + NpcWords.Third(p.Goal) + ".";
         }
 
         public static void AddMemory(NpcProfile p, string memory)

@@ -129,18 +129,24 @@ namespace NpcMinds
             foreach (Job j in Open())
             {
                 NpcProfile g = NpcProfileStore.FindByKey(j.Link.NpcKey);
-                if (g != null && g.HomeKey == building && NpcPlanDeeds.BuildingOf(g) == 0 &&
-                    g.Status != "dead" && g.Status != "away" && g.Status != "jailed" && g.Status != "exiled")
+                if (AtHome(g, building) && g.Status != "dead" && g.Status != "away" && g.Status != "jailed" && g.Status != "exiled")
                     return g;
             }
             // Reason: street folk waiting for fetched items are marked at home too, so they must be there.
             foreach (ActivePlan plan in NpcPlan.All)
             {
                 NpcProfile o = NpcProfileStore.FindByKey(plan.OwnerKey);
-                if (o != null && o.HomeKey == building && NpcPlanDeeds.BuildingOf(o) == 0 && NpcPlanFetch.OpenFor(o) != null)
+                if (AtHome(o, building) && NpcPlanFetch.OpenFor(o) != null)
                     return o;
             }
             return null;
+        }
+
+        /// <summary>True when this building is the house of somebody who is found at home (no workplace of their own).</summary>
+        internal static bool AtHome(NpcProfile g, int building)
+        {
+            // Reason: the building the player walked into is known by its door - a built house has its own.
+            return g != null && building != 0 && NpcSiteDoors.HomeDoor(g) == building && NpcPlanDeeds.BuildingOf(g) == 0;
         }
 
         /// <summary>The player tells the giver they give up: the job ends (as failed). Returns a line, or empty.</summary>

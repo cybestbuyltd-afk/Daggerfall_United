@@ -106,6 +106,15 @@ namespace NpcMinds
             marks.RemoveAll(x => x.Person != null && m.Name.StartsWith(x.Name + " ("));
         }
 
+        /// <summary>The building this person was marked at, or 0 when they are not marked at a building.</summary>
+        public static int KeyFor(string person)
+        {
+            if (string.IsNullOrEmpty(person))
+                return 0;
+            Mark m = marks.Find(x => x.Name == person || (x.Name != null && x.Name.StartsWith(person + " (")));
+            return m != null ? m.Key : 0;
+        }
+
         /// <summary>Drops every mark for this person (labels "Name" or "Name (Place)").</summary>
         public static void Forget(string person)
         {

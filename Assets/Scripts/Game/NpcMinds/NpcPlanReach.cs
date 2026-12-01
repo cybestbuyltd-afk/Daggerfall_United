@@ -170,7 +170,8 @@ namespace NpcMinds
                 NpcProfile t = NpcProfileStore.FindByName(owner.Region, owner.Town, lone ? s.Name : s.Place ?? "");
                 if (t == null || t.Key == owner.Key)
                     continue;
-                int home = t.HomeKey != 0 ? t.HomeKey : NpcPlanDeeds.BuildingOf(t);
+                // Reason: the walk to somebody's house ends at the house they live in (a built one has its own door).
+                int home = t.HomeKey != 0 ? NpcSiteDoors.HomeDoor(t) : NpcPlanDeeds.BuildingOf(t);
                 // Reason: a jailed or homeless person has no house to walk to - the errand still names them, so it
                 // ends with the real reason ("is in jail") instead of becoming a walk "around town".
                 if (home == 0 && !alone && s.Do != "errand")

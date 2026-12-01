@@ -128,7 +128,7 @@ namespace NpcMinds
         static string Role(NpcProfile p)
         {
             if (!string.IsNullOrEmpty(p.Occupation))
-                return "a " + p.Occupation + " here";
+                return NpcWords.A(p.Occupation) + " here";
             return string.IsNullOrEmpty(p.Role) ? "a local" : "a " + p.Role.ToLowerInvariant();
         }
 

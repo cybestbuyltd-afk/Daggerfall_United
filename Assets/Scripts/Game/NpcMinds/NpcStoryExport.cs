@@ -25,8 +25,8 @@ namespace NpcMinds
             List<BookChapter> book = NpcStoryBook.Chapters;
             for (int i = 0; i < book.Count; i++)
             {
-                sb.Append("CHAPTER ").Append(i + 1).Append(": ").Append(book[i].Title).Append("\r\n");
-                sb.Append(NpcTownJournal.Date(book[i].Day, true)).Append("\r\n\r\n");
+                sb.Append("CHAPTER ").Append(i + 1).Append(": ").Append(NpcDays.Title(book[i])).Append("\r\n");
+                sb.Append(NpcDays.Full(book[i].Day)).Append("\r\n\r\n");
                 Para(sb, book[i].Text);
                 sb.Append("\r\n\r\n");
             }
@@ -37,8 +37,8 @@ namespace NpcMinds
                 if (e.Day < today && !unwritten.Contains(e.Day) && book.Find(c => c.Day == e.Day) == null)
                     unwritten.Add(e.Day);
             foreach (int day in unwritten)
-                Day(sb, "NOT YET A CHAPTER - " + NpcTownJournal.Date(day, true), day);
-            Day(sb, "TODAY SO FAR - " + NpcTownJournal.Date(today, true), today);
+                Day(sb, "NOT YET A CHAPTER - " + NpcDays.Full(day), day);
+            Day(sb, "TODAY SO FAR - " + NpcDays.Full(today), today);
 
             List<SagaState> sagas = NpcWorldStore.World.Sagas;
             if (sagas.Count > 0)
@@ -72,10 +72,10 @@ namespace NpcMinds
                     int d = NpcTownJournal.Day(entry);
                     if (d != day)
                     {
-                        sb.Append("  ").Append(NpcTownJournal.Date(d, true)).Append("\r\n");
+                        sb.Append("  ").Append(NpcDays.Full(d)).Append("\r\n");
                         day = d;
                     }
-                    sb.Append("    - ").Append(NpcTownJournal.Text(entry)).Append("\r\n");
+                    sb.Append("    - ").Append(NpcDays.Untagged(NpcTownJournal.Text(entry))).Append("\r\n");
                 }
             }
 
@@ -83,7 +83,8 @@ namespace NpcMinds
             {
                 string dir = Path.Combine(NpcMindsConfig.Directory, "Stories");
                 Directory.CreateDirectory(dir);
-                string path = Path.Combine(dir, SafeName(hero) + " - story.txt");
+                // Reason: two games with the same character name wrote over each other's story.
+                string path = Path.Combine(dir, SafeName(NpcProfileStore.StoreName()) + " - story.txt");
                 File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
                 return path;
             }

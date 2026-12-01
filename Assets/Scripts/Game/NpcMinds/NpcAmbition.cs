@@ -42,7 +42,8 @@ namespace NpcMinds
         /// <summary>Reason: T3.07 - fill lasting value/fear/aim once from who they are.</summary>
         public static void SeedDrive(NpcProfile p, LifeState l)
         {
-            if (p == null || l == null)
+            // Reason: L15 - no value, fear or aim in life is made up for the player's council record.
+            if (p == null || l == null || NpcPlayerCouncil.IsPlayerKey(p.Key))
                 return;
             if (!string.IsNullOrEmpty(l.DriveAim) && !string.IsNullOrEmpty(l.DriveValue) && !string.IsNullOrEmpty(l.DriveFear))
                 return;
@@ -171,7 +172,7 @@ namespace NpcMinds
                     began++;
                 }
                 else if (ot != null)
-                    NpcWorldStore.Record(ot, p.Name + " set a lasting aim: " + aim + ".");
+                    NpcWorldStore.Record(ot, p.Name + " set a lasting aim: " + NpcWords.Third(aim) + ".");
                 aimed++;
                 if (sample.Length == 0)
                     sample = ots.Town + " " + p.Name + " " + (p.Goal ?? "");
@@ -231,7 +232,7 @@ namespace NpcMinds
             l.AimDay = day;
             var plan = new ActivePlan
             {
-                Goal = p.Goal,
+                Goal = NpcWords.Third(p.Goal), // Reason: the plan's name is read by others ("X set out to ...")
                 Source = "ambition",
                 Situation = "aim: " + aim + "; fear: " + l.DriveFear
             };
@@ -241,7 +242,7 @@ namespace NpcMinds
             NpcProfileStore.AddMemory(p, "My lasting aim is to " + aim + ". I value " + l.DriveValue +
                 " and I fear " + l.DriveFear + ".");
             if (t != null)
-                NpcWorldStore.Record(t, p.Name + " set a plan toward: " + aim + ".");
+                NpcWorldStore.Record(t, p.Name + " set a plan toward: " + NpcWords.Third(aim) + ".");
             NpcSimStore.MarkDirty();
         }
 
@@ -327,7 +328,7 @@ namespace NpcMinds
         {
             fsData data;
             int a = text.IndexOf('{'), b = text.LastIndexOf('}');
-            if (a < 0 || b <= a || !fsJsonParser.Parse(text.Substring(a, b - a + 1), out data).Succeeded || !data.IsDictionary)
+            if (a < 0 || b <= a || !NpcJsonSafe.Parse(text.Substring(a, b - a + 1), out data) || !data.IsDictionary)
                 return;
             Dictionary<string, fsData> d = data.AsDictionary;
             string job = Str(d, "occupation"), title = Str(d, "title"), path = Str(d, "path").ToLowerInvariant(),
@@ -349,12 +350,12 @@ namespace NpcMinds
                 LifeState l = NpcSimStore.Life(p);
                 l.DriveAim = p.Goal;
             }
-            string line = p.Name + " is now " + (title.Length > 0 ? title : "a " + p.Occupation) +
+            string line = p.Name + " is now " + (title.Length > 0 ? title : NpcWords.A(p.Occupation)) +
                           (string.IsNullOrEmpty(p.Guild) ? "" : " of " + p.Guild) + ".";
-            NpcWorldStore.Record(t, line + (next.Length > 0 ? " Next, " + p.Name + " hopes to " + p.Goal + "." : ""));
+            NpcWorldStore.Record(t, line + (next.Length > 0 ? " Next, " + p.Name + " hopes to " + NpcWords.Third(p.Goal) + "." : ""));
             NpcWorldStore.AddNews(p.Region, p.Town, line);
             NpcWorldStore.AddGossip(t, line, 4);
-            NpcProfileStore.AddMemory(p, "My life changed: I am now " + (title.Length > 0 ? title : "a " + p.Occupation) + ". Next I want to " + p.Goal + ".");
+            NpcProfileStore.AddMemory(p, "My life changed: I am now " + (title.Length > 0 ? title : NpcWords.A(p.Occupation)) + ". Next I want to " + NpcWords.First(p.Goal) + ".");
             NpcHandover.Dbg("H28", "ambition applied", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"job\":" + NpcHandover.Q(p.Occupation) + ",\"title\":" + NpcHandover.Q(title) + ",\"path\":" + NpcHandover.Q(path) + ",\"next\":" + NpcHandover.Q(p.Goal) + "}");
             NpcProfileStore.MarkDirty(); // Reason: ambition apply runs in Day and chord Test; defer dump.
             NpcWorldStore.MarkDirty();

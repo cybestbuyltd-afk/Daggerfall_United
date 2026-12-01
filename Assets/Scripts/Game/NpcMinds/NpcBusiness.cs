@@ -76,7 +76,9 @@ namespace NpcMinds
             if (p.ShopWorkers == null)
                 p.ShopWorkers = new List<string>();
             // Reason: customers pay the till through the town purse - closed transfer, not a boundary.
-            int sales = 4 + (rng != null ? rng.Next(8) : 4);
+            // Reason: L10 - how well the owner sells moves the day's takings a little (NpcSkillStall).
+            int sales = NpcSkillStall.Takings(p, 4 + (rng != null ? rng.Next(8) : 4), ts.Purse);
+            NpcSkillStall.Day(p, ts.Purse >= sales);
             if (ts.Purse >= sales)
             {
                 ts.Purse -= sales;

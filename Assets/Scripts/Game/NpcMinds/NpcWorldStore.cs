@@ -108,7 +108,7 @@ namespace NpcMinds
         public int KillCount;
         public List<string> FoesSlain = new List<string>();
         public int LastDailyDay = -1;            // last day the all-towns daily checks ran
-        public int LiveMinute = -1;              // game minute these files were last written at (see NpcSaveSnapshot)
+        public int LiveMinute = -1, FirstDay = -1; // game minute these files were last written at (NpcSaveSnapshot); clock day the game began on (NpcDays)
         public List<string> Framed = new List<string>();  // "Region|Town|TargetKey|day" - watch verdicts on the player's word that may yet come out as lies
         public List<string> Leads = new List<string>();   // "Region|Dungeon|treasure or foes|MobileType|count|Teller|TellerTown|day|open or found" - rumours made real
     }
@@ -118,7 +118,7 @@ namespace NpcMinds
         const int MaxGossip = 12;
         const int MaxEvents = 12;
         const int MaxDeeds = 20;
-        const int MaxJournal = 200;
+        const int MaxJournal = 320;        // per town; the journal (J) lists every line, day by day
 
         static readonly fsSerializer Serializer = ModManager._serializer;
         static WorldState world;
@@ -151,6 +151,7 @@ namespace NpcMinds
             if (world != null && loadedFor == who)
                 return;
             loadedFor = who;
+            dirty = false; // Reason: what was unsaved belonged to the world that was left, not to this one.
             world = new WorldState();
             try
             {
@@ -164,7 +165,7 @@ namespace NpcMinds
                             world = loaded;
                     }
                 }
-                ReconcileQuestRecord(world);
+                if (NpcWorldRepair.Run(world)) dirty = true;
                 // Reason: defer first dirty write so load does not freeze the street with a world serialize.
                 nextSaveAt = Time.realtimeSinceStartup + 45f;
                 if (dirty && Time.realtimeSinceStartup >= nextSaveAt)
@@ -173,40 +174,6 @@ namespace NpcMinds
             catch (Exception ex)
             {
                 Debug.LogWarning("NPC Minds world load: " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// Drop Creator-spawner fail deeds and soft-cap QuestsFailed inflated by those ends (audit R8).
-        /// </summary>
-        static void ReconcileQuestRecord(WorldState w)
-        {
-            if (w == null)
-                return;
-            int removed = 0;
-            if (w.Deeds != null)
-                removed = w.Deeds.RemoveAll(d => d != null &&
-                    (d.IndexOf("abandoned or failed the task", StringComparison.Ordinal) >= 0 ||
-                     d.IndexOf("completed the task", StringComparison.Ordinal) >= 0) &&
-                    WorldEvents.IsBackgroundQuest(d, null));
-            int realFails = 0;
-            if (w.Deeds != null)
-                foreach (string d in w.Deeds)
-                    if (d != null && d.IndexOf("abandoned or failed the task", StringComparison.Ordinal) >= 0)
-                        realFails++;
-            // Reason: Deeds only keep recent lines; use them as a floor and drop the Creator-inflated total.
-            int before = w.QuestsFailed;
-            int cap = realFails + 3;
-            if (w.QuestsFailed > cap)
-                w.QuestsFailed = cap;
-            if (removed > 0 || w.QuestsFailed != before)
-            {
-                dirty = true;
-                // #region agent log
-                NpcHandover.Dbg("H256", "quest record reconcile", "{\"removed\":" + removed +
-                    ",\"before\":" + before + ",\"after\":" + w.QuestsFailed +
-                    ",\"done\":" + w.QuestsDone + ",\"realFails\":" + realFails + "}");
-                // #endregion
             }
         }
 
@@ -256,11 +223,11 @@ namespace NpcMinds
             Save();
         }
 
-        /// <summary>Saves only if something changed since the last save (used by background events).</summary>
-        public static void SaveIfDirty()
+        /// <summary>Saves only if something changed since the last save. now = do not wait for a quiet moment.</summary>
+        public static void SaveIfDirty(bool now = false)
         {
             // Reason: world serialize hitch freeze/unfreeze while standing; keep dirty in memory longer.
-            if (!dirty || Time.realtimeSinceStartup < nextSaveAt)
+            if (!dirty || (now ? loadedFor != NpcProfileStore.StoreName() : Time.realtimeSinceStartup < nextSaveAt))
                 return;
             nextSaveAt = Time.realtimeSinceStartup + 45f;
             Save();
@@ -354,7 +321,11 @@ namespace NpcMinds
             if (t == null || string.IsNullOrEmpty(text))
                 return;
             int before = t.Journal.Count;
-            t.Journal.Add(Today() + "|" + NpcProfileStore.Clip(text, 400));
+            string line = Today() + "|" + NpcProfileStore.Clip(text, 400);
+            // Reason: the same thing was written twice on one day ("... dealt with the rats in their house themselves.").
+            if (t.Journal.LastIndexOf(line) >= Mathf.Max(0, before - 40))
+                return;
+            t.Journal.Add(line);
             NpcProfileStore.TrimList(t.Journal, MaxJournal);
             // Reason: keep the "already told" counter pointing at the same entries after old ones are trimmed.
             t.JournalSeen = Mathf.Max(0, t.JournalSeen - (before + 1 - t.Journal.Count));

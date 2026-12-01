@@ -168,7 +168,7 @@ namespace NpcMinds
                 default:
                     if (p.HasShop)
                         return "minding " + p.ShopName;
-                    return string.IsNullOrEmpty(at) ? "at work as a " + p.Occupation : "at work at " + at;
+                    return string.IsNullOrEmpty(at) ? "at work as " + NpcWords.A(p.Occupation) : "at work at " + at;
             }
         }
     }

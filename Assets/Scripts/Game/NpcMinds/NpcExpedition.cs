@@ -22,6 +22,13 @@ namespace NpcMinds
                 return false;
             LifeState l = NpcSimStore.Life(p);
             int packed = Prepare(p, ts, l, rng, folk);
+            int days = 2 + rng.Next(0, 4) + (packed < SupplyMeals ? 1 : 0);
+            // Reason: the leader's place and day to come home are set BEFORE a friend joins - the friend is given the
+            // same ones. They used to be set after, so every companion left for nowhere with no day to return and
+            // stayed "away" for good (22 of 102 adults in one old town).
+            p.Status = "away";
+            p.AwayPlace = dungeon;
+            p.StatusUntilDay = day + days;
             NpcBonds.Companion(p, folk, day, rng);
             string with = "";
             if (!string.IsNullOrEmpty(l.AdventureWith))
@@ -30,10 +37,6 @@ namespace NpcMinds
                 if (mate != null)
                     with = mate.Name;
             }
-            int days = 2 + rng.Next(0, 4) + (packed < SupplyMeals ? 1 : 0);
-            p.Status = "away";
-            p.AwayPlace = dungeon;
-            p.StatusUntilDay = day + days;
             l.TripGoods = packed;
             string text = p.Name + " set out for " + dungeon + " with " + packed + " meals packed" +
                           (with.Length > 0 ? ", and " + with + " at their side" : "") + ".";
@@ -47,6 +50,19 @@ namespace NpcMinds
             NpcHandover.Dbg("H229", "expedition start", "{\"who\":" + NpcHandover.Q(p.Name) +
                 ",\"where\":" + NpcHandover.Q(dungeon) + ",\"supplies\":" + packed +
                 ",\"with\":" + NpcHandover.Q(with) + ",\"days\":" + days + "}");
+            return true;
+        }
+
+        /// <summary>EndTerm for someone with no day set (always true, EndTerm's answer). A companion of an old expedition
+        /// who was sent off with no place and no day to come back comes home now - that much is true: they were away.</summary>
+        public static bool Strayed(NpcProfile p, TownState t)
+        {
+            if (p.Status != "away" || p.StatusUntilDay >= 0 || !string.IsNullOrEmpty(p.AwayPlace))
+                return true;
+            NpcSimStore.Life(p).AdventureWith = "";
+            SocietySim.SetHome(p, t, "", null);
+            NpcProfileStore.AddMemory(p, "I am home again after a long time away.");
+            NpcWorldStore.Record(t, p.Name + " came home after a long time away.");
             return true;
         }
 
@@ -104,7 +120,7 @@ namespace NpcMinds
             double chance = 0.0;
             if (p.Occupation == "adventurer")
                 chance = 0.12;
-            else if (p.Skill >= 40)
+            else if (p.Skill >= 40 || NpcSkillTrail.Drawn(p))
                 chance = 0.04;
             if (p.Gold < 15 && p.Skill >= 20)
                 chance += 0.05;
@@ -126,6 +142,9 @@ namespace NpcMinds
             string encounter = Encounter(t, rng);
             if (encounter.Length > 0)
                 roll -= 15;
+            // Reason: D21 - what they know of the way and of fighting counts; "plain" is the same trip without it.
+            int plain = roll;
+            roll += NpcSkillTrail.Odds(p, encounter.Length > 0);
             string text;
             if (roll >= 70)
             {
@@ -170,6 +189,7 @@ namespace NpcMinds
                 NpcNeeds.FromAdventure(p, place, true, rng);
                 NpcReputation.Adventure(p, t, place, false);
             }
+            NpcSkillTrail.Came(p, place, encounter, roll, plain);
             p.AwayPlace = "";
             NpcBonds.Back(p, folk, place, roll >= 70);
             NpcLedger.Record("expedition", roll >= 40 ? "completed" : "failed", p.Key, p.Name, t.Region, t.Town,
@@ -237,18 +257,21 @@ namespace NpcMinds
             // Reason: bypass Wants chance for the test - pack and leave for a fixed place.
             string dungeon = "Privateer's Hold";
             int packed = Prepare(p, ts, l, rng, folk);
-            NpcBonds.Companion(p, folk, day, rng);
             p.Status = "away";
             p.AwayPlace = dungeon;
             p.StatusUntilDay = day;
+            NpcBonds.Companion(p, folk, day, rng);
+            // Reason: a friend who came along must have the same place and day to come home, or they never do.
+            NpcProfile mate = string.IsNullOrEmpty(l.AdventureWith) ? null : NpcProfileStore.FindByKey(l.AdventureWith);
+            bool party = mate == null || (mate.Status == "away" && mate.AwayPlace == dungeon && mate.StatusUntilDay == day);
             l.TripGoods = packed;
             Resolve(p, t, folk, rng, budget);
-            bool ok = packed > 0 && (p.Status == "home" || p.Status == "injured" || p.Status == "dead");
+            bool ok = party && packed > 0 && (p.Status == "home" || p.Status == "injured" || p.Status == "dead");
             NpcHandover.Dbg("H229", "expedition test", "{\"who\":" + NpcHandover.Q(p.Name) +
                 ",\"supplies\":" + packed + ",\"status\":" + NpcHandover.Q(p.Status) +
                 ",\"gold\":" + p.Gold + ",\"ok\":" + NpcHandover.B(ok) + "}");
             return "who=" + p.Name + " supplies=" + packed + " status=" + p.Status +
-                   " gold=" + p.Gold + " ok=" + ok;
+                   " gold=" + p.Gold + " party=" + party + " ok=" + ok;
         }
     }
 }

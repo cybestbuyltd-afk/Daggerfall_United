@@ -16,19 +16,33 @@ namespace NpcMinds
         public static void SetWorld(string id)
         {
             id = id ?? "";
+            bool wasBetween = betweenWorlds;
+            betweenWorlds = false;
             if (id == (WorldId ?? ""))
                 return;
-            // Reason: before any game runs (title screen) the player is DFU's test name "Nameless", and saving here
-            // wrote an empty world file for that name on every launch (367 "Nameless-*.json" files).
-            bool titleScreen = GameManager.HasInstance && GameManager.Instance.StateManager != null &&
-                               !GameManager.Instance.StateManager.GameInProgress && PlayerName() == "Nameless";
-            if (!titleScreen)
+            // Reason: only what memory really holds for the world being left is written, and only if it changed.
+            // Saving always wrote an empty file under whatever name the player had at that moment - "Nameless"
+            // before a game runs and while one loads (hundreds of "Nameless-*.json" files), or the bare character
+            // name between a load's start and its end.
+            if (!wasBetween)
             {
-                if (profiles != null)
+                if (profiles != null && dirty && loadedFor == StoreName())
                     Save();
-                NpcWorldStore.Save();
+                NpcWorldStore.SaveIfDirty(true);
             }
             WorldId = id;
+        }
+
+        static bool betweenWorlds;
+
+        /// <summary>
+        /// A save is being loaded: the world being left is written, and until the save names its own world nothing
+        /// that happens is kept. Reason: the game fires arrivals and the like while it loads; they belong to no world.
+        /// </summary>
+        public static void LeaveForLoad()
+        {
+            SetWorld("");
+            betweenWorlds = true;
         }
 
         /// <summary>The file key for this playthrough: the character's name, plus the world id when there is one.</summary>

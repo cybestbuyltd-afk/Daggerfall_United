@@ -23,6 +23,9 @@ namespace NpcMinds
                 Learn(a, b, c.Topic, 55, true);
             if (b != null)
                 Learn(b, a, c.Topic, 55, true);
+            // Reason: D21 - the talk itself is practice at speech, and a skill may pass from one to the other.
+            if (a != null && b != null)
+                NpcSkillTalk.OnChat(a, b);
             if (c.Listeners != null)
                 foreach (string k in c.Listeners)
                 {
@@ -85,7 +88,8 @@ namespace NpcMinds
                 if (listener.Spouse == source.Name || NpcFamily.IsKin(listener, source))
                     trust += 25;
                 LifeState sl = NpcSimStore.Life(source);
-                trust += sl.Honesty / 5;
+                // Reason: D21 - a practised talker is believed a little more readily (up to +10).
+                trust += sl.Honesty / 5 + NpcSkills.Level(source, "speak") / 10;
                 if (NpcOfficial.Conduct(source) == NpcOfficial.Corrupt)
                     trust -= 20;
             }

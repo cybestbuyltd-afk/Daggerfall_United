@@ -162,6 +162,7 @@ namespace NpcMinds
         {
             if (!Active || injectedInto != tw)
                 return;
+            OwnName(tw);
             RefreshHint();
             if (DaggerfallUI.UIManager.TopWindow != tw)
             {
@@ -364,6 +365,17 @@ namespace NpcMinds
                 Debug.LogWarning("NPC Minds tab texture: " + ex.Message);
                 return null;
             }
+        }
+
+        /// <summary>Reason: to the game a picture body is a stock flat and it heads the talk with a name it rolled;
+        /// the person has their own (Request M).</summary>
+        static void OwnName(DaggerfallTalkWindow tw)
+        {
+            TalkManager tm = GameManager.Instance.TalkManager;
+            NpcProfile own = tm != null && tm.CurrentNPCType == TalkManager.NPCType.Static ? NpcBody.ProfileOf(tm.StaticNPC) : null;
+            TextLabel label = own != null ? Get<TextLabel>(tw, "labelNameNPC") : null;
+            if (label != null && label.Text != own.Name)
+                label.Text = own.Name;
         }
 
         static T Get<T>(DaggerfallTalkWindow tw, string field) where T : class

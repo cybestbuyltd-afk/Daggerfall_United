@@ -178,7 +178,7 @@ namespace NpcMinds
                 return null;
             GameObject go = spawned[0];
             go.name = "NpcMinds Ally";
-            NpcBrawlerLook.MatchGender(go, type, new NpcProfile { Gender = parts.Length > 2 ? parts[2] : "Male" });
+            NpcBrawlerLook.MatchGender(go, type, (parts.Length > 3 ? NpcProfileStore.FindByKey(parts[3]) : null) ?? new NpcProfile { Gender = parts.Length > 2 ? parts[2] : "Male" });
             KeepOutOfSaves(go);
             string name = parts[0];
             string key = parts.Length > 3 ? parts[3] : "";

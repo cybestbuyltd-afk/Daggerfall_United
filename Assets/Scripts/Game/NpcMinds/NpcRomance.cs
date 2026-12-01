@@ -91,8 +91,8 @@ namespace NpcMinds
         static string BecomePartners(NpcProfile p)
         {
             WorldState w = NpcWorldStore.World;
-            NpcProfile old = string.IsNullOrEmpty(w.PartnerKey) || w.PartnerKey == p.Key ? null : NpcProfileStore.FindByKey(w.PartnerKey);
-            if (old != null && old.Bond == Partner && old.Status != "dead")
+            NpcProfile old = Taken(p);
+            if (old != null)
                 return "(You already share a home with " + old.Name + ".)";
             if (p.Bond == "")
                 Jealousy(p, NpcWorldStore.Town(p.Region, p.Town));
@@ -104,6 +104,16 @@ namespace NpcMinds
             if (!EnsureHome(p))
                 return "(" + p.Name + " is now your partner. Ask again in " + p.Town + " to be shown " + Her(p) + " home.)";
             return "(" + p.Name + " is now your partner. " + ShareHome(p) + ")";
+        }
+
+        /// <summary>The one the player already lives with, when that is not this person; null when the player is free.</summary>
+        internal static NpcProfile Taken(NpcProfile p)
+        {
+            WorldState w = NpcWorldStore.World;
+            NpcProfile old = string.IsNullOrEmpty(w.PartnerKey) || (p != null && w.PartnerKey == p.Key) ? null : NpcProfileStore.FindByKey(w.PartnerKey);
+            // Reason: the one the player married is still the one they live with - only "partner" counted, so
+            // the player could take a second partner beside a wife or husband.
+            return old != null && (old.Bond == Partner || old.Bond == NpcPartnerLife.Spouse) && old.Status != "dead" ? old : null;
         }
 
         static string BreakUp(NpcProfile p)
@@ -149,7 +159,7 @@ namespace NpcMinds
             // Reason: house NPCs already live somewhere real; their key is region|town|buildingKey|hash - take it only if there is room.
             string[] parts = p.Key.Split('|');
             int key;
-            if (parts.Length == 4 && int.TryParse(parts[2], out key) && key != 0 && IsHouse(dir, key) &&
+            if (parts.Length == 4 && int.TryParse(parts[2], out key) && key != 0 && IsHouse(dir, key) && !NpcSiteDoors.IsSiteKey(key) &&
                 NpcHomes.Occupants(folk, key) < NpcHomes.Cap)
             {
                 NpcHomes.Take(p, key);
@@ -175,19 +185,34 @@ namespace NpcMinds
         }
 
         /// <summary>Makes the partner's house the player's home in this region (unlocked, restful, saved with the game).</summary>
-        static string ShareHome(NpcProfile p)
+        internal static string ShareHome(NpcProfile p)
         {
             GameManager gm = GameManager.Instance;
             int region = gm.PlayerGPS.CurrentRegionIndex;
             BuildingDirectory dir = gm.StreamingWorld.GetCurrentBuildingDirectory();
+            // Reason: someone living in a house the town built carries the key of the plan that house borrowed.
+            // By that key the player was given the house the plan came from - another family's home - under the
+            // built house's name. The home that is shared is the one they live in, by its own door.
+            int key = NpcSiteDoors.HomeDoor(p);
+            Project site = NpcSiteDoors.IsSiteKey(key) ? NpcSiteDoors.BuiltOn(p, p.HomeKey, true) : null;
             BuildingSummary house;
-            if (region < 0 || dir == null || !dir.GetBuildingSummary(p.HomeKey, out house))
+            if (region < 0 || dir == null)
                 return p.HomeName + " is marked on your map.";
-            if (DaggerfallWorkshop.Game.Banking.DaggerfallBankManager.Houses[region].buildingKey > 0 && DaggerfallWorkshop.Game.Banking.DaggerfallBankManager.Houses[region].buildingKey != p.HomeKey)
+            if (site != null && !dir.GetBuildingSummary(key, out house))
+                NpcSiteDoors.Mark(site);
+            if (!dir.GetBuildingSummary(key, out house))
+                return site != null ? p.HomeName + " is not ready to be your home yet - ask again later." : p.HomeName + " is marked on your map.";
+            DaggerfallWorkshop.Game.Serialization.HouseData_v1 mine = DaggerfallWorkshop.Game.Banking.DaggerfallBankManager.Houses[region];
+            if (mine != null && mine.buildingKey > 0 && mine.buildingKey != key)
                 return "You already own a house in this region, so " + p.HomeName + " stays " + Her(p) + "s - it is marked on your map.";
             DaggerfallWorkshop.Game.Banking.DaggerfallBankManager.AllocateHouseToPlayer(house, region);
-            NpcSharedHome.Lent(p, region, p.HomeKey);
-            gm.PlayerGPS.DiscoverBuilding(p.HomeKey, p.HomeName);
+            NpcSharedHome.Lent(p, region, key);
+            // Reason: the game writes "<player>'s residence" on the house it hands over; the map carries the name
+            // the household goes by - a built house's own name at its own door.
+            if (site == null)
+                NpcHouseName.Publish(p.HomeKey, true);
+            else if (!string.IsNullOrEmpty(site.Name))
+                gm.PlayerGPS.DiscoverBuilding(key, site.Name);
             return p.HomeName + " is your home now too - marked on your map.";
         }
 
@@ -234,12 +259,12 @@ namespace NpcMinds
             if (!NpcMindsConfig.Settings.AllowRomance)
                 return;
             if (p.Bond == Sweetheart)
-                sb.Append("You and the player are sweethearts (since day ").Append(p.BondSinceDay).Append("). You care for them and show it.\n");
+                sb.Append("You and the player are sweethearts (since ").Append(NpcDays.Date(p.BondSinceDay)).Append("). You care for them and show it.\n");
             else if (p.Bond == Partner)
                 sb.Append("The player is your partner; you share your home (").Append(string.IsNullOrEmpty(p.HomeName) ? "your house" : p.HomeName)
                   .Append(") and your life. You love them and show it.\n");
             else if (p.Bond == NpcPartnerLife.Spouse)
-                sb.Append("The player is your husband or wife, wed since day ").Append(p.BondSinceDay).Append("; you share ")
+                sb.Append("The player is your husband or wife, wed since ").Append(NpcDays.Date(p.BondSinceDay)).Append("; you share ")
                   .Append(string.IsNullOrEmpty(p.HomeName) ? "your house" : p.HomeName).Append(" and your whole life.\n");
             if (!IsBonded(p))
             {

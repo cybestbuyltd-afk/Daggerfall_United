@@ -25,6 +25,8 @@ namespace NpcMinds
         public string BuildingType = "";
         public bool IsProtected;      // quest, story (individual faction), service provider, child or guard
         public bool IsStaff;          // works in this shop/tavern/guild (a tavern guest is not staff)
+        public bool Story;            // a quest person or one of the game's named individuals
+        public bool Body;             // a picture NPC Minds put up for this person (not a flat of the game's layout)
         public bool CanLeavePost = true;  // may leave for a while to act with the player (never quest/story people or children)
         public string LegacyKey;      // older key of the same person, for profiles saved before the key changed
 
@@ -73,21 +75,44 @@ namespace NpcMinds
             t.Gender = data.gender.ToString();
             t.Race = RaceName(data.race);
             t.IsStaff = IsStaffOf(data.factionID, t.BuildingType);
-            t.Role = npc.IsChildNPC ? "Child" : RoleFromFaction(data.factionID, t.IsStaff);
             t.Key = KeyOf(t, npc);
+            t.Story = IsStory(npc);
+            // Reason: a child's picture stands for a child only until that person comes of age (Request M).
+            bool child = npc.IsChildNPC && !NpcLifeStage.GrownKey(t.Key);
+            t.Role = child ? "Child" : RoleFromFaction(data.factionID, t.IsStaff);
             if (data.hash == 0)
                 t.LegacyKey = t.Region + "|" + t.Town + "|" + data.buildingKey + "|0";
-            t.IsProtected = npc.IsChildNPC || IsQuestNpc(npc) || IsIndividual(data.factionID) || t.IsStaff;
+            t.IsProtected = child || t.Story || t.IsStaff;
             // Reason: staff may step away from their post for a plan (their service waits until they return);
             // quest and main-story people never do.
-            t.CanLeavePost = !(npc.IsChildNPC || IsQuestNpc(npc) || IsIndividual(data.factionID));
+            t.CanLeavePost = !(child || t.Story);
+            // Reason: a picture NPC Minds put up for one of its own people is that person, wherever it stands.
+            NpcProfile own = NpcBody.ProfileOf(npc);
+            if (own != null)
+            {
+                bool young = NpcLifeStage.IsChild(own);
+                t.Key = own.Key;
+                t.LegacyKey = null;
+                t.Name = own.Name;
+                t.Town = own.Town;
+                t.Region = own.Region;
+                t.Race = own.Race;
+                t.Gender = own.Gender;
+                t.Body = true;
+                t.Story = own.StoryPerson;
+                t.IsStaff = own.WorkKey != 0 && own.WorkKey == NpcPartnerBody.CurrentBuilding();
+                t.IsProtected = own.Protected;
+                t.Role = young ? "Child" : string.IsNullOrEmpty(own.Role) ? "Townsperson" : own.Role;
+                t.CanLeavePost = !(young || own.StoryPerson);
+            }
             return t;
         }
 
         /// <summary>Key of a static NPC in the currently loaded scene (used to hide absent residents).</summary>
         public static string KeyOf(StaticNPC npc)
         {
-            return KeyOf(BaseTarget(), npc);
+            NpcProfile own = NpcBody.ProfileOf(npc);
+            return own != null ? own.Key : KeyOf(BaseTarget(), npc);
         }
 
         // Reason: several NPCs in one building can have hash 0; without the name seed they all shared one profile.
@@ -110,6 +135,12 @@ namespace NpcMinds
             FactionFile.FactionData fd;
             return factionId != 0 && GameManager.Instance.PlayerEntity.FactionData.GetFactionData(factionId, out fd) &&
                    fd.sgroup == (int)FactionFile.SocialGroups.Merchants;
+        }
+
+        /// <summary>A quest person or one of the game's named individuals: their part in the story never changes.</summary>
+        public static bool IsStory(StaticNPC npc)
+        {
+            return IsQuestNpc(npc) || IsIndividual(npc.Data.factionID);
         }
 
         public static bool IsQuestNpc(StaticNPC npc)

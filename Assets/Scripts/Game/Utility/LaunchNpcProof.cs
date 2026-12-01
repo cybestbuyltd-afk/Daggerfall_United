@@ -39,6 +39,7 @@ namespace DaggerfallWorkshop.Game.Utility
                         SceneControl.HasLaunchArg("-npcproof3") ? 3 : 0;
             if (stage == 0)
                 return;
+            UnattendedRun.Allow(SaveName);   // Reason: the one save this test writes and removes itself
             GameObject go = new GameObject("NPC Proof");
             DontDestroyOnLoad(go);
             go.AddComponent<LaunchNpcProof>().stage = stage;

@@ -18,7 +18,9 @@ namespace NpcMinds
 
     public static class NpcStoryLog
     {
-        const int MaxLog = 900, TalkLines = 6;
+        // Reason: the journal's Day by Day chapter reads the hours, deeds and conversations from this log - 900 lines
+        // held little more than a week of a busy game.
+        const int MaxLog = 2400, TalkLines = 6;
 
         static List<string> Log
         {

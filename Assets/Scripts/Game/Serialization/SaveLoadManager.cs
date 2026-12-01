@@ -320,6 +320,10 @@ namespace DaggerfallWorkshop.Game.Serialization
             if (!enumeratedSaveFolders.ContainsKey(key))
                 return;
 
+            // Reason: a game started with a test switch never deletes a player's save (see UnattendedRun)
+            if (!DaggerfallWorkshop.Game.Utility.UnattendedRun.MayChange(GetSaveInfo(key).saveName, "deleting save"))
+                return;
+
             // For safety only delete known save files - do not perform a recursive delete
             // This way we don't blow up folder if user has placed something custom inside
             string path = GetSaveFolder(key);
@@ -379,6 +383,10 @@ namespace DaggerfallWorkshop.Game.Serialization
 
             // Do nothing if load in progress
             if (LoadInProgress)
+                return;
+
+            // Reason: a game started with a test switch never writes a player's save (see UnattendedRun)
+            if (!DaggerfallWorkshop.Game.Utility.UnattendedRun.MayChange(saveName, "saving"))
                 return;
 
             // Save game
@@ -524,6 +532,10 @@ namespace DaggerfallWorkshop.Game.Serialization
 
             // Get save info
             SaveInfo_v1 saveInfo = GetSaveInfo(key);
+
+            // Reason: a game started with a test switch never renames a player's save (see UnattendedRun)
+            if (!DaggerfallWorkshop.Game.Utility.UnattendedRun.MayChange(saveInfo.saveName, "renaming save"))
+                return;
 
             // Write save info only if save name has been modified
             if (newSaveName != saveInfo.saveName)

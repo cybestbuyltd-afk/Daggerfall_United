@@ -27,7 +27,8 @@ namespace NpcMinds
         /// <summary>Gives profiles saved with placeholder traits a seeded trait instead (stable per NPC).</summary>
         public static void Repair(NpcProfile p)
         {
-            if (p == null)
+            // Reason: L15 - the player's council record has no character, dream or secret; none is rolled for it.
+            if (p == null || NpcPlayerCouncil.IsPlayerKey(p.Key))
                 return;
             var rng = new System.Random((p.Key ?? p.Name ?? "").GetHashCode());
             bool fixedOne = false;

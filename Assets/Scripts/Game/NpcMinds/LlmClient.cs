@@ -136,7 +136,9 @@ namespace NpcMinds
                 if (i > 0)
                     sb.Append(',');
                 sb.Append("{\"role\":").Append(Quote(messages[i][0]));
-                sb.Append(",\"content\":").Append(Quote(messages[i][1])).Append('}');
+                // Reason: what an NPC is told carries stored lines tagged with the clock day ("Day 364: ..."); they
+                // must hear "Yesterday: ...", or they speak of day numbers the player never sees.
+                sb.Append(",\"content\":").Append(Quote(messages[i][0] == "system" ? NpcDays.Told(messages[i][1]) : messages[i][1])).Append('}');
             }
             sb.Append("]}");
             return sb.ToString();

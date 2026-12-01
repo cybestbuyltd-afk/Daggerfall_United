@@ -83,7 +83,7 @@ namespace NpcMinds
                 if (kid == null)
                     continue;
                 NpcProfile parent = folk.Find(x => x != null && x.HomeKey != 0 && x.Occupation != "child" &&
-                    NpcFamily.IsChildOf(kid, x) && NpcHomes.Occupants(folk, x.HomeKey) < NpcHomes.Cap);
+                    NpcFamily.IsChildOf(kid, x) && NpcHomes.Housemates(folk, x) < NpcHomes.Cap);
                 if (parent == null)
                     continue;
                 n++;
@@ -129,7 +129,7 @@ namespace NpcMinds
                     continue;
                 NpcProfile host = folk.Find(x => x != null && x.HomeKey != 0 && !string.IsNullOrEmpty(x.Spouse) &&
                     x.Occupation != "child" && (x.Status == "home" || x.Status == "injured") &&
-                    NpcHomes.Occupants(folk, x.HomeKey) < NpcHomes.Cap);
+                    NpcHomes.Housemates(folk, x) < NpcHomes.Cap);
                 if (host == null)
                     continue;
                 NpcProfile spouse = folk.Find(x => x != null && x.Name == host.Spouse && x.Occupation != "child");

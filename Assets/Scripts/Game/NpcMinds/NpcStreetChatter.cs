@@ -221,7 +221,7 @@ namespace NpcMinds
             int start = (text ?? "").IndexOf('{');
             int end = (text ?? "").LastIndexOf('}');
             FullSerializer.fsData data;
-            if (start < 0 || end <= start || !FullSerializer.fsJsonParser.Parse(text.Substring(start, end - start + 1), out data).Succeeded || !data.IsDictionary)
+            if (start < 0 || end <= start || !NpcJsonSafe.Parse(text.Substring(start, end - start + 1), out data) || !data.IsDictionary)
                 return;
             FullSerializer.fsData list;
             if (!data.AsDictionary.TryGetValue("lines", out list) || !list.IsList)

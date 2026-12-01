@@ -14,9 +14,9 @@ namespace NpcMinds
               .Append("Voters favour honesty, deeds and standing over gold; a term lasts about a year, ")
               .Append("and corruption can force an early election.\n");
             if (ts.ElectedDay >= 0)
-                sb.Append("The last council election was on day ").Append(ts.ElectedDay).Append(".\n");
+                sb.Append("The last council election was ").Append(NpcDays.Spoken(ts.ElectedDay)).Append(".\n");
             if (ts.NextElectionDay >= 0)
-                sb.Append("The next council election is due on day ").Append(ts.NextElectionDay).Append(".\n");
+                sb.Append("The next council election is due ").Append(NpcDays.Spoken(ts.NextElectionDay)).Append(".\n");
             if (ts.Council.Count == 0)
             {
                 sb.Append("No councillors sit yet - the election has not seated anyone.\n");
@@ -42,8 +42,8 @@ namespace NpcMinds
                   .Append(" each day from ").Append(NpcHallSession.OpenHour).Append(":00 to ")
                   .Append(NpcHallSession.CloseHour).Append(":00; townsfolk may bring proposals there.\n");
             if (ts.PlayerStandDay >= 0)
-                sb.Append("The stranger filed to stand for the next election (day ")
-                  .Append(ts.NextElectionDay).Append(") promising ").Append(ts.PlayerPlatform).Append(".\n");
+                sb.Append("The stranger filed to stand for the next election (")
+                  .Append(NpcDays.Spoken(ts.NextElectionDay)).Append(") promising ").Append(ts.PlayerPlatform).Append(".\n");
             if (ts.Council.Exists(NpcPlayerCouncil.IsPlayerKey))
                 sb.Append(NpcPlayerCouncil.PlayerName()).Append(" sits on the council of ").Append(p.Town).Append(".\n");
             // Reason: finished works the council really built - talk must not invent halls that are not done.

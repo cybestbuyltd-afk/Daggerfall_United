@@ -162,7 +162,15 @@ namespace NpcMinds
         public static bool IsBackgroundQuest(string title, string questName)
         {
             return HasCreator(title) || HasCreator(questName) || IsMicroQuestNoise(title) ||
-                   IsMicroQuestNoise(questName);
+                   IsMicroQuestNoise(questName) || IsGameScript(title, questName);
+        }
+
+        // Reason: a new game began with the deed "abandoned or failed the task 'Tutorial'" and one failed quest on
+        // the stranger's record - the game's own start-up scripts ("_TUTOR__", "_BRISIEN") end by themselves.
+        static bool IsGameScript(string title, string questName)
+        {
+            return (!string.IsNullOrEmpty(questName) && questName[0] == '_') ||
+                   (!string.IsNullOrEmpty(title) && title.IndexOf("the task 'Tutorial'", StringComparison.Ordinal) >= 0);
         }
 
         static bool HasCreator(string s)
@@ -393,6 +401,8 @@ namespace NpcMinds
                     return true;
                 default:
                     l.Xp += 2;
+                    // Reason: D21 - working late is practice at the trade like any day's work.
+                    NpcSkills.Practice(a, l);
                     l.Energy = Mathf.Max(0, l.Energy - 15);
                     return true;
             }

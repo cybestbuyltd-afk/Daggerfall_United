@@ -330,7 +330,7 @@ namespace NpcMinds
         /// <summary>One line for Bio and journal views ("E12 day 40: completed - drive the bandits off").</summary>
         public static string Line(LedgerEvent e)
         {
-            return "E" + e.Id + " day " + e.Day + ": " + e.Kind + " " + e.Stage + " - " + e.Attempt +
+            return "E" + e.Id + " " + NpcDays.Label(e.Day) + ": " + e.Kind + " " + e.Stage + " - " + e.Attempt +
                    (e.Result.Length > 0 ? " (" + NpcProfileStore.Clip(e.Result, 80) + ")" : "") + (e.Offscreen ? " [away]" : "");
         }
 

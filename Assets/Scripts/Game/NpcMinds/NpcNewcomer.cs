@@ -90,13 +90,13 @@ namespace NpcMinds
                 if (p.Goods == null) p.Goods = new List<string>();
                 if (p.Goods.Count == 0) p.Goods.Add(job == "smith" ? "weapon" : "ware");
                 NpcProfileStore.AddMemory(p, "I opened " + p.ShopName + " as I came to do.");
-                NpcWorldStore.AddEvent(t, p.Name + " opened " + p.ShopName + " after arriving as a " + job + ".");
+                NpcWorldStore.AddEvent(t, p.Name + " opened " + p.ShopName + " after arriving as " + NpcWords.A(job) + ".");
                 return true;
             }
             // Labourer / cook without shop: still "doing" their trade.
             if (job.Length > 0)
             {
-                NpcProfileStore.AddMemory(p, "I work as a " + job + " in " + t.Town + ".");
+                NpcProfileStore.AddMemory(p, "I work as " + NpcWords.A(job) + " in " + t.Town + ".");
                 return true;
             }
             return false;

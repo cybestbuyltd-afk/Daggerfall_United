@@ -238,7 +238,8 @@ namespace NpcMinds
                     l.Escort = "";
                 int risk = RobPercent + (l.Caution < 30 ? 6 : 0) + NpcPublicWorks.RobBonus(NpcSimStore.Town(p.Region, p.Town));
                 int chance = NpcKnowHow.RobPercent(risk, l);
-                bool robbed = rng.Next(100) < chance;
+                // Reason: D21 - robbers who come may be fought off by a trader or guard who can fight.
+                bool robbed = NpcSkillFight.Road(p, guard, where, rng.Next(100), chance);
                 NpcKnowHow.Lived(l, "trade", where, !robbed);
                 if (guard != null)
                     Escorted(guard, p, robbed, where);
@@ -260,7 +261,7 @@ namespace NpcMinds
                 if (sold > 0)
                     NpcRegionRel.OnTradeDeliver(p.Region, p.Town, destRegion, where);
                 // Reason: coin from another town's buyers - it enters this town from outside, like exported food.
-                int earned = sold * SellEach * (1 + Mathf.Min(2, l.Xp / 40));
+                int earned = NpcSkills.Scale(p, l, "trade", sold * SellEach * (1 + Mathf.Min(2, l.Xp / 40)));
                 p.Gold += earned;
                 if (robbed)
                 {
@@ -330,6 +331,7 @@ namespace NpcMinds
         {
             LifeState lg = NpcSimStore.Life(g);
             NpcKnowHow.Lived(lg, "escort", where, !robbed);
+            NpcSkillFight.Escort(g, trader, where, robbed);
             if (robbed)
             {
                 NpcTraits.Shape(g, "caution", 2, "bandits on the road to " + where + " were too many for one guard");

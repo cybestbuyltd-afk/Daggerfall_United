@@ -55,11 +55,14 @@ namespace NpcMinds
             // Reason: a font missing from this PC falls back to the next name; the symbol font supplies the check marks.
             body = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Palatino Linotype", "Book Antiqua", "Cambria", "Segoe UI Symbol", "Arial" }, 19);
             heading = Font.CreateDynamicFontFromOSFont(new[] { "Palatino Linotype", "Book Antiqua", "Constantia", "Georgia", "Segoe UI Symbol", "Arial" }, 24);
-            icons = new Texture2D[NpcJournalIcons.Png.Length];
+            // Reason: the icon sheet was drawn for the first eight chapters; "Day by Day" brings its own.
+            var png = new List<string>(NpcJournalIcons.Png);
+            png.Insert((int)JCat.Days, NpcJournalIconDays.Png);
+            icons = new Texture2D[png.Count];
             for (int i = 0; i < icons.Length; i++)
             {
                 var t = new Texture2D(2, 2, TextureFormat.RGBA32, true);
-                ImageConversion.LoadImage(t, System.Convert.FromBase64String(NpcJournalIcons.Png[i]));
+                ImageConversion.LoadImage(t, System.Convert.FromBase64String(png[i]));
                 t.filterMode = FilterMode.Trilinear;
                 t.wrapMode = TextureWrapMode.Clamp;
                 icons[i] = t;
@@ -124,7 +127,9 @@ namespace NpcMinds
             float h;
             if (heights.TryGetValue(key, out h))
                 return h;
-            if (heights.Count > 4000)
+            // Reason: a chapter of two thousand events measures three texts a row; a smaller cache emptied itself
+            // half way and the whole chapter was measured again each time the book opened.
+            if (heights.Count > 16000)
                 heights.Clear();
             h = Style(f, Ink).CalcHeight(new GUIContent(text), width);
             heights[key] = h;
@@ -134,6 +139,42 @@ namespace NpcMinds
         public static float Width(string text, JFont f)
         {
             return Style(f, Ink).CalcSize(new GUIContent(text)).x;
+        }
+
+        static readonly Dictionary<string, string> fits = new Dictionary<string, string>();
+
+        /// <summary>
+        /// The text cut to at most this many lines at this width, ending in "..." when it was cut (at a word where
+        /// it can). Reason: a list row that grows with its text shows four rows a page; rows of a known height
+        /// show many, and the whole text is one click away.
+        /// </summary>
+        public static string Fit(string text, JFont f, float width, int lines)
+        {
+            if (string.IsNullOrEmpty(text) || width <= 0f)
+                return text ?? "";
+            GUIStyle style = Style(f, Ink);
+            // Reason: the height of N lines is measured on N real lines - N times one line's height came out
+            // too small, and a two-line title was cut to one.
+            float max = Height(lines <= 1 ? "Ag" : lines == 2 ? "Ag\nAg" : "Ag\nAg\nAg", f, 10000f) + 1f;
+            if (Height(text, f, width) <= max)
+                return text;
+            string key = (int)f + "|" + Size(f) + "|" + (int)width + "|" + lines + "|" + text;
+            string cut;
+            if (fits.TryGetValue(key, out cut))
+                return cut;
+            if (fits.Count > 8000)
+                fits.Clear();
+            int lo = 1, hi = text.Length - 1;
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (style.CalcHeight(new GUIContent(text.Substring(0, mid).TrimEnd() + "..."), width) <= max) lo = mid;
+                else hi = mid - 1;
+            }
+            int space = text.LastIndexOf(' ', lo);
+            cut = text.Substring(0, space > lo * 2 / 3 ? space : lo).TrimEnd(' ', ',', ';', ':', '-') + "...";
+            fits[key] = cut;
+            return cut;
         }
 
         /// <summary>Starts a clipped area; drawing stays in screen coordinates.</summary>

@@ -188,8 +188,8 @@ namespace NpcMinds
             {
                 if (p.Key == first.Key) continue;
                 others.Add(p);
-                // Reason: OT-A3 - same-HomeKey kin preferred for home talks over distant kin.
-                if (place == Home && first.HomeKey != 0 && p.HomeKey == first.HomeKey && NpcFamily.IsKin(first, p))
+                // Reason: kin under one roof are preferred for a talk at home. The copied plan's key is not the roof.
+                if (place == Home && NpcHouseholds.SameRoof(first, p) && NpcFamily.IsKin(first, p))
                     prefs.Insert(0, p);
                 else if (place == Home && (first.Spouse == p.Name || NpcFamily.IsKin(first, p)))
                     prefs.Add(p);
@@ -270,7 +270,18 @@ namespace NpcMinds
         static string Strip(string s)
         {
             if (string.IsNullOrEmpty(s)) return "town news";
-            if (s.Length > 80) s = s.Substring(0, 80);
+            // Reason: the topic was the stored line with its day tag, cut at 80 letters - "talk at the tavern about
+            // Day 363: Chrystyssa Hawkhouse and Elyzorya Buckingham talk at the street about w." A talk about a
+            // talk is told by its own subject, and a long happening is cut at a word.
+            s = NpcDays.Untagged(s).Trim().TrimEnd('.');
+            int about = s.IndexOf(" about ", System.StringComparison.Ordinal);
+            if (about > 0 && (s.Contains(" talk at the ") || s.Contains(" joined a talk ")))
+                s = s.Substring(about + 7);
+            if (s.Length > 110)
+            {
+                int cut = s.LastIndexOf(' ', 110);
+                s = s.Substring(0, cut > 40 ? cut : 110).TrimEnd(',', ';', ':', ' ') + "...";
+            }
             return s.Replace("|", "/");
         }
 

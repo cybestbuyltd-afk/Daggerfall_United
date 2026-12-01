@@ -200,7 +200,7 @@ namespace NpcMinds
         static string Facts(NpcProfile who)
         {
             var sb = new StringBuilder();
-            sb.Append(who.Name).Append(" is ").Append(string.IsNullOrEmpty(who.Occupation) ? "a townsperson" : "a " + who.Occupation);
+            sb.Append(who.Name).Append(" is ").Append(string.IsNullOrEmpty(who.Occupation) ? "a townsperson" : NpcWords.A(who.Occupation));
             NpcPeopleFinder.Whereabouts w = NpcPeopleFinder.Where(who);
             sb.Append(w.Gone != null ? " and " + w.Gone : w.Building != 0 ? ", found at " + w.Place : ", often seen in the streets").Append('.');
             if (!string.IsNullOrEmpty(who.Secret))

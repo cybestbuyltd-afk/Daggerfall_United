@@ -28,7 +28,8 @@ namespace NpcMinds
             // Reason: sandboxed test events never happened in the live town; the player must not be told of them.
             if (string.IsNullOrEmpty(text) || NpcChordSandbox.Active)
                 return;
-            List<string> rows = Wrap(text.Replace('\n', ' '));
+            // Reason: stored lines carry the clock day ("Day 364: ..."); the player is told "Yesterday: ...".
+            List<string> rows = Wrap(NpcDays.Told(text).Replace('\n', ' '));
             // #region agent log
             if (rows.Count > 1)
                 NpcHandover.Dbg("H21", "hud split", "{\"chars\":" + text.Length + ",\"rows\":" + rows.Count + "}");

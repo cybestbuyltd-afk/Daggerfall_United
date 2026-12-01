@@ -17,7 +17,7 @@ namespace NpcMinds
             int today = NpcProfileStore.CurrentDay();
             List<BookChapter> book = NpcStoryBook.Chapters;
             Heading("YOUR STORY BOOK", NpcHelpText.StoryBookIntro);
-            Row("Today so far (" + NpcStoryLog.For(today).Count + " things)", () => Read("Today so far - " + NpcTownJournal.Date(today, true), NpcStoryLog.TodayPages(today)));
+            Row("Today so far (" + NpcStoryLog.For(today).Count + " things)", () => Read("Today so far - " + NpcDays.Full(today), NpcStoryLog.TodayPages(today)));
             if (book.Count > 0)
                 Row("Read the whole book", () => Read(NpcProfileStore.PlayerName() + "'s story", Whole(book)));
             Row(NpcStoryBook.Busy ? "(the chronicler is writing...)" : "Write today's pages now", () =>
@@ -39,7 +39,7 @@ namespace NpcMinds
             for (int i = book.Count - 1; i >= 0; i--)
             {
                 BookChapter c = book[i];
-                Row(NpcTownJournal.Date(c.Day, false) + " - " + c.Title, () => Read(c.Title, Chapter(c)));
+                Row(NpcDays.Label(c.Day) + " (" + NpcTownJournal.Date(c.Day, false) + ") - " + NpcDays.Title(c), () => Read(NpcDays.Title(c), Chapter(c)));
             }
             if (book.Count == 0)
                 Row("(chapters are written as you play)", null);
@@ -47,7 +47,7 @@ namespace NpcMinds
 
         static List<string> Chapter(BookChapter c)
         {
-            return new List<string> { NpcTownJournal.Date(c.Day, true) + (c.FromAi ? "" : "  (plain chronicle)"), "", c.Text };
+            return new List<string> { NpcDays.Full(c.Day) + (c.FromAi ? "" : "  (plain chronicle)"), "", NpcDays.Prose(c) };
         }
 
         static List<string> Whole(List<BookChapter> book)
@@ -55,10 +55,10 @@ namespace NpcMinds
             var pages = new List<string>();
             for (int i = 0; i < book.Count; i++)
             {
-                pages.Add("== Chapter " + (i + 1) + ": " + book[i].Title + " ==");
-                pages.Add(NpcTownJournal.Date(book[i].Day, true));
+                pages.Add("== Chapter " + (i + 1) + ": " + NpcDays.Title(book[i]) + " ==");
+                pages.Add(NpcDays.Full(book[i].Day));
                 pages.Add("");
-                pages.Add(book[i].Text);
+                pages.Add(NpcDays.Prose(book[i]));
                 pages.Add("");
             }
             return pages;

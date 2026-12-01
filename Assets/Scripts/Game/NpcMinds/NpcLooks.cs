@@ -100,7 +100,7 @@ namespace NpcMinds
             {
                 NpcProfile p = NpcProfileStore.FindByKey(pending[i].Key);
                 // Reason: someone who has since left town (errand, trip, caravan) is not put back beside the player.
-                bool free = p != null && p.Outfit >= 0 && p.FaceRecord >= 0 && !outNow.Contains(p.Name) && !JustPlaced(p.Key) &&
+                bool free = p != null && p.Outfit >= 0 && p.FaceRecord >= 0 && !NpcLook.HasFlat(p) && !outNow.Contains(p.Name) && !JustPlaced(p.Key) &&
                             (!SocietySim.IsAbsent(p) || p.Status == "with_player" || NpcPlan.IsMember(p.Key));
                 if (p == null || free)
                 {
@@ -260,17 +260,12 @@ namespace NpcMinds
         {
             if (p == null || walker == null || walker.IsGuard || NpcPartnerBody.IsBody(walker))
                 return;
-            if (p.Outfit < 0 || p.FaceRecord < 0)
-            {
-                p.Outfit = walker.PersonOutfitVariant;
-                p.FaceRecord = walker.PersonFaceRecordId;
-                p.LookRace = walker.DisplayRace.ToString();
+            // Reason: Request M - what is not yet known of their look is taken from the walker; what is known stays.
+            NpcLook.Seen(p, walker);
+            if (p.Outfit < 0 || NpcLook.HasFlat(p))
                 return;
-            }
-            // Reason: people met before the sprite race was saved keep the one they show the player now.
-            if (string.IsNullOrEmpty(p.LookRace))
-                p.LookRace = walker.DisplayRace.ToString();
-            if (walker.PersonOutfitVariant != p.Outfit || walker.PersonFaceRecordId != p.FaceRecord || walker.DisplayRace.ToString() != p.LookRace)
+            if (walker.PersonOutfitVariant != p.Outfit || (p.FaceRecord >= 0 && walker.PersonFaceRecordId != p.FaceRecord) ||
+                walker.DisplayRace.ToString() != p.LookRace)
                 Dress(walker, p);
         }
 
@@ -290,7 +285,10 @@ namespace NpcMinds
                 Debug.LogWarning("NPC Minds looks: " + ex.Message);
             }
             walker.NameNPC = name;
-            walker.PersonFaceRecordId = p.FaceRecord;
+            if (p.FaceRecord >= 0)
+                walker.PersonFaceRecordId = p.FaceRecord;
+            else
+                p.FaceRecord = walker.PersonFaceRecordId;
         }
 
         /// <summary>Every few seconds: walkers in view who are people the player knows wear their own look.</summary>
@@ -315,7 +313,9 @@ namespace NpcMinds
                 // Reason: walkers the town spawned before the save data came back are strangers; the saved neighbours take their place.
                 // The town's life gives most street names a profile, so "never met" counts as a stranger too - after a cold start
                 // the person the player stood with was otherwise never put back.
-                else if (pending.Count > 0 && (p == null || p.TimesMet == 0))
+                // Reason: Request M - a walker the player is looking at never turns into somebody else; one out of sight does.
+                else if (pending.Count > 0 && (p == null || p.TimesMet == 0) && walker.Motor != null &&
+                         !WorldPresence.InView(walker.Motor.transform.position))
                     Returns(walker, true);
             }
         }

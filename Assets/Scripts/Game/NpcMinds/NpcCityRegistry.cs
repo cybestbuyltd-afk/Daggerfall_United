@@ -67,7 +67,7 @@ namespace NpcMinds
                 return;
             List<RegistryPlace> all = Places(ts);
             pages.Add("== City registry (authoritative) ==");
-            pages.Add("Entries: " + all.Count + " (day " + ts.RegistryDay + ").");
+            pages.Add("Entries: " + all.Count + " (as of " + NpcDays.Full(ts.RegistryDay) + ").");
             int houses = 0, shops = 0, civic = 0, roads = 0, building = 0;
             foreach (RegistryPlace e in all)
             {

@@ -258,7 +258,7 @@ namespace NpcMinds
             if (ts.Wanted.Contains("|work on ") && !why.StartsWith("work on "))
                 return;
             ts.Wanted = job + "|" + why;
-            NpcWorldStore.AddEvent(t, "Word went out that " + t.Town + " needs a " + job + " (" + why + ").");
+            NpcWorldStore.AddEvent(t, "Word went out that " + t.Town + " needs " + NpcWords.A(job) + " (" + why + ").");
         }
 
         /// <summary>A newcomer from a real nearby town: invited for a job, or drawn by a prospering town.</summary>
@@ -341,7 +341,7 @@ namespace NpcMinds
             p.Gold = 20 + rng.Next(40);
             NpcRomance.EnsureHome(p);
             NpcSimStore.Life(p).Xp = 20;
-            NpcProfileStore.AddMemory(p, "I came to " + t.Town + " from " + from + " as a " + job + " - " + why + ".");
+            NpcProfileStore.AddMemory(p, "I came to " + t.Town + " from " + from + " as " + NpcWords.A(job) + " - " + why + ".");
             folk.Add(p);
             // Reason: a builder sent for to finish one project went to whatever works were first in the list.
             Project asked = ts.Projects.Find(x => x.Status == "building" && why == "work on " + x.Name + " for " + x.OwnerName);
@@ -352,7 +352,7 @@ namespace NpcMinds
             }
             // Reason: T7.09 - recruit means a roof and the agreed role, not only a name on the roll.
             NpcNewcomer.Place(t, ts, p, folk, day);
-            string text = name + ", a " + job + " from " + from + ", came to live in " + t.Town + " (" + why + ").";
+            string text = name + ", " + NpcWords.A(job) + " from " + from + ", came to live in " + t.Town + " (" + why + ").";
             NpcWorldStore.AddEvent(t, text);
             NpcWorldStore.AddNews(t.Region, t.Town, text);
             // #region agent log

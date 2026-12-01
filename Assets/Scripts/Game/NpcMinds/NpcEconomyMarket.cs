@@ -285,10 +285,10 @@ namespace NpcMinds
             NpcProfile pick = AmongLandTakers(folk);
             if (pick == null)
                 return;
-            string was = string.IsNullOrEmpty(pick.Occupation) ? "without a trade" : "a " + pick.Occupation;
+            string was = string.IsNullOrEmpty(pick.Occupation) ? "without a trade" : NpcWords.A(pick.Occupation);
             pick.Occupation = rng.Next(4) == 0 ? "hunter" : "farmer";
             NpcProfileStore.AddMemory(pick, (bought ? "Our town bought its meals from afar" : "The market of " + t.Town + " was short of food") +
-                                            ", so I took up the fields outside " + t.Town + " - I am a " + pick.Occupation + " now.");
+                                            ", so I took up the fields outside " + t.Town + " - I am " + NpcWords.A(pick.Occupation) + " now.");
             NpcWorldStore.AddEvent(t, pick.Name + ", " + was + ", took up the fields outside " + t.Town + " - the town had too few hands growing its food.");
             // #region agent log
             NpcHandover.Dbg("H126", "took up land", "{\"town\":" + NpcHandover.Q(t.Town) + ",\"who\":" + NpcHandover.Q(pick.Name) + ",\"was\":" + NpcHandover.Q(was) + ",\"now\":" + NpcHandover.Q(pick.Occupation) + ",\"growers\":" + growers + ",\"people\":" + folk.Count + "}");

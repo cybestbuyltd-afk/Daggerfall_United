@@ -185,7 +185,7 @@ namespace NpcMinds
             int work = NpcPlanDeeds.BuildingOf(owner);
             if (work != 0)
                 return work;
-            return NpcRomance.EnsureHome(owner) ? owner.HomeKey : 0;
+            return NpcRomance.EnsureHome(owner) ? NpcSiteDoors.HomeDoor(owner) : 0;
         }
 
         /// <summary>The objective on screen, top left, while the HUD is up. Called from OnGUI.</summary>

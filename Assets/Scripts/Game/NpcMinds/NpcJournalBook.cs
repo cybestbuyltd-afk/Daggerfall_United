@@ -60,7 +60,9 @@ namespace NpcMinds
         /// <summary>Where text may go on a page of the drawn book.</summary>
         public static Rect TextArea(Rect r, bool single, bool right)
         {
-            Rect f = single ? new Rect((RightText.x - 0.5f) * 2f - 0.12f, RightText.y, RightText.width * 2f + 0.12f, RightText.height)
+            // Reason: the single page is the right half of the picture, so its paper starts just past the spine;
+            // the text area used to start left of the picture itself and the first letters fell off the page.
+            Rect f = single ? Rect.MinMaxRect(0.062f, RightText.y, (RightText.xMax - 0.5f) * 2f + 0.005f, RightText.yMax)
                             : right ? RightText : LeftText;
             return new Rect(Mathf.Round(r.x + f.x * r.width), Mathf.Round(r.y + f.y * r.height), Mathf.Round(f.width * r.width), Mathf.Round(f.height * r.height));
         }

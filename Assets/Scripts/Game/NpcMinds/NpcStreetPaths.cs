@@ -145,12 +145,20 @@ namespace NpcMinds
                 case "tavern":
                     return Door(loc, 0, DFLocation.BuildingTypes.Tavern);
                 case "work":
+                    // Reason: someone who works in a shop the town built walks to that shop, not to the building its plan came from.
+                    Project builtWork = NpcSiteDoors.BuiltOn(p, p.WorkKey, false);
+                    if (builtWork != null && builtWork.Status == "done")
+                    {
+                        Vector3? atWork = NpcSites.DoorPosition(builtWork) ?? NpcSites.SitePosition(builtWork);
+                        if (atWork.HasValue)
+                            return atWork;
+                    }
                     // Reason: prefer nearest trade door (same as tavern paths that already worked); WorkKey door can be off-grid.
                     DFLocation.BuildingTypes? kind = WorkDoorKind(p);
                     Vector3? byKind = kind.HasValue ? Door(loc, 0, kind) : null;
                     if (byKind.HasValue)
                         return byKind;
-                    return Door(loc, p.WorkKey, null);
+                    return Door(loc, NpcSiteDoors.WorkDoor(p), null);
                 case "temple":
                     return Door(loc, 0, DFLocation.BuildingTypes.Temple);
                 default:

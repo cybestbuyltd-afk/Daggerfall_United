@@ -40,10 +40,10 @@ namespace NpcMinds
             NpcSimStore.MarkDirty();
             int when = ts.NextElectionDay >= 0 ? ts.NextElectionDay : NpcWorldStore.Today() + 3;
             string msg = PlayerName() + " filed to stand for the council of " + t.Town +
-                         " (platform: " + ts.PlayerPlatform + "). The next election is due on day " + when + ".";
+                         " (platform: " + ts.PlayerPlatform + "). The next election is due on " + NpcDays.Date(when) + ".";
             NpcWorldStore.AddEvent(t, msg);
             NpcSimStore.Remember(ts, "election", msg);
-            NpcHud.Say("You filed to stand for the council. Next election: day " + when + ".", 8f);
+            NpcHud.Say("You filed to stand for the council. Next election: " + NpcDays.Spoken(when) + ".", 8f);
             return msg;
         }
 
@@ -83,6 +83,8 @@ namespace NpcMinds
                 {
                     Key = key, Name = PlayerName(), Region = t.Region, Town = t.Town,
                     Occupation = "adventurer", Status = "home", Age = 30,
+                    // Reason: L15 - a record for the rolls, not a townsperson: no purse, no first opinion, never harmed.
+                    Gold = 0, Seeded = true, Protected = true,
                 };
                 p = NpcProfileStore.PutNew(p);
             }

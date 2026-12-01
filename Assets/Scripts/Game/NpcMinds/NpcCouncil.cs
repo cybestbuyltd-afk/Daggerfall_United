@@ -247,6 +247,7 @@ namespace NpcMinds
                 return;
             m.Yes = m.No = 0;
             var ayes = new List<string>();
+            int plainYes = 0;
             foreach (string key in ts.Council)
             {
                 // Reason: OT-E3 - resolve the player seat; skip when they did not attend today.
@@ -257,9 +258,13 @@ namespace NpcMinds
                 if (c == null || !SocietySim.CanAct(c))
                     continue;
                 bool? recorded = NpcPlayerSeat.RecordedVote(ts, m, key);
-                bool yes = recorded.HasValue
-                    ? recorded.Value
-                    : Stance(c, m, ts) + rng.Next(-15, 16) > Pass;
+                // Reason: L16 / D22 - a seated player who cast no vote on a matter abstains; no vote is rolled for them.
+                if (!recorded.HasValue && NpcPlayerCouncil.IsPlayerKey(key))
+                    continue;
+                // Reason: D21 - the mover's practised speech moves a councillor; "plain" is the same vote without it.
+                int lean = recorded.HasValue ? (recorded.Value ? Pass + 1 : Pass) : Stance(c, m, ts) + rng.Next(-15, 16);
+                bool yes = recorded.HasValue ? recorded.Value : lean + NpcSkillSpeech.Sway(c, m) > Pass;
+                if (lean > Pass) plainYes++;
                 if (yes) { m.Yes++; ayes.Add(c.Name); } else m.No++;
             }
             bool passed = m.Yes > m.No && (m.Cost == 0 || ts.Purse >= m.Cost);
@@ -272,6 +277,7 @@ namespace NpcMinds
             NpcSimStore.Remember(ts, "law", result);
             // Reason: OT-C1 - rulings are posted on the hall notice board (same truth as History).
             NpcHallPlace.PostNotice(ts, result);
+            NpcSkillSpeech.Spoke(t, m, plainYes);
             // #region agent log
             NpcHandover.Dbg("H104", "council decides", "{\"town\":" + NpcHandover.Q(t.Town) + ",\"motion\":" + NpcHandover.Q(m.Text) + ",\"yes\":" + m.Yes + ",\"no\":" + m.No + ",\"passed\":" + NpcHandover.B(passed) + ",\"saving\":" + NpcHandover.B(save) + ",\"purse\":" + ts.Purse + ",\"cost\":" + m.Cost + "}");
             // #endregion
@@ -430,7 +436,7 @@ namespace NpcMinds
                     continue;
                 LifeState l = NpcSimStore.Life(p);
                 if (l.IdleDays < 3 || l.Courage < 50 || l.Honesty < 40) continue;
-                NpcProfileStore.AddMemory(p, "I had no work, so I joined the town watch the council pays for. I was a " + p.Occupation + ".");
+                NpcProfileStore.AddMemory(p, "I had no work, so I joined the town watch the council pays for. I was " + NpcWords.A(p.Occupation) + ".");
                 p.Occupation = "guard"; l.IdleDays = 0;
                 NpcWorldStore.AddEvent(t, p.Name + " joined the town watch.");
                 return;

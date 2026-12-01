@@ -42,6 +42,10 @@ namespace NpcMinds
                 foreach (TownState t in NpcWorldStore.World.Towns)
                     if (t != null)
                         lines += DropLines(t);
+                // Reason: L15 - the player's council record is a record, not someone the town lived a life for.
+                int standIn = NpcPlayerStandIn.AfterLoad();
+                if (standIn > 0)
+                    Debug.Log("NPC Minds load: the player's council record had a made-up life; " + standIn + " things were put right.");
                 int total = weddings + kin + marks + causes + lines;
                 if (total > 0)
                 {

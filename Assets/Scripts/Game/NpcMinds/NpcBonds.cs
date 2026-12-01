@@ -149,8 +149,9 @@ namespace NpcMinds
                 if (f.Length < 2)
                     continue;
                 // Reason: F-bonds-close — RelationTo first friend/family missed later close rows.
-                if (BeliefTouches(b, f[1]))
-                    return a.Name + " believes " + f[1] + " is a " + f[0];
+                // Reason: a hope ("can_recover") is no grievance; a claim is a key, not words ("is a can_recover").
+                if (f[0] != "can_recover" && BeliefTouches(b, f[1]))
+                    return a.Name + " believes " + f[1] + " is " + (f[0].IndexOf('_') >= 0 ? f[0].Replace('_', ' ') : "a " + f[0]);
             }
             return null;
         }
@@ -175,7 +176,10 @@ namespace NpcMinds
         static void Argue(TownState t, NpcProfile a, LifeState la, NpcProfile b, LifeState lb, int day, string cause)
         {
             Done(la, lb, day);
-            string text = a.Name + " and " + b.Name + " argued in the street (" + cause + ").";
+            // Reason: a cause that already tells the whole quarrel ("A and B had a fierce argument at the inn over
+            // ...") was written twice - once in brackets after "argued in the street", once by itself.
+            bool whole = cause.IndexOf(a.Name, System.StringComparison.Ordinal) >= 0 && cause.IndexOf(b.Name, System.StringComparison.Ordinal) >= 0;
+            string text = whole ? cause : a.Name + " and " + b.Name + " argued in the street (" + cause + ").";
             NpcWorldStore.Record(t, text);
             NpcProfileStore.AddMemory(a, "I argued with " + b.Name + ": " + cause + ".");
             NpcProfileStore.AddMemory(b, "I argued with " + a.Name + ": " + cause + ".");
@@ -196,7 +200,7 @@ namespace NpcMinds
         static void Brawl(TownState t, NpcProfile a, LifeState la, NpcProfile b, LifeState lb, int day, System.Random rng, EventBudget budget)
         {
             Done(la, lb, day);
-            bool aWins = a.Skill + rng.Next(30) >= b.Skill + rng.Next(30);
+            bool aWins = a.Skill + NpcSkillFight.Odds(a) + rng.Next(30) >= b.Skill + NpcSkillFight.Odds(b) + rng.Next(30);
             NpcProfile w = aWins ? a : b, l = aWins ? b : a;
             if (!l.Protected)
             {
@@ -215,7 +219,7 @@ namespace NpcMinds
             NpcTraits.Shape(w, "courage", 1, "");
             NpcTraits.Shape(l, "caution", 2, "Picking a fight with " + w.Name + " cost me - think before raising fists.");
             NpcFeelings.Feel(l, 0, 15, 5, 5, 0, "the beating " + w.Name + " gave me");
-            Log("fought", w, l, "won");
+            Log("fought", w, l, "won"); NpcSkillFight.Brawled(w, l);
         }
         /// <summary>F-brawl-ties: street fight for heal.</summary>
         public static void Fight(TownState t, NpcProfile a, NpcProfile b, int day, System.Random rng)
@@ -246,10 +250,10 @@ namespace NpcMinds
                 NpcTiesRich.Shift(guard, a, -5, -6, 0, 5, 0, 0, "I drove them off");
                 NpcTraits.Shape(guard, "courage", 2, "Standing up for " + b.Name + " was right - bullies back down.");
                 NpcTraits.Shape(a, "caution", 2, "");
-                Log("defended", guard, a, b.Name);
+                Log("defended", guard, a, b.Name); NpcSkillFight.Defended(guard, a, b);
                 return;
             }
-            int took = Mathf.Min(b.Gold, 5 + rng.Next(11));
+            if (NpcSkillFight.Faced(t, a, b)) return; int took = Mathf.Min(b.Gold, 5 + rng.Next(11));
             b.Gold -= took;
             a.Gold += took;
             string said = a.Name + " bullied " + b.Name + " out of " + took + " gold.";

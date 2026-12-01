@@ -70,8 +70,9 @@ namespace NpcMinds
                 }
             }
             NpcProfile p = NpcProfileStore.GetOrCreate(target);
+            if (target.Static != null && !target.Body) NpcLook.Note(p, target.Static);   // Reason: Request M - the picture they are met as is theirs.
             // Reason: tavern guests were once saved as staff ("innkeeper", protected); they are ordinary townsfolk.
-            if (target.Static != null && !target.IsStaff && p.Occupation != null && p.Occupation == SocietySim.BuildingJob(target.BuildingType))
+            if (target.Static != null && !target.Body && !target.IsStaff && p.Occupation != null && p.Occupation == SocietySim.BuildingJob(target.BuildingType))
             {
                 var guestRng = new System.Random(p.Key.GetHashCode());
                 p.Occupation = SocietySim.PickOccupation(target, guestRng);
