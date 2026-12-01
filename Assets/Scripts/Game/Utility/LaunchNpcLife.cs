@@ -148,6 +148,8 @@ namespace DaggerfallWorkshop.Game.Utility
                             yield return new WaitForSecondsRealtime(0.5f);
                         }
                         NpcLifeIndoor.Check();
+                        // Reason: the door and the people standing in the house are asked while still inside.
+                        NpcLifePresence.Check();
                         Vector3 girlAt = NpcLifeIndoor.LookAt();
                         if (girlAt != Vector3.zero)
                         {

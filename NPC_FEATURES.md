@@ -730,6 +730,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A walk up to a built house uses the nearest door, the same door the map mark uses.
 - A house that is still being built is not yet anyone's home.
 - Waking beside a partner happens in that town of that region, not in another town of the same name.
+- A house door says no one is home only when nobody who lives there is in, and the person you are talking to is still in the room when the talk closes.
 - A built house belongs to the family it was built for and is never handed out as an empty house.
 - Beds are counted house by house, so a built house and the house its plan came from do not fill each other.
 - Somebody wrongly recorded in another family's built house moves to kin, to a free house or onto the street, and remembers it.
@@ -1074,6 +1075,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - The "-npclife" run checks that a person looked for at home is found, marked and waited for at the house they live in.
 - The "-npclife" run checks that a person looked for at work is found and marked at the shop or hall they work in.
 - The "-npclife" run checks that two families on one copied plan are two households, that a house still being built is not lived in, that a walk uses the nearest of two doors, and that a night at home is in that region.
+- The "-npclife" run checks, inside a house, that the door agrees with who is home and that a person being talked to stays in the room.
 - The last line of the "-npclife" result says so when a part could not be run, instead of calling it a pass.
 - Launch options can load a save by number or continue the last save.
 - The launch option "-vrmode None" starts the game in flat desktop mode.

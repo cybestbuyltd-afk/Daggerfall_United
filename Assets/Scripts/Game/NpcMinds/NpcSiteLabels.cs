@@ -45,6 +45,7 @@ namespace NpcMinds
                 NpcSiteDoors.QuietResidence(pee.Interior, key);
                 NpcHouseName.Inside(key);
             }
+            WorldPresence.HideHere(pee.Interior.transform);
         }
 
         static void OnPreEnter(PlayerEnterExit.TransitionEventArgs args)
@@ -110,6 +111,7 @@ namespace NpcMinds
                 NpcSiteDoors.QuietResidence(args.DaggerfallInterior, args.StaticDoor.buildingKey);
                 NpcHouseName.Inside(args.StaticDoor.buildingKey);
             }
+            WorldPresence.HideHere(args.DaggerfallInterior.transform);
         }
 
         /// <summary>Mark every enterable finished site under its project name (map + later door clicks).</summary>

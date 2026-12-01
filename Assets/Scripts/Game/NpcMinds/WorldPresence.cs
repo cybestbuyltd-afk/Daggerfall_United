@@ -13,6 +13,8 @@ namespace NpcMinds
 
         static readonly List<StaticNPC> hidden = new List<StaticNPC>();
         static float nextScan;
+        static string stayKey = "";
+        static int stayBuilding;
 
         public static void Tick()
         {
@@ -94,7 +96,8 @@ namespace NpcMinds
                     continue;
                 }
                 // Reason: staff who stepped away for a plan with the player are out fighting beside them.
-                if (!Away(npc, p))
+                // A person the player is talking to stays in the room; closing the talk does not remove them.
+                if (!Away(npc, p) || Staying(p))
                     continue;
                 npc.gameObject.SetActive(false);
                 hidden.Add(npc);
@@ -145,6 +148,60 @@ namespace NpcMinds
                     npc.gameObject.SetActive(true);
                     hidden.RemoveAt(i);
                 }
+            }
+        }
+
+        /// <summary>The person being talked to stays in this building until the player leaves it.</summary>
+        public static void Stay(NpcProfile p)
+        {
+            PlayerEnterExit pee = GameManager.HasInstance ? GameManager.Instance.PlayerEnterExit : null;
+            if (p == null || string.IsNullOrEmpty(p.Key) || pee == null || !pee.IsPlayerInsideBuilding)
+            {
+                stayKey = "";
+                stayBuilding = 0;
+                return;
+            }
+            stayKey = p.Key;
+            stayBuilding = pee.BuildingDiscoveryData.buildingKey;
+        }
+
+        static bool Staying(NpcProfile p)
+        {
+            if (p == null || stayKey.Length == 0 || p.Key != stayKey)
+                return false;
+            PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
+            if (pee == null || !pee.IsPlayerInsideBuilding || pee.BuildingDiscoveryData.buildingKey != stayBuilding)
+            {
+                stayKey = "";
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Drop a figure from the away list. A check puts back the face it borrowed.</summary>
+        public static void Release(StaticNPC npc)
+        {
+            if (npc != null)
+                hidden.Remove(npc);
+        }
+
+        /// <summary>Hide residents who are not home, on the interior that just opened, before the player can speak to them.</summary>
+        public static void HideHere(Transform root)
+        {
+            if (root == null)
+                return;
+            foreach (StaticNPC npc in root.GetComponentsInChildren<StaticNPC>(true))
+            {
+                if (npc == null || NpcBody.IsFlatBody(npc))
+                    continue;
+                NpcProfile p = NpcProfileStore.FindByKey(NpcTarget.KeyOf(npc));
+                if (p == null || Staying(p) || !Away(npc, p))
+                    continue;
+                if (!npc.gameObject.activeSelf)
+                    continue;
+                npc.gameObject.SetActive(false);
+                if (!hidden.Contains(npc))
+                    hidden.Add(npc);
             }
         }
 

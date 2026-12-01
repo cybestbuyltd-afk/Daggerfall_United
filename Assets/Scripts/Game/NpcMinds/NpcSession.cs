@@ -41,6 +41,8 @@ namespace NpcMinds
             if (NpcMindsConfig.Settings.SocietySim)
                 SocietySim.Simulate(target.Region, target.Town);
             s.Profile = ResolveProfile(target);
+            // Reason: closing the talk used to hide this person a moment later, as if they had never been in the room.
+            WorldPresence.Stay(s.Profile);
             // Reason: the first look is kept for good; a walker re-rolled by the game is dressed as this person again.
             NpcLooks.Keep(s.Profile, target.Mobile);
             s.ReadVanilla();
