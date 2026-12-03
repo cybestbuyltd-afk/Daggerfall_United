@@ -189,9 +189,23 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 effectTexts[i].Text = string.IsNullOrEmpty(kind) ? group : alone ? group + "\n" + kind : group + " \u2013 " + kind;
             }
 
-            // Reason: the only engraving in the set shows lightning, so it is shown for a shock spell and no other
+            // The engraving follows what the spell is made of: lightning, fire, cold, poison or plain magic
             EffectBundleSettings spell;
-            engraving.Enabled = spellIconPanel.Enabled && Chosen(out spell) && spell.ElementType == ElementTypes.Shock;
+            bool chosen = Chosen(out spell);
+            engraving.Enabled = chosen && spellIconPanel.Enabled;
+            if (engraving.Enabled)
+            {
+                string kind = spell.ElementType == ElementTypes.Shock ? "Shock" : spell.ElementType == ElementTypes.Fire ? "Fire" :
+                    spell.ElementType == ElementTypes.Cold ? "Cold" : spell.ElementType == ElementTypes.Poison ? "Poison" : "Magic";
+                engraving.Picture = RetroUI.Tex("Engraving" + kind);
+            }
+        }
+
+        /// <summary>Turns the book to a spell of the list by its place (picture tests).</summary>
+        public void ChooseSpell(int index)
+        {
+            if (index >= 0 && index < spellsListBox.Count)
+                spellsListBox.SelectIndex(index);
         }
 
         bool Chosen(out EffectBundleSettings spell)

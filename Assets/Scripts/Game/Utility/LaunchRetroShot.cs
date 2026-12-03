@@ -99,6 +99,13 @@ namespace DaggerfallWorkshop.Game.Utility
                         ui.PopWindow();
                     }
                 }
+                // Reason: the engraving follows the spell, so a second spell is pictured too
+                if (top is RetroSpellBookWindow)
+                {
+                    ((RetroSpellBookWindow)top).ChooseSpell(1);
+                    yield return new WaitForSecondsRealtime(1f);
+                    yield return Snap(folder, tag + "-spellbook1.png");
+                }
                 yield return Clear(ui);
             }
 
