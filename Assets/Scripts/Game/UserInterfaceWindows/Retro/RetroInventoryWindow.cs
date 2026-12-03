@@ -148,6 +148,26 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
+        /// <summary>Turns to a tab by its place, as a click on it does (picture tests).</summary>
+        public void ShowTab(int tab)
+        {
+            SelectTabPage((TabPages)tab);
+        }
+
+        /// <summary>
+        /// Does to a thing of the pack what a click on it does in the mode the window is in (picture tests).
+        /// Returns what was clicked, or null when the list is shorter.
+        /// </summary>
+        public string ClickListed(int index)
+        {
+            List<DaggerfallUnityItem> items = localItemListScroller.Items;
+            if (items == null || index < 0 || index >= items.Count)
+                return null;
+            string name = items[index].LongName;
+            LocalItemListScroller_OnItemLeftClick(items[index]);
+            return name;
+        }
+
         void PlaceFigure()
         {
             if (figureBox == null)

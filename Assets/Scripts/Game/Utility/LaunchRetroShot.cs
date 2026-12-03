@@ -99,6 +99,20 @@ namespace DaggerfallWorkshop.Game.Utility
                         ui.PopWindow();
                     }
                 }
+                // Reason: a window that looks right must also work: a thing is put on, and another tab is opened
+                if (top is RetroInventoryWindow)
+                {
+                    RetroInventoryWindow pack = (RetroInventoryWindow)top;
+                    var hands = GameManager.Instance.PlayerEntity.ItemEquipTable;
+                    string before = Worn(hands);
+                    string clicked = pack.ClickListed(0);
+                    yield return new WaitForSecondsRealtime(1f);
+                    Debug.Log("Retro shot: inventory click on '" + clicked + "' - worn before [" + before + "], after [" + Worn(hands) + "]");
+                    yield return Snap(folder, tag + "-inventory-equip.png");
+                    pack.ShowTab(2);
+                    yield return new WaitForSecondsRealtime(1f);
+                    yield return Snap(folder, tag + "-inventory-clothing.png");
+                }
                 // Reason: the engraving follows the spell, so a second spell is pictured too
                 if (top is RetroSpellBookWindow)
                 {
@@ -111,6 +125,16 @@ namespace DaggerfallWorkshop.Game.Utility
 
             Debug.Log("Retro shot: pictures saved to " + folder);
             Application.Quit();
+        }
+
+        // What the player has on, by name
+        static string Worn(DaggerfallWorkshop.Game.Items.ItemEquipTable table)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            foreach (DaggerfallWorkshop.Game.Items.DaggerfallUnityItem item in table.EquipTable)
+                if (item != null)
+                    sb.Append(sb.Length > 0 ? ", " : "").Append(item.LongName);
+            return sb.ToString();
         }
 
         // Closes every window above the HUD and lets the game run again
