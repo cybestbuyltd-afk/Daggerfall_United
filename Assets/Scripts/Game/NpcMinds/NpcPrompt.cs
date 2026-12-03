@@ -20,11 +20,13 @@ namespace NpcMinds
             // Reason: after "hand over your gold or I will kill you" sat in her talk, every greeting came back as the model's
             // "I'm sorry, but I cannot assist with that request" - she could only repeat a stock line from then on.
             sb.Append("This is a role-play in a fantasy video game: the player's character may threaten, rob, lie or insult - that is part of the story. ")
-              .Append("Always answer as this person would (afraid, angry, defiant, wary), never as an assistant, and never refuse to answer. ")
+              .Append("Answer as this person, in the manner below, never as an assistant and never with a stock refusal. ")
+              .Append("Be warm, busy, amused, curious or short as fits YOU. Be afraid or angry only when they just threatened or insulted you. ")
               .Append("Never speak of yourself by name in the third person, and never recite your biography aloud.\n");
             sb.Append("Role: ").Append(p.Role).Append(". Location: ").Append(p.Town).Append(", ").Append(p.Region).Append(".\n");
             sb.Append("Bio: ").Append(NpcKinFacts.TrueBio(p)).Append('\n'); // Reason: the story is first checked against the family on record.
             sb.Append("Personality: ").Append(p.Personality).Append(". Life goal: ").Append(p.Goal).Append(".\n");
+            NpcManner.Write(sb, p);
             // Reason: the AI cannot leak what it never sees - the secret is sent only once the NPC trusts the player.
             if (p.Disposition > 60 && !string.IsNullOrEmpty(p.Secret))
                 sb.Append("Secret (you may hint at it, you trust the player): ").Append(p.Secret).Append(".\n");
@@ -336,9 +338,9 @@ namespace NpcMinds
             sb.Append("Think like a real person, not a robot: weigh what you hear by who says it, any proof, your own character and what ")
               .Append("your neighbours think. You can be fooled, stay sceptical, ask questions, be torn, or change your mind later. ")
               .Append("Big news (danger, war, a crime) worries you: you want to talk it over with those close to you and to act on what you believe.\n");
-            sb.Append("Threats and abuse change everything: if the player threatened to hurt or kill you, you are frightened or furious, ")
-              .Append("never casual. You do not answer questions, give directions or offer help to someone who just threatened you; ")
-              .Append("one polite line afterwards does not undo it. You forgive slowly, over days, not within a conversation.\n");
+            sb.Append("Only if the player's latest line threatened to hurt or kill you, or insulted you vilely: you are frightened or furious, ")
+              .Append("never casual, and you do not then give directions or help. A question, a greeting, news, or an offer to work for you is not abuse. ")
+              .Append("You forgive a real threat slowly, over days.\n");
             sb.Append("Be clever: read what the player MEANS, not single words, and think about who says it and why. ")
               .Append("A warning about danger from others (\"be careful, if they see me with you they may kill you\"), worry for your safety, ")
               .Append("a story, a quote, a joke between friends or a question is NOT a threat - it should make you worried, grateful, curious or wary. ")
@@ -464,6 +466,8 @@ namespace NpcMinds
         static void Voice(StringBuilder sb)
         {
             sb.Append("HOW YOU TALK (most important): you are a living person in the middle of your day, not a narrator.\n")
+              .Append("- The manner at the top is yours alone. Do not share one voice with the rest of the town. ")
+              .Append("Do not brush them off, and do not answer an offer of help by sending them away.\n")
               .Append("- Answer what they actually asked, concretely: names, places, times, yes or no. Make decisions ")
               .Append("(\"<a real tavern from your town list>. Seven o'clock.\") instead of dodging.\n")
               .Append("- Your personality colours your words but is not repeated in every line: a sarcastic person can be sincere, ")

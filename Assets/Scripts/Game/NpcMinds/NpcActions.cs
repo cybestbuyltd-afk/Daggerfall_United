@@ -69,7 +69,7 @@ namespace NpcMinds
                 r.Memory = "";
             if (!NpcPlanFetch.Stale(p, r.Memory))
                 NpcProfileStore.AddMemory(p, r.Memory);
-            NpcFeelings.ApplyReply(p, r); NpcSkillTalk.OnReply(p, r, playerLine); handed = Join(handed, NpcSkillAsk.OnReply(p, r, playerLine));
+            NpcFeelings.ApplyReply(p, r); NpcManner.Notice(p, playerLine, r); NpcSkillTalk.OnReply(p, r, playerLine); handed = Join(handed, NpcSkillAsk.OnReply(p, r, playerLine));
             NpcLongMemory.Apply(p, r);
             NpcSenses.ApplyLie(p, r);
             NpcLife.ApplyHelp(p, r);

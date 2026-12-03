@@ -178,6 +178,8 @@ namespace NpcMinds
             // Reason: people of older saves have their traits but no trust yet.
             if (l.Trust < 0)
                 NpcTraits.SeedTrust(p, l);
+            // Reason: older saves seeded everyone near the middle, so they all spoke with one voice.
+            NpcTraits.EnsureSpread(p, l);
             if (l.Treated == null)
                 l.Treated = new List<string>();
             if (string.IsNullOrEmpty(l.Was))

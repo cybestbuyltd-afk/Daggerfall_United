@@ -40,6 +40,9 @@ namespace NpcMinds
             if (job == "priest" || job == "healer") l.Empathy += 15;
             if (job == "merchant" || job == "banker") l.Ambition += 10;
             Clamp(l);
+            // Reason: a person whose traits all sit in the middle still has no character. Push the two ends apart once.
+            SpreadEnds(l, rng);
+            Clamp(l);
             NpcAmbition.SeedDrive(p, l);
             NpcSimStore.MarkDirty();
         }
@@ -139,8 +142,8 @@ namespace NpcMinds
             all.Sort((a, b) => b.Key.CompareTo(a.Key));
             var words = new List<string>();
             for (int i = 0; i < all.Count && words.Count < max; i++)
-                if (all[i].Key >= 20)
-                    words.Add((all[i].Key >= 35 ? "very " : "") + all[i].Value);
+                if (all[i].Key >= 12)
+                    words.Add((all[i].Key >= 28 ? "very " : "") + all[i].Value);
             return words.Count > 0 ? string.Join(", ", words.ToArray()) : "ordinary";
         }
 
@@ -172,7 +175,8 @@ namespace NpcMinds
 
         static int Roll(System.Random rng)
         {
-            return 35 + rng.Next(31);
+            // Reason: 35..65 left a whole town near "ordinary", so every voice came out the same.
+            return 18 + rng.Next(65);
         }
 
         static bool Has(string text, params string[] words)
@@ -192,6 +196,75 @@ namespace NpcMinds
         static int C(int v)
         {
             return v < 0 ? 0 : v > 100 ? 100 : v;
+        }
+
+        /// <summary>People saved when every trait sat near the middle get a real spread, once. Trust and lessons stay.</summary>
+        public static void EnsureSpread(NpcProfile p, LifeState l)
+        {
+            if (p == null || l == null || l.Courage < 0 || NpcPlayerCouncil.IsPlayerKey(p.Key))
+                return;
+            if (Span(l) >= 28)
+                return;
+            int trust = l.Trust;
+            Seed(p, l);
+            l.Trust = trust;
+        }
+
+        static int Span(LifeState l)
+        {
+            int lo = At(l, 0), hi = lo;
+            for (int i = 1; i < 10; i++)
+            {
+                int v = At(l, i);
+                if (v < lo) lo = v;
+                if (v > hi) hi = v;
+            }
+            return hi - lo;
+        }
+
+        /// <summary>Two traits are pushed apart so the person is not "ordinary" at everything.</summary>
+        static void SpreadEnds(LifeState l, System.Random rng)
+        {
+            if (Span(l) >= 36)
+                return;
+            int hi = rng.Next(10);
+            int lo = (hi + 3 + rng.Next(7)) % 10;
+            SetAt(l, hi, 78 + rng.Next(14));
+            SetAt(l, lo, 8 + rng.Next(14));
+        }
+
+        static int At(LifeState l, int i)
+        {
+            switch (i)
+            {
+                case 0: return l.Courage;
+                case 1: return l.Caution;
+                case 2: return l.Ambition;
+                case 3: return l.Generosity;
+                case 4: return l.Honesty;
+                case 5: return l.Empathy;
+                case 6: return l.Patience;
+                case 7: return l.Curiosity;
+                case 8: return l.Sociability;
+                default: return l.Loyalty;
+            }
+        }
+
+        static void SetAt(LifeState l, int i, int v)
+        {
+            switch (i)
+            {
+                case 0: l.Courage = v; break;
+                case 1: l.Caution = v; break;
+                case 2: l.Ambition = v; break;
+                case 3: l.Generosity = v; break;
+                case 4: l.Honesty = v; break;
+                case 5: l.Empathy = v; break;
+                case 6: l.Patience = v; break;
+                case 7: l.Curiosity = v; break;
+                case 8: l.Sociability = v; break;
+                default: l.Loyalty = v; break;
+            }
         }
 
         /// <summary>T3.06 chord: Shape moves courage; IsBrave/IsHotHeaded read life traits.</summary>

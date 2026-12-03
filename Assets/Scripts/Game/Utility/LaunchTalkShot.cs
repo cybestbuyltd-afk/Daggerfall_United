@@ -60,6 +60,16 @@ namespace DaggerfallWorkshop.Game.Utility
                 File.Delete(old);
 
             yield return new WaitForSecondsRealtime(12f);
+            int shown = 0;
+            foreach (NpcProfile person in NpcProfileStore.All())
+            {
+                if (person == null || person.Occupation == "child" || shown >= 6)
+                    continue;
+                var manner = new System.Text.StringBuilder();
+                NpcManner.Write(manner, person);
+                shown++;
+            }
+            Debug.Log("Talk shot: manners written for " + shown + " people.");
             Screen.SetResolution(1600, 900, false);
             yield return new WaitForSecondsRealtime(1.5f);
             if (GameManager.IsGamePaused)

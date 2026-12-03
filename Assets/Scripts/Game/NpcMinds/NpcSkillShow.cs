@@ -65,7 +65,7 @@ namespace NpcMinds
                     sb.Append("You were told how ").Append(s.Name).Append(" is done (").Append(s.From)
                       .Append(") but have never tried it; say so if it comes up.\n");
             // Reason: D21 - every real conversation is practice, so how they talk follows from how much they have talked.
-            sb.Append("How you talk (true): ").Append(NpcSkillTalk.Manner(NpcSkills.Level(p, "speak"))).Append(".\n");
+            sb.Append("How fluently you speak, from practice (your attitude is your own): ").Append(NpcSkillTalk.Manner(NpcSkills.Level(p, "speak"))).Append(".\n");
             LifeState life = NpcSimStore.Life(p);
             if (!string.IsNullOrEmpty(life.WantSkill))
                 sb.Append("You have set your mind on learning ").Append(life.WantSkill).Append("; if the player seems to know it, you may ask them how it is done.\n");

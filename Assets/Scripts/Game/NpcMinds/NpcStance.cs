@@ -108,7 +108,7 @@ namespace NpcMinds
             // Reason: someone who just said "enough" has not got their patience back a minute later.
             if (hadEnough.TryGetValue(p.Key, out ended) && NpcProfileStore.CurrentMinute() - ended <= HadEnoughMinutes && NpcProfileStore.CurrentMinute() >= ended)
                 return 2;
-            return Mathf.Clamp(t, 3, 40);
+            return Mathf.Clamp(t, 6, 40);
         }
 
         static int Turn(NpcProfile p)
@@ -173,6 +173,9 @@ namespace NpcMinds
                               : Set(s, p.StoryPerson ? Refuse : End, Because(bad, "you want nothing to do with them"));
             if (!Unlimited(p, r) && s.Turn >= s.Turns)
             {
+                // Reason: "I will fetch the herbs" was cut off with "I must get on with my day."
+                if (NpcManner.OffersHelp(playerLine) && r > Hostile)
+                    return Set(s, Plain, "they are offering to do something for you - say what you actually need, or that you need nothing today. Do not send them away for offering");
                 s.Budget = true;
                 return Set(s, End, busy ? "you have given them all the time your work (" + l.Doing + ") allows" :
                                    l.Energy <= 20 ? "you are worn out and have talked enough" : "you have answered enough questions for one meeting");
@@ -277,8 +280,8 @@ namespace NpcMinds
                     return "you are glad to help (" + (s.Why.Length > 0 ? s.Why : "it is your nature") + ") - " +
                            (place ? "tell them where they are and name several of the real things in sight." : "answer fully, and add one useful thing they did not ask for.");
                 case Curt:
-                    return why + (place ? "answer in a few words, one or two real things, and turn back to what you were doing."
-                                        : "answer in one short sentence, fifteen words at most, and turn back to what you were doing.");
+                    return why + (place ? "answer in your own manner, naming one or two real things."
+                                        : "answer what they asked in your own manner, in one or two short sentences. A short answer is not a refusal.");
                 case AskWhy:
                     return why + "do not answer the question yet: ask why they want to know" +
                            (place ? ", and do not list what is in the place in this answer; if their reason is good you may tell a little afterwards." : ". Name nobody and give nothing away in this answer.");

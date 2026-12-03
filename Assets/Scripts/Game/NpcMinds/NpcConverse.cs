@@ -93,14 +93,14 @@ namespace NpcMinds
                     continue;
                 }
                 c.Turn++;
-                string speaker = c.Turn % 2 == 1 ? a.Name : b.Name;
-                string line = speaker + ": " + LineFor(c.Topic, c.Turn);
+                NpcProfile who = c.Turn % 2 == 1 ? a : b;
+                string line = who.Name + ": " + NpcManner.Between(who, c.Topic, c.Turn);
                 if (c.Lines == null) c.Lines = new List<string>();
                 c.Lines.Add(line);
                 while (c.Lines.Count > 6)
                     c.Lines.RemoveAt(0);
-                NpcProfileStore.AddChat(a, speaker, line);
-                NpcProfileStore.AddChat(b, speaker, line);
+                NpcProfileStore.AddChat(a, who.Name, line);
+                NpcProfileStore.AddChat(b, who.Name, line);
                 if (c.Turn >= c.MaxTurns)
                     End(ts, c, a, b, "finished");
             }
@@ -224,17 +224,6 @@ namespace NpcMinds
                 return "rumour over a mug";
             string need = NpcPolitics.TopNeed(ts);
             return string.IsNullOrEmpty(need) ? "the day's work" : "whether the town needs " + need;
-        }
-
-        static string LineFor(string topic, int turn)
-        {
-            if (turn <= 1)
-                return "About " + topic + " — what do you make of it?";
-            if (turn == 2)
-                return "I have been thinking on that.";
-            if (turn == 3)
-                return "We shall see how it turns out.";
-            return "Enough talk for now.";
         }
 
         static bool Busy(TownSim ts, string key)
