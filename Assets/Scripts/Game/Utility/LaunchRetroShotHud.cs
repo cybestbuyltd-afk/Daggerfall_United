@@ -55,14 +55,18 @@ namespace DaggerfallWorkshop.Game.Utility
             DaggerfallUI.AddHUDText("Second of two messages for the top line.");
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Snap(folder, "retro-hud-msg-top1.png");
+            Debug.Log("Retro shot: message line top1 - pointer free " + RetroHudInput.CursorFree + ", frame " + Time.frameCount + ", time " + Time.realtimeSinceStartup.ToString("0.0"));
             yield return new WaitForSecondsRealtime(2.6f);
             yield return Snap(folder, "retro-hud-msg-top2.png");
+            Debug.Log("Retro shot: message line top2 - pointer free " + RetroHudInput.CursorFree + ", frame " + Time.frameCount + ", time " + Time.realtimeSinceStartup.ToString("0.0"));
             look.cursorActive = true;
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Snap(folder, "retro-hud-msg-topfree.png");
+            Debug.Log("Retro shot: message line topfree - pointer free " + RetroHudInput.CursorFree + ", frame " + Time.frameCount + ", time " + Time.realtimeSinceStartup.ToString("0.0"));
             look.cursorActive = false;
             yield return new WaitForSecondsRealtime(8f);
             yield return Snap(folder, "retro-hud-msg-topgone.png");
+            Debug.Log("Retro shot: message line topgone - pointer free " + RetroHudInput.CursorFree + ", frame " + Time.frameCount + ", time " + Time.realtimeSinceStartup.ToString("0.0"));
             RetroMessageLog.TestTop = null;
             Debug.Log("Retro shot: pointer freed and taken back, cursor active now " + look.cursorActive);
 
