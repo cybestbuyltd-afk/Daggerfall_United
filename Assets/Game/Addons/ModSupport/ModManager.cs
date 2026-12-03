@@ -196,7 +196,16 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 mods.Add(mod);
                 loaded++;
             }
-            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5}, trees {6}, hdtrees {7}, windows {8}, models {9}, taverns {10}, skills {11}, world {12})", loaded, files.Count,
+            int living = 0;
+            for (int i = 0; i < files.Count; i++)
+            {
+                if (files[i].IndexOf(BuiltInPacks.LivingWorldFolder, StringComparison.OrdinalIgnoreCase) >= 0)
+                    living++;
+            }
+            // Reason: the snow pack's script is not compiled (this game's script compiler rejects it). The core starts the one snowfall.
+            DaggerfallWorkshop.Game.Weather.EnhancedSnow.Apply(BuiltInPacks.EnhancedSnowWanted());
+            Debug.Log(BuiltInPacks.LivingWorldReport(living));
+            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5}, trees {6}, hdtrees {7}, windows {8}, models {9}, taverns {10}, skills {11}, world {12}, wilderness {13}, visual {14}, fixes {15}, snow {16}, decorator {17})", loaded, files.Count,
                 !DaggerfallUnity.Settings.DreamGraphics ? "off" : BuiltInPacks.DreamStyleFolder,
                 DaggerfallUnity.Settings.EnemyExpansion ? "on" : "off", DaggerfallUnity.Settings.ExpandedTextures ? "on" : "off",
                 DaggerfallUnity.Settings.RealGrass ? "on" : "off", DaggerfallUnity.Settings.LowPolyTrees ? "on" : "off",
@@ -206,7 +215,12 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 DaggerfallUnity.Settings.TavernsRedone ? "on" : "off",
                 DaggerfallUnity.Settings.ViewableSkillProgress ? "on" : "off",
                 !DaggerfallUnity.Settings.WorldOfDaggerfall ? "off" :
-                    "on" + (DaggerfallUnity.Settings.WorldOfDaggerfallBiomes ? "+biomes" : "") + (DaggerfallUnity.Settings.WorldOfDaggerfallTerrain ? "+terrain" : ""));
+                    "on" + (DaggerfallUnity.Settings.WorldOfDaggerfallBiomes ? "+biomes" : "") + (DaggerfallUnity.Settings.WorldOfDaggerfallTerrain ? "+terrain" : ""),
+                BuiltInPacks.WildernessWanted() ? "on" : "off",
+                BuiltInPacks.VisualOverhaulWanted() ? "on" : "off",
+                BuiltInPacks.BlockFixesWanted() ? "on" : "off",
+                BuiltInPacks.EnhancedSnowWanted() ? "on" : "off",
+                BuiltInPacks.DecoratorWanted() ? "on" : "off");
         }
 
         /// <summary>
@@ -634,6 +648,12 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 return;
             }
 
+            BuiltInPacks.StandaloneCopies = 0;
+            BuiltInPacks.WildernessCopies = 0;
+            BuiltInPacks.VisualOverhaulCopies = 0;
+            BuiltInPacks.BlockFixesCopies = 0;
+            BuiltInPacks.EnhancedSnowCopies = 0;
+            BuiltInPacks.DecoratorCopies = 0;
             var modFiles = Directory.GetFiles(ModDirectory, "*" + MODEXTENSION, SearchOption.AllDirectories);
             var modFileNames = new string[modFiles.Length];
             var loadedModNames = GetAllModFileNames();
@@ -651,6 +671,48 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                     continue;
                 }
 
+                // Reason: a Wayside file in Mods is the standalone suite. The built-in copy is the one that runs, and only the modules that leave the town alone.
+                if (BuiltInPacks.IsStandaloneCopy(modFilePath))
+                {
+                    BuiltInPacks.StandaloneCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsWildernessFile(modFilePath))
+                {
+                    BuiltInPacks.WildernessCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsVisualOverhaulFile(modFilePath))
+                {
+                    BuiltInPacks.VisualOverhaulCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name, including the older single-file package. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsBlockFixesFile(modFilePath))
+                {
+                    BuiltInPacks.BlockFixesCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsEnhancedSnowFile(modFilePath))
+                {
+                    BuiltInPacks.EnhancedSnowCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsDecoratorFile(modFilePath))
+                {
+                    BuiltInPacks.DecoratorCopies++;
+                    continue;
+                }
+
                 //prevent trying to re-load same asset bundles on refresh
                 if (loadedModNames.Length > 0)
                 {
@@ -663,11 +725,69 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                     continue;
                 Mod mod = new Mod(modFileNames[i], DirPath, ab);
 
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsWildernessMod(mod.GUID))
+                {
+                    BuiltInPacks.WildernessCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsVisualOverhaulMod(mod.GUID))
+                {
+                    BuiltInPacks.VisualOverhaulCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries one of these GUIDs. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsBlockFixesMod(mod.GUID))
+                {
+                    BuiltInPacks.BlockFixesCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsEnhancedSnowMod(mod.GUID))
+                {
+                    BuiltInPacks.EnhancedSnowCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsDecoratorMod(mod.GUID))
+                {
+                    BuiltInPacks.DecoratorCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
                 mod.LoadPriority = i;
                 int index = GetModIndex(mod.Title);
                 if (index < 0)
                     mods.Add(mod);
             }
+
+            if (BuiltInPacks.StandaloneCopies > 0)
+                Debug.LogFormat("Living World: {0} standalone copies in Mods were left out. The built-in copy is the one that runs.", BuiltInPacks.StandaloneCopies);
+
+            if (BuiltInPacks.WildernessCopies > 0)
+                Debug.LogFormat("Wilderness Overhaul: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.WildernessCopies);
+
+            if (BuiltInPacks.VisualOverhaulCopies > 0)
+                Debug.LogFormat("Visual Overhaul: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.VisualOverhaulCopies);
+
+            if (BuiltInPacks.BlockFixesCopies > 0)
+                Debug.LogFormat("Block Fixes: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.BlockFixesCopies);
+
+            if (BuiltInPacks.EnhancedSnowCopies > 0)
+                Debug.LogFormat("Enhanced Snow: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.EnhancedSnowCopies);
+
+            if (BuiltInPacks.DecoratorCopies > 0)
+                Debug.LogFormat("Decorator: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.DecoratorCopies);
 
             if (refresh)
             {

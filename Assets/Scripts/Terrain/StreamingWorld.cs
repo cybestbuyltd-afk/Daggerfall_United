@@ -21,6 +21,7 @@ using DaggerfallConnect.Arena2;
 using DaggerfallConnect.Utility;
 using DaggerfallWorkshop.Game;
 using DaggerfallWorkshop.Utility;
+using DaggerfallWorkshop.Utility.AssetInjection;
 using DaggerfallWorkshop.Game.Utility;
 using DaggerfallWorkshop.Game.Serialization;
 using Unity.Jobs;
@@ -884,7 +885,8 @@ namespace DaggerfallWorkshop
                     terrainArray[index].updateLocation = terrainArray[index].hasLocation;
                 }
                 // If any nature model replacements are used then do extra nature updates for any terrains moving into or out of distance 1 or less.
-                if (dfUnity.TerrainNature.NatureMeshUsed)
+                // Reason: with a 3D tree pack on, every square already uses the model, so this swap would rebuild the same trees.
+                if (dfUnity.TerrainNature.NatureMeshUsed && !TreeModelsAtEveryDistance())
                 {
                     int prevDist = GetTerrainDist(prevMapPixel, terrainArray[index].mapPixelX, terrainArray[index].mapPixelY);
                     int currDist = GetTerrainDist(LocalPlayerGPS.CurrentMapPixel, terrainArray[index].mapPixelX, terrainArray[index].mapPixelY);
@@ -1268,7 +1270,13 @@ namespace DaggerfallWorkshop
                 int natureArchive = ClimateSwaps.GetNatureArchive(worldClimateSettings.NatureSet, dfUnity.WorldTime.Now.SeasonValue);
                 dfBillboardBatch.SetMaterial(natureArchive);
                 int terrainDist = GetTerrainDist(LocalPlayerGPS.CurrentMapPixel, dfTerrain.MapPixelX, dfTerrain.MapPixelY);
+                // Reason: distance 2 and beyond is a flat picture (DREAM) and distance 1 is a 3D model, so the tree changes as you walk in.
+                // A 3D tree pack owns both. DREAM keeps people, buildings and every flat that has no model.
+                if (terrainDist > 1 && TreeModelsAtEveryDistance())
+                    terrainDist = 1;
                 dfUnity.TerrainNature.LayoutNature(dfTerrain, dfBillboardBatch, TerrainScale, terrainDist);
+                if (TreeModelsAtEveryDistance())
+                    MeshReplacement.UseTreeModels(dfTerrain.GetComponent<Terrain>());
             }
 
             // Only set active again once complete
@@ -1294,6 +1302,12 @@ namespace DaggerfallWorkshop
         #endregion
 
         #region Player Utility Methods
+
+        // True when a built-in 3D tree pack is on, so nature keeps the model on the far squares too.
+        static bool TreeModelsAtEveryDistance()
+        {
+            return DaggerfallUnity.Settings.LowPolyTrees || DaggerfallUnity.Settings.Simple3dTreesHD;
+        }
 
         // Calculate the distance of terrain from given map position
         private int GetTerrainDist(DFPosition mapPosition, int terrainMapPixelX, int terrainMapPixelY)

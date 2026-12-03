@@ -374,6 +374,18 @@ namespace DaggerfallWorkshop
         public bool WorldOfDaggerfallBiomes { get; set; }
         /// <summary>Also load World of Daggerfall terrain (mountains, hills, rivers, dunes).</summary>
         public bool WorldOfDaggerfallTerrain { get; set; }
+        /// <summary>Load the built-in Living World modules that do not replace the town (StreamingAssets/LivingWorld); see BuiltInPacks.</summary>
+        public bool LivingWorld { get; set; }
+        /// <summary>Load the built-in Wilderness Overhaul (StreamingAssets/WildernessOverhaul); see BuiltInPacks.</summary>
+        public bool WildernessOverhaul { get; set; }
+        /// <summary>Load the built-in Visual Overhaul (StreamingAssets/VisualOverhaul); see BuiltInPacks.</summary>
+        public bool VisualOverhaul { get; set; }
+        /// <summary>Load the built-in block, location and model fixes (StreamingAssets/BlockFixes); see BuiltInPacks.</summary>
+        public bool BlockFixes { get; set; }
+        /// <summary>Load the built-in Enhanced Snow (StreamingAssets/EnhancedSnow); see BuiltInPacks.</summary>
+        public bool EnhancedSnow { get; set; }
+        /// <summary>Load the built-in Decorator (StreamingAssets/Decorator); see BuiltInPacks.</summary>
+        public bool Decorator { get; set; }
         /// <summary>Show the repainted townspeople (StreamingAssets/NewPeople) instead of the old pictures; see PeopleSprites.</summary>
         public bool NewTownspeople { get; set; }
         /// <summary>Give the pictures of walking townspeople a rounded body and a soft shadow on the ground; see ReliefSprite.</summary>
@@ -650,6 +662,12 @@ namespace DaggerfallWorkshop
             WorldOfDaggerfall = GetBool(sectionEnhancements, "WorldOfDaggerfall");
             WorldOfDaggerfallBiomes = GetBool(sectionEnhancements, "WorldOfDaggerfallBiomes");
             WorldOfDaggerfallTerrain = GetBool(sectionEnhancements, "WorldOfDaggerfallTerrain");
+            LivingWorld = GetBool(sectionEnhancements, "LivingWorld");
+            WildernessOverhaul = GetBool(sectionEnhancements, "WildernessOverhaul");
+            VisualOverhaul = GetBool(sectionEnhancements, "VisualOverhaul");
+            BlockFixes = GetBool(sectionEnhancements, "BlockFixes");
+            EnhancedSnow = GetBool(sectionEnhancements, "EnhancedSnow");
+            Decorator = GetBool(sectionEnhancements, "Decorator");
             // Reason: the locations and the biomes refuse to start without Expanded Textures.
             if (WorldOfDaggerfall && !ExpandedTextures)
                 ExpandedTextures = true;
@@ -880,6 +898,12 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "WorldOfDaggerfall", WorldOfDaggerfall);
             SetBool(sectionEnhancements, "WorldOfDaggerfallBiomes", WorldOfDaggerfallBiomes);
             SetBool(sectionEnhancements, "WorldOfDaggerfallTerrain", WorldOfDaggerfallTerrain);
+            SetBool(sectionEnhancements, "LivingWorld", LivingWorld);
+            SetBool(sectionEnhancements, "WildernessOverhaul", WildernessOverhaul);
+            SetBool(sectionEnhancements, "VisualOverhaul", VisualOverhaul);
+            SetBool(sectionEnhancements, "BlockFixes", BlockFixes);
+            SetBool(sectionEnhancements, "EnhancedSnow", EnhancedSnow);
+            SetBool(sectionEnhancements, "Decorator", Decorator);
             SetBool(sectionEnhancements, "NewTownspeople", NewTownspeople);
             SetBool(sectionEnhancements, "RoundedPeople", RoundedPeople);
             SetBool(sectionEnhancements, "NpcMindsEnabled", NpcMindsEnabled);

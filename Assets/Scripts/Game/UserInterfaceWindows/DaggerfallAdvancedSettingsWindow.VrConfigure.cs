@@ -306,8 +306,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         {
             List<string> names = new List<string>();
             names.Add("Last spell");
+            // Reason: the start screen has no player. PlayerEntity throws there, Setup never finishes, and the add-on list stays blank while the window tries again every frame.
+            GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
             DaggerfallWorkshop.Game.GameManager game = DaggerfallWorkshop.Game.GameManager.HasInstance ? DaggerfallWorkshop.Game.GameManager.Instance : null;
-            if (game != null && game.PlayerEntity != null)
+            if (players != null && players.Length > 0 && game != null)
             {
                 foreach (DaggerfallWorkshop.Game.MagicAndEffects.EffectBundleSettings spell in game.PlayerEntity.GetSpells())
                 {

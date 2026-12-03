@@ -450,11 +450,43 @@ namespace DaggerfallWorkshop.Utility.AssetInjection
         private static void SetTreesSettings(Terrain terrain)
         {
             terrain.treeDistance = 5000;
-            terrain.treeBillboardDistance = 100;
-            terrain.treeMaximumFullLODCount = 50;
-            terrain.treeCrossFadeLength = 20;
+            if (DaggerfallUnity.Settings.LowPolyTrees || DaggerfallUnity.Settings.Simple3dTreesHD)
+                UseTreeModels(terrain);
+            else
+            {
+                terrain.treeBillboardDistance = 100;
+                terrain.treeMaximumFullLODCount = 50;
+                terrain.treeCrossFadeLength = 20;
+            }
         }
-
+        // Keeps every placed tree as its full model. Call after layout too, so a nature mod cannot put the flat distance back.
+        public static void UseTreeModels(Terrain terrain)
+        {
+            if (terrain == null || terrain.terrainData == null)
+                return;
+            // Reason: matching the draw distance still flattens the far trees, and some packs swap in a card of a few triangles.
+            terrain.treeDistance = 5000f;
+            terrain.treeBillboardDistance = 50000f;
+            terrain.treeMaximumFullLODCount = 1000000;
+            terrain.treeCrossFadeLength = 0f;
+            TreePrototype[] prototypes = terrain.terrainData.treePrototypes;
+            for (int i = 0; i < prototypes.Length; i++)
+            {
+                GameObject prefab = prototypes[i].prefab;
+                if (prefab == null)
+                    continue;
+                LODGroup[] groups = prefab.GetComponentsInChildren<LODGroup>(true);
+                for (int g = 0; g < groups.Length; g++)
+                {
+                    LOD[] lods = groups[g].GetLODs();
+                    if (lods == null || lods.Length < 2)
+                        continue;
+                    LOD full = lods[0];
+                    full.screenRelativeTransitionHeight = 0f;
+                    groups[g].SetLODs(new LOD[] { full });
+                }
+            }
+        }
         private static void SetCallback<T>(ref T callback, T value)
         {
             if (value == null)

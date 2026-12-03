@@ -503,8 +503,10 @@ namespace DaggerfallWorkshop.Game
                 inputWaitTimer = 0f;
                 wasPaused = true;
 
-                // Allow quickload during death
-                if (GameManager.Instance.PlayerObject && GameManager.Instance.PlayerDeath.DeathInProgress)
+                // Allow quickload during death.
+                // Reason: the start screen is paused and has no player. PlayerObject throws, and that throw every frame stalls the menu.
+                GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+                if (players != null && players.Length > 0 && GameManager.Instance.PlayerDeath.DeathInProgress)
                 {
                     KeyCode quickLoadBinding = GetBinding(Actions.QuickLoad);
                     if (GetKey(quickLoadBinding))

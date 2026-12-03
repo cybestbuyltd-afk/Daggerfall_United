@@ -12,6 +12,7 @@
 using UnityEngine;
 using System.Collections;
 using DaggerfallWorkshop.Utility;
+using DaggerfallWorkshop.Game.Utility.ModSupport;
 
 namespace DaggerfallWorkshop.Game
 {
@@ -89,6 +90,10 @@ namespace DaggerfallWorkshop.Game
                 else
                     targetAmbientLight = DungeonAmbientLight * DaggerfallUnity.Settings.DungeonAmbientLightScale;
             }
+            // Reason: Visual Overhaul used to write ambient on its own and fought this fade. One colour, then its interior or dungeon scale.
+            float visualMul = VisualOverhaulBridge.AmbientMul(playerEnterExit.IsPlayerInside, playerEnterExit.IsPlayerInsideDungeon);
+            if (visualMul != 1f)
+                targetAmbientLight *= visualMul;
             if (AmbientScale != 1f)
             {
                 float ceiling = 0.85f;

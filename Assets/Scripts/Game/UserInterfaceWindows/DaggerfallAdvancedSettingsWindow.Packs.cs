@@ -28,6 +28,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox addonWorldEnabled;
         Checkbox addonWorldBiomes;
         Checkbox addonWorldTerrain;
+        Checkbox addonLivingWorldEnabled;
+        Checkbox addonWildernessEnabled;
+        Checkbox addonVisualEnabled;
+        Checkbox addonBlockFixesEnabled;
+        Checkbox addonSnowEnabled;
+        Checkbox addonDecoratorEnabled;
 
         void BuildDreamPage()
         {
@@ -119,6 +125,57 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             AddNote(GetText("addonWorldBlurb"));
         }
 
+        void BuildWildernessPage()
+        {
+            addonWildernessEnabled = BeginAddonPage("addonWilderness", "grass", DaggerfallUnity.Settings.WildernessOverhaul);
+            AddPackFiles("packsFiles", BuiltInPacks.WildernessFolder);
+            AddLink(GetText("wildernessSettings"), GetInfo("wildernessSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.WildernessFolder));
+            AddNote(GetText("addonWildernessBlurb"));
+        }
+
+        void BuildVisualOverhaulPage()
+        {
+            addonVisualEnabled = BeginAddonPage("addonVisual", "gem", DaggerfallUnity.Settings.VisualOverhaul);
+            AddPackFiles("packsFiles", BuiltInPacks.VisualFolder);
+            AddLink(GetText("visualSettings"), GetInfo("visualSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.VisualFolder));
+            AddNote(GetText("addonVisualBlurb"));
+        }
+
+        void BuildBlockFixesPage()
+        {
+            addonBlockFixesEnabled = BeginAddonPage("addonBlockFixes", "wall", DaggerfallUnity.Settings.BlockFixes);
+            AddPackFiles("packsFiles", BuiltInPacks.BlockFixesFolder);
+            AddLink(GetText("blockFixesSettings"), GetInfo("blockFixesSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.BlockFixesFolder));
+            AddNote(GetText("addonBlockFixesBlurb"));
+        }
+
+        void BuildEnhancedSnowPage()
+        {
+            addonSnowEnabled = BeginAddonPage("addonSnow", "scroll", DaggerfallUnity.Settings.EnhancedSnow);
+            AddPackFiles("packsFiles", BuiltInPacks.SnowFolder);
+            AddNote(GetText("addonSnowBlurb"));
+        }
+
+        void BuildDecoratorPage()
+        {
+            addonDecoratorEnabled = BeginAddonPage("addonDecorator", "key", DaggerfallUnity.Settings.Decorator);
+            AddPackFiles("packsFiles", BuiltInPacks.DecoratorFolder);
+            AddLink(GetText("decoratorSettings"), GetInfo("decoratorSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.DecoratorFolder));
+            AddNote(GetText("addonDecoratorBlurb"));
+        }
+
+        void BuildLivingWorldPage()
+        {
+            // Reason: "book" is not a menu picture, so this row had no icon and the title sat in the middle.
+            addonLivingWorldEnabled = BeginAddonPage("addonLivingWorld", "scroll", DaggerfallUnity.Settings.LivingWorld);
+            AddPackFiles("packsFiles", BuiltInPacks.LivingWorldFolder);
+            AddNote(GetText("addonLivingWorldBlurb"));
+        }
+
         void BuildSkillProgressPage()
         {
             addonSkillProgressEnabled = BeginAddonPage("addonSkillProgress", "scroll", DaggerfallUnity.Settings.ViewableSkillProgress);
@@ -208,6 +265,18 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 settings.TransparentWindows = addonWindowsEnabled.IsChecked;
             if (addonSkillProgressEnabled != null)
                 settings.ViewableSkillProgress = addonSkillProgressEnabled.IsChecked;
+            if (addonLivingWorldEnabled != null)
+                settings.LivingWorld = addonLivingWorldEnabled.IsChecked;
+            if (addonWildernessEnabled != null)
+                settings.WildernessOverhaul = addonWildernessEnabled.IsChecked;
+            if (addonVisualEnabled != null)
+                settings.VisualOverhaul = addonVisualEnabled.IsChecked;
+            if (addonBlockFixesEnabled != null)
+                settings.BlockFixes = addonBlockFixesEnabled.IsChecked;
+            if (addonSnowEnabled != null)
+                settings.EnhancedSnow = addonSnowEnabled.IsChecked;
+            if (addonDecoratorEnabled != null)
+                settings.Decorator = addonDecoratorEnabled.IsChecked;
             if (addonWorldEnabled != null)
             {
                 settings.WorldOfDaggerfall = addonWorldEnabled.IsChecked;

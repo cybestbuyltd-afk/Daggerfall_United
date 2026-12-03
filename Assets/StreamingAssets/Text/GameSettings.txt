@@ -84,6 +84,32 @@ worldBiomes,                                      More biomes
 worldBiomesInfo,                                  Haunted woodland deep desert subtropical land and high mountains. Off: the original climates.
 worldTerrain,                                     Mountains and rivers
 worldTerrainInfo,                                 Generated mountains hills rivers canyons and dunes on the original map. Off: the flat original ground.
+addonWilderness,                                  Wilderness Overhaul
+addonWildernessInfo,                              Forests fields rainforests and deserts by Daniel87 and Macadaynu.
+addonWildernessBlurb,                             On: the wilderness is laid out again and the ground around a town is cleared by the size of that town. The seed the clearance fireflies and shooting stars are under Wilderness settings and are read when the game starts. World of Daggerfall still shapes the ground. DREAM still paints the trees. Real Grass still covers the ground. A standalone copy in the Mods folder is ignored. Turning this on or off counts for the game you start next.
+addonVisual,                                      Visual Overhaul
+addonVisualInfo,                                  Light shadows and the screen look by Kitz.
+addonVisualBlurb,                                 On: sunlight local lights shadows and the screen look are handled here. F10 stays the NPC Minds settings key. Sneak and the number keys stay the game's. Ambient is still chosen by the place and the time and this only scales interiors and dungeons. Bloom ambient occlusion and vignette on the core effects pages are not drawn a second time while this is on. Antialiasing and shadow resolution stay on the core pages. Shadow distance while its shadows are on is the one under Visual Overhaul settings. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next. The extra shadow shaders are not in this pack so that one warning in the log is expected.
+visualSettings,                                   Visual Overhaul settings
+visualSettingsInfo,                               Sun lights shadows ambient reflections god rays and the screen look. A change here is read when the game starts except the values this page applies as you play.
+addonBlockFixes,                                  Block Fixes
+addonBlockFixesInfo,                              Fixed blocks locations and models by XJDHDR.
+addonBlockFixesBlurb,                             On: fixed models blocks locations buildings and a few textures load first so Handpainted Models DREAM Taverns Redone and World of Daggerfall still win where they replace the same file. The update check is under Block fix settings. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+blockFixesSettings,                               Block fix settings
+blockFixesSettingsInfo,                           Whether to look for a newer release and how many days to wait. A change here is read when the game starts.
+addonSnow,                                        Enhanced Snow
+addonSnowInfo,                                    Snow that settles on the ground by iLikeGothMommys.
+addonSnowBlurb,                                   On: the game's snow falls onto the ground you can see and keeps falling while you move. Clear windows still show that snow when Transparent Windows is on. A second start does not make a second snowfall. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+addonDecorator,                                    Decorator
+addonDecoratorInfo,                                Furniture in a home or ship you own by Kaedius.
+addonDecoratorBlurb,                               On: inside a home or ship you own the / key opens placement. Gold cost guild limit and a custom key are under Decorator settings and are read when the game starts. A new object uses the Handpainted or DREAM mesh when that pack is on. Sneak still sneaks and only hides this panel while the panel is open. A second start does not make a second placer. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+decoratorSettings,                                 Decorator settings
+decoratorSettingsInfo,                             Guild limit gold cost and the placement key. A change here is read when the game starts.
+wildernessSettings,                               Wilderness settings
+wildernessSettingsInfo,                           Seed clearance around towns fireflies and shooting stars. A change here is read when the game starts.
+addonLivingWorld,                                  Living World
+addonLivingWorldInfo,                              Festivals wilderness sites an atlas and weather by Lord_Santa. The town stays with NPC Minds.
+addonLivingWorldBlurb,                             On: festivals wilderness sites a carried atlas and weather particles run with the game. The modules that make their own people houses quests or that raze towns stay off because NPC Minds already runs the town. A standalone copy in the Mods folder is ignored. A change made here counts for the game you start next.
 addonSkillProgress,                                 Viewable Skill Progress
 addonSkillProgressInfo,                             Skill progress toward the next level on the character sheet by Kirk.O.
 addonSkillProgressBlurb,                            The character sheet shows how close each skill is to rising. Bars text and a notice when a skill is ready are under Configure. Turning this on or off counts for the game you start next.

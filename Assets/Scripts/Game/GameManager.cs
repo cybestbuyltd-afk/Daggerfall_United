@@ -25,6 +25,7 @@ using DaggerfallWorkshop.Utility;
 using DaggerfallWorkshop.Game.Questing;
 using DaggerfallWorkshop.Game.Guilds;
 using DaggerfallWorkshop.Game.MagicAndEffects;
+using DaggerfallWorkshop.Game.Utility.ModSupport;
 using UnityEngine.Rendering.PostProcessing;
 
 namespace DaggerfallWorkshop.Game
@@ -854,6 +855,13 @@ namespace DaggerfallWorkshop.Game
         /// </summary>
         public static void UpdateShadowDistance()
         {
+            float visualDistance;
+            // Reason: Visual Overhaul writes the same setting on its own timer. While its shadows are on, both write its one distance.
+            if (VisualOverhaulBridge.TryShadowDistance(out visualDistance))
+            {
+                QualitySettings.shadowDistance = visualDistance;
+                return;
+            }
             if (Instance.playerEnterExit.IsPlayerInsideDungeon)
                 QualitySettings.shadowDistance = DaggerfallUnity.Settings.DungeonShadowDistance;
             else if (Instance.PlayerEnterExit.IsPlayerInsideBuilding)

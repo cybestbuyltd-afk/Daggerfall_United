@@ -14,6 +14,11 @@
 //   ViewableSkillProgress  skill progress on the character sheet  [Enhancements] ViewableSkillProgress
 //   WorldOfDaggerfall   locations, biomes and terrain          [Enhancements] WorldOfDaggerfall
 //                       (+ WorldOfDaggerfallBiomes, WorldOfDaggerfallTerrain)
+//   WildernessOverhaul  forests, fields, deserts               [Enhancements] WildernessOverhaul
+//   VisualOverhaul      light, shadows and the screen look    [Enhancements] VisualOverhaul
+//   BlockFixes          fixed blocks, locations and models    [Enhancements] BlockFixes
+//   EnhancedSnow        snow that settles on the ground       [Enhancements] EnhancedSnow
+//   Decorator           furniture in an owned home or ship   [Enhancements] Decorator
 //
 // The packs themselves are other people's work and are not part of the source tree; a folder that is missing or
 // empty simply gives nothing.
@@ -38,6 +43,24 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         public const string TavernsFolder = "TavernsRedone";
         public const string SkillProgressFolder = "ViewableSkillProgress";
         public const string WorldFolder = "WorldOfDaggerfall";
+        public const string WildernessFolder = "WildernessOverhaul";
+        public const string VisualFolder = "VisualOverhaul";
+        public const string BlockFixesFolder = "BlockFixes";
+        public const string SnowFolder = "EnhancedSnow";
+        public const string DecoratorFolder = "Decorator";
+        public const string LivingWorldFolder = "LivingWorld";
+
+        /// <summary>ModInfo.GUID of Wilderness Overhaul. A standalone copy is recognised by this, whatever its file name.</summary>
+        public const string WildernessGuid = "2beb90e5-de58-43cf-b61c-46652f5ecbe3";
+
+        /// <summary>ModInfo.GUID of Visual Overhaul. A standalone copy is recognised by this, whatever its file name.</summary>
+        public const string VisualOverhaulGuid = "5e68303f-d95c-4ab9-a406-c24dec2fe320";
+
+        /// <summary>ModInfo.GUID of Enhanced Snow Effects. A standalone copy is recognised by this, whatever its file name.</summary>
+        public const string EnhancedSnowGuid = "7265d003-f584-4cac-9803-dc7f1c9e1961";
+
+        /// <summary>ModInfo.GUID of Decorator. A standalone copy is recognised by this, whatever its file name.</summary>
+        public const string DecoratorGuid = "6ab6179e-6d27-40c7-aa6a-648b7e8d997d";
 
         /// <summary>Values of [Enhancements] DreamStyle.</summary>
         public const int StyleRemaster = 0, Style90s = 1;
@@ -78,6 +101,9 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         {
             List<string> wanted = new List<string>();
             SettingsManager settings = DaggerfallUnity.Settings;
+            // Reason: these are patches to the original files. Everything loaded after them still wins on the same model, block or location.
+            if (BlockFixesWanted())
+                AddBlockFixes(wanted);
             // Reason: locations and biomes name Expanded Textures as required, so it loads with them even if its own switch was off.
             if (settings.ExpandedTextures || settings.WorldOfDaggerfall)
                 AddModWithArt(wanted, TexturesFolder, settings.ExpandedTexturesDreamArt);
@@ -124,7 +150,257 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                     AddNamed(wanted, WorldFolder, "world of daggerfall - terrain");
                 AddNamed(wanted, WorldFolder, "world of daggerfall");
             }
+            // Reason: after World of Daggerfall, so that terrain is already in the list when this one looks for it.
+            // It replaces the wilderness layout and the ground texturing. It does not replace heights, towns or people.
+            if (WildernessWanted())
+                AddNamed(wanted, WildernessFolder, "wilderness overhaul");
+            // Reason: a script pack. It paints light and the screen; it does not replace pictures or the ground.
+            if (VisualOverhaulWanted())
+                AddNamed(wanted, VisualFolder, "visualoverhaul");
+            // Reason: after the picture packs. These add festivals, sites, an atlas and weather. They do not replace the town.
+            if (LivingWorldWanted())
+                AddLivingWorld(wanted);
+            // Reason: after Transparent Windows, so snow through clear glass can find that pack. It only changes the game's own snow.
+            if (EnhancedSnowWanted())
+                AddNamed(wanted, SnowFolder, "enhanced snow effects");
+            // Reason: after the picture packs, so a placed object uses the painted or DREAM mesh when those are on.
+            if (DecoratorWanted())
+                AddNamed(wanted, DecoratorFolder, "decorator");
             return wanted;
+        }
+
+        /// <summary>Standalone Wayside copies found in the Mods folder and left unloaded.</summary>
+        public static int StandaloneCopies;
+
+        /// <summary>Standalone Wilderness Overhaul copies found in the Mods folder and left unloaded.</summary>
+        public static int WildernessCopies;
+
+        /// <summary>Standalone Visual Overhaul copies found in the Mods folder and left unloaded.</summary>
+        public static int VisualOverhaulCopies;
+
+        /// <summary>Standalone Block Fixes copies found in the Mods folder and left unloaded.</summary>
+        public static int BlockFixesCopies;
+
+        /// <summary>Standalone Enhanced Snow copies found in the Mods folder and left unloaded.</summary>
+        public static int EnhancedSnowCopies;
+
+        /// <summary>Standalone Decorator copies found in the Mods folder and left unloaded.</summary>
+        public static int DecoratorCopies;
+
+        /// <summary>
+        /// True when this file is one of the Living World modules. The built-in copy is the one that runs,
+        /// so a second copy dropped into Mods is never loaded.
+        /// </summary>
+        public static bool IsStandaloneCopy(string path)
+        {
+            string name = Path.GetFileName(path);
+            return name.StartsWith("wayside", StringComparison.OrdinalIgnoreCase)
+                && name.EndsWith(ModManager.MODEXTENSION, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this file is the original Wilderness Overhaul package.</summary>
+        public static bool IsWildernessFile(string path)
+        {
+            return string.Equals(Path.GetFileName(path), "wilderness overhaul.dfmod", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this loaded mod is Wilderness Overhaul, by its GUID.</summary>
+        public static bool IsWildernessMod(string guid)
+        {
+            return string.Equals(guid, WildernessGuid, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this file is the original Visual Overhaul package.</summary>
+        public static bool IsVisualOverhaulFile(string path)
+        {
+            return string.Equals(Path.GetFileName(path), "visualoverhaul.dfmod", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this loaded mod is Visual Overhaul, by its GUID.</summary>
+        public static bool IsVisualOverhaulMod(string guid)
+        {
+            return string.Equals(guid, VisualOverhaulGuid, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this file is one module of Unofficial Block, Location and Model Fixes, including the older single-file name.</summary>
+        public static bool IsBlockFixesFile(string path)
+        {
+            string name = Path.GetFileName(path);
+            if (name == null || !name.EndsWith(ModManager.MODEXTENSION, StringComparison.OrdinalIgnoreCase))
+                return false;
+            return name.StartsWith("ublamf", StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith("unofficial block", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this loaded mod is one Block Fixes module, by its GUID.</summary>
+        public static bool IsBlockFixesMod(string guid)
+        {
+            for (int i = 0; i < blockFixesGuids.Length; i++)
+            {
+                if (string.Equals(guid, blockFixesGuids[i], StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>True when this file is the original Enhanced Snow Effects package.</summary>
+        public static bool IsEnhancedSnowFile(string path)
+        {
+            return string.Equals(Path.GetFileName(path), "enhanced snow effects.dfmod", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this loaded mod is Enhanced Snow Effects, by its GUID.</summary>
+        public static bool IsEnhancedSnowMod(string guid)
+        {
+            return string.Equals(guid, EnhancedSnowGuid, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this file is the original Decorator package.</summary>
+        public static bool IsDecoratorFile(string path)
+        {
+            return string.Equals(Path.GetFileName(path), "decorator.dfmod", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when this loaded mod is Decorator, by its GUID.</summary>
+        public static bool IsDecoratorMod(string guid)
+        {
+            return string.Equals(guid, DecoratorGuid, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>The add-on switch, unless this run was started with -decorator or -decorator off.</summary>
+        public static bool DecoratorWanted()
+        {
+            return SwitchOrSetting("-decorator", DaggerfallUnity.Settings.Decorator);
+        }
+
+        /// <summary>The add-on switch, unless this run was started with -blockfixes or -blockfixes off.</summary>
+        public static bool BlockFixesWanted()
+        {
+            return SwitchOrSetting("-blockfixes", DaggerfallUnity.Settings.BlockFixes);
+        }
+
+        /// <summary>The add-on switch, unless this run was started with -snow or -snow off.</summary>
+        public static bool EnhancedSnowWanted()
+        {
+            return SwitchOrSetting("-snow", DaggerfallUnity.Settings.EnhancedSnow);
+        }
+
+        /// <summary>The add-on switch, unless this run was started with -visualoverhaul or -visualoverhaul off.</summary>
+        public static bool VisualOverhaulWanted()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (!string.Equals(args[i], "-visualoverhaul", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (i + 1 < args.Length && string.Equals(args[i + 1], "off", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                return true;
+            }
+            return DaggerfallUnity.Settings.VisualOverhaul;
+        }
+
+        /// <summary>The add-on switch, unless this run was started with -wilderness or -wilderness off.</summary>
+        public static bool WildernessWanted()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (!string.Equals(args[i], "-wilderness", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (i + 1 < args.Length && string.Equals(args[i + 1], "off", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                return true;
+            }
+            return DaggerfallUnity.Settings.WildernessOverhaul;
+        }
+
+        /// <summary>The add-on switch, unless this run was started with -livingworld or -livingworld off.</summary>
+        public static bool LivingWorldWanted()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (!string.Equals(args[i], "-livingworld", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (i + 1 < args.Length && string.Equals(args[i + 1], "off", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                return true;
+            }
+            return DaggerfallUnity.Settings.LivingWorld;
+        }
+
+        /// <summary>One line for the log: what loaded, and what stays off while NPC Minds runs the town.</summary>
+        public static string LivingWorldReport(int loaded)
+        {
+            if (!LivingWorldWanted())
+                return "Living World: off";
+            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, realm mood). "
+                + "Held back while NPC Minds runs the town: life, parties, heroes, professions, denizens, actor AI, "
+                + "npc foundry, night crimes, nightstalkers, vampire society, witches, investigations, quests, "
+                + "main quest, politics, factions, houses, settlements, structures, legends (it writes into talk), "
+                + "directions (it changes the journal), landscape (rivers), realms, world builder (it takes F8 and F9), diagnostics.";
+        }
+
+        // Reason: one GUID per module. A renamed file in Mods is still this pack.
+        static readonly string[] blockFixesGuids =
+        {
+            "6892120c-562e-4599-809a-d81a7b131086",
+            "ea0ca778-4f9e-4702-a9f7-46aebfebcb1a",
+            "16fabce3-ce45-418c-8071-9914a7d1983a",
+            "04e0bd79-2dbb-49da-9e29-497101b6ab4f",
+            "a6d2c739-4e73-46a6-94ba-1bba2a0fdb91",
+            "31020250-80c5-43db-83fc-823b9103f9d4",
+            "099d2a2d-2b8e-4df9-914c-000ad5affc05"
+        };
+
+        static readonly string[] blockFixesFiles =
+        {
+            "ublamf - textures",
+            "ublamf - models",
+            "ublamf - map blocks",
+            "ublamf - dungeon blocks",
+            "ublamf - building overrides",
+            "ublamf - locations",
+            "ublamf - scripting"
+        };
+
+        static void AddBlockFixes(List<string> wanted)
+        {
+            for (int i = 0; i < blockFixesFiles.Length; i++)
+                AddNamed(wanted, BlockFixesFolder, blockFixesFiles[i]);
+        }
+
+        static bool SwitchOrSetting(string flag, bool setting)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (!string.Equals(args[i], flag, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (i + 1 < args.Length && string.Equals(args[i + 1], "off", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                return true;
+            }
+            return setting;
+        }
+
+        // Reason: these do not spawn a second population and do not replace town blocks or house interiors.
+        // Asset forge is the mesh library the others build with, so it is first.
+        static readonly string[] livingWorldWithTown =
+        {
+            "waysideassetforge",
+            "waysidelifeeffects",
+            "waysidefestivals",
+            "waysidecartography",
+            "waysidescenery",
+            "waysidefoundryatmospheres"
+        };
+
+        static void AddLivingWorld(List<string> wanted)
+        {
+            for (int i = 0; i < livingWorldWithTown.Length; i++)
+                AddNamed(wanted, LivingWorldFolder, livingWorldWithTown[i]);
         }
 
         /// <summary>One line that changes whenever the set or order of wanted packs changes.</summary>

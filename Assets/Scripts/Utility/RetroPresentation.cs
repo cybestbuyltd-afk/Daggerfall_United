@@ -27,6 +27,11 @@ namespace DaggerfallWorkshop.Utility
                 // Present retro render
                 Graphics.Blit(RetroPresentationSource, null as RenderTexture);
             }
+            else
+            {
+                // Reason: Visual Overhaul also draws on this camera. Leaving this image unwritten blanks the screen.
+                Graphics.Blit(source, destination);
+            }
         }
     }
 }

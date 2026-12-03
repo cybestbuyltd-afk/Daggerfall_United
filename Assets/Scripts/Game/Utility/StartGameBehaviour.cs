@@ -18,6 +18,7 @@ using DaggerfallConnect.Arena2;
 using DaggerfallConnect.Utility;
 using DaggerfallConnect.Save;
 using DaggerfallWorkshop.Utility;
+using DaggerfallWorkshop.Game.Utility.ModSupport;
 using DaggerfallWorkshop.Game.Player;
 using DaggerfallWorkshop.Game.Entity;
 using DaggerfallWorkshop.Game.Serialization;
@@ -915,7 +916,10 @@ namespace DaggerfallWorkshop.Game.Utility
                 AmbientOcclusion ambientOcclusionSettings;
                 if (postProcessVolume.profile.TryGetSettings<AmbientOcclusion>(out ambientOcclusionSettings))
                 {
-                    ambientOcclusionSettings.enabled.value = DaggerfallUnity.Settings.AmbientOcclusionEnable;
+                    // Reason: Visual Overhaul draws its own ambient occlusion. Leaving both on stacks the darkening.
+                    ambientOcclusionSettings.enabled.value = VisualOverhaulBridge.PostEffectOn("AmbientOcclusion")
+                        ? false
+                        : DaggerfallUnity.Settings.AmbientOcclusionEnable;
                     ambientOcclusionSettings.mode.overrideState = true;
                     ambientOcclusionSettings.mode.value = (AmbientOcclusionMode)DaggerfallUnity.Settings.AmbientOcclusionMethod;
                     ambientOcclusionSettings.intensity.overrideState = true;
@@ -935,7 +939,10 @@ namespace DaggerfallWorkshop.Game.Utility
                 Bloom bloomSettings;
                 if (postProcessVolume.profile.TryGetSettings<Bloom>(out bloomSettings))
                 {
-                    bloomSettings.enabled.value = DaggerfallUnity.Settings.BloomEnable;
+                    // Reason: Visual Overhaul draws its own bloom. Leaving both on stacks the glow.
+                    bloomSettings.enabled.value = VisualOverhaulBridge.PostEffectOn("Bloom")
+                        ? false
+                        : DaggerfallUnity.Settings.BloomEnable;
                     bloomSettings.intensity.overrideState = true;
                     bloomSettings.intensity.value = DaggerfallUnity.Settings.BloomIntensity;
                     bloomSettings.threshold.overrideState = true;
@@ -967,7 +974,10 @@ namespace DaggerfallWorkshop.Game.Utility
                 Vignette vignetteSettings;
                 if (postProcessVolume.profile.TryGetSettings<Vignette>(out vignetteSettings))
                 {
-                    vignetteSettings.enabled.value = DaggerfallUnity.Settings.VignetteEnable;
+                    // Reason: Visual Overhaul draws its own vignette. Leaving both on stacks the dark edge.
+                    vignetteSettings.enabled.value = VisualOverhaulBridge.PostEffectOn("Vignette")
+                        ? false
+                        : DaggerfallUnity.Settings.VignetteEnable;
                     vignetteSettings.intensity.overrideState = true;
                     vignetteSettings.intensity.value = DaggerfallUnity.Settings.VignetteIntensity;
                     vignetteSettings.smoothness.overrideState = true;
