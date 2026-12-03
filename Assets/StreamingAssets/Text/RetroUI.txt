@@ -89,6 +89,7 @@ retroNoSkills,              No skills in this category.
 - HUD
 
 retroTasks,                 TASKS ({0})
+retroMessages,              MESSAGES ({0})
 
 - Message boxes (the words on their buttons)
 

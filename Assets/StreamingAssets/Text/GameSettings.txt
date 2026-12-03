@@ -96,6 +96,10 @@ newClassicHud,                                      Screen while playing
 newClassicHudInfo,                                  Quest tracker in the top left. Health fatigue and magicka in the bottom left. Framed quick bar in the middle. Compass in the bottom right. Off: the original bars and compass.
 newClassicWindows,                                  Windows
 newClassicWindowsInfo,                              Character sheet with skills. Inventory. Spellbook. Pause window. Off: the original stone windows.
+newClassicMessages,                                 Game messages
+newClassicMessagesInfo,                             Bottom: a panel above the quick slots with the last messages and a button to fold it away (F12 frees the pointer). Top: a thin line at the top of the screen that shows one message at a time.
+newClassicMessagesTop,                              Top
+newClassicMessagesBottom,                           Bottom
 addonPeople,                                        New Townspeople
 addonPeopleInfo,                                    Repainted men women and children of the towns in place of the old pictures.
 addonPeopleBlurb,                                   On: the people of a town are drawn from the new high resolution pictures. Off: the old ones are back (the classic pictures or DREAM when DREAM is on). People who have no new picture yet keep the old one either way. A change counts for the people you meet from then on.

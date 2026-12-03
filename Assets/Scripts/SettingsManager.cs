@@ -392,6 +392,7 @@ namespace DaggerfallWorkshop
         public bool NewClassicHUD { get; set; }
         /// <summary>New Classic UI: character sheet, inventory, spellbook and pause window.</summary>
         public bool NewClassicWindows { get; set; }
+        public bool NewClassicMessagesTop { get; set; }
         public bool AssetInjection { get; set; }
         public bool CompressModdedTextures { get; set; }
         public bool NearDeathWarning { get; set; }
@@ -661,6 +662,7 @@ namespace DaggerfallWorkshop
             NewClassicUI = GetBool(sectionEnhancements, "NewClassicUI");
             NewClassicHUD = GetBool(sectionEnhancements, "NewClassicHUD");
             NewClassicWindows = GetBool(sectionEnhancements, "NewClassicWindows");
+            NewClassicMessagesTop = GetBool(sectionEnhancements, "NewClassicMessagesTop");
             AssetInjection = GetBool(sectionEnhancements, "AssetInjection");
             CompressModdedTextures = GetBool(sectionEnhancements, "CompressModdedTextures");
             NearDeathWarning = GetBool(sectionEnhancements, "NearDeathWarning");
@@ -887,6 +889,7 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "NewClassicUI", NewClassicUI);
             SetBool(sectionEnhancements, "NewClassicHUD", NewClassicHUD);
             SetBool(sectionEnhancements, "NewClassicWindows", NewClassicWindows);
+            SetBool(sectionEnhancements, "NewClassicMessagesTop", NewClassicMessagesTop);
             SetBool(sectionEnhancements, "AssetInjection", AssetInjection);
             SetBool(sectionEnhancements, "CompressModdedTextures", CompressModdedTextures);
             SetBool(sectionEnhancements, "NearDeathWarning", NearDeathWarning);

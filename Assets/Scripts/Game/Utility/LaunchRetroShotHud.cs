@@ -1,4 +1,4 @@
-﻿// Project:         Daggerfall United
+// Project:         Daggerfall United
 // License:         MIT License (http://www.opensource.org/licenses/mit-license.php)
 //
 // Notes:           Test help: the "-retroshot" pictures of the HUD parts, the pop-ups and the title screen.
@@ -42,7 +42,28 @@ namespace DaggerfallWorkshop.Game.Utility
             yield return Snap(folder, "retro-hud-collapsed.png");
             RetroQuestTracker.Collapsed = false;
             RetroQuestTracker.TestTasks = null;
+            // The message panel: folded with the pointer free, still there with the pointer taken back, then the thin top place
+            RetroMessageLog.Collapsed = true;
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Snap(folder, "retro-hud-msg-folded.png");
+            RetroMessageLog.Collapsed = false;
             look.cursorActive = false;
+            yield return new WaitForSecondsRealtime(10f);
+            yield return Snap(folder, "retro-hud-msg-locked.png");
+            RetroMessageLog.TestTop = true;
+            DaggerfallUI.AddHUDText("First of two messages for the top line.");
+            DaggerfallUI.AddHUDText("Second of two messages for the top line.");
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Snap(folder, "retro-hud-msg-top1.png");
+            yield return new WaitForSecondsRealtime(2.6f);
+            yield return Snap(folder, "retro-hud-msg-top2.png");
+            look.cursorActive = true;
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Snap(folder, "retro-hud-msg-topfree.png");
+            look.cursorActive = false;
+            yield return new WaitForSecondsRealtime(8f);
+            yield return Snap(folder, "retro-hud-msg-topgone.png");
+            RetroMessageLog.TestTop = null;
             Debug.Log("Retro shot: pointer freed and taken back, cursor active now " + look.cursorActive);
 
             string[] names = { "north", "east", "south", "west" };

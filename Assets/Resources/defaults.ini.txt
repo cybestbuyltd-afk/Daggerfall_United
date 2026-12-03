@@ -225,3 +225,4 @@ HotkeyBarEnabled=True
 NewClassicUI=True
 NewClassicHUD=True
 NewClassicWindows=True
+NewClassicMessagesTop=False

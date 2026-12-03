@@ -460,7 +460,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A waiting plan is called off after seven days.
 - The current plan is tracked at the top left of the screen with its time, such as a meeting hour and how long until then.
 - With the New Classic screen the tracked plans are a task list with a header that counts them and a button that folds the list away, each task its own entry between thin lines, and arrows or the wheel to move a list longer than the panel once F12 has freed the pointer.
-- Messages from the people and the town are shown whole in the New Classic message panel above the quick slots, in the order they came.
+- Messages from the people and the town are shown whole in the New Classic message panel, which stays above the quick slots and can be folded away, or is a thin one-message line at the top of the screen if the settings say so.
 - A guide marker on the map shows where the plan goes next.
 - A window at the end of a plan shows what it changed: goal reached or closer, opinions, standing, news, pay and the next wish.
 - The end of a plan is written in your notebook and in the story book.

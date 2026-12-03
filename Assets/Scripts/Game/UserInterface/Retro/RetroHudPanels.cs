@@ -247,21 +247,34 @@ namespace DaggerfallWorkshop.Game.UserInterface
     }
 
     /// <summary>
-    /// The game's messages on the HUD: a panel in the look of the quick-slot bar, right above it. Messages
-    /// stand in the order they came with the newest at the bottom; long ones wrap; the panel goes away a while
-    /// after the last message and comes back with the next, or when the pointer is freed (F12) to read back.
+    /// The game's messages on the HUD, in the look of the quick-slot bar. Two places, chosen in the settings:
+    /// BOTTOM (right above the quick slots): the last messages in the order they came, newest at the bottom, long
+    /// ones wrapped; it stays on screen, and its button folds it to a thin strip with the count (pointer freed by F12).
+    /// TOP (top middle, as wide as the task list): thin, one message at a time, each in its turn, gone a while after
+    /// the last; with the pointer free the arrows step back through what was said.
     /// Reason: the game's own floating lines are in the old lettering; here every message is shown once, here only.
     /// </summary>
     public class RetroMessageLog : BaseScreenComponent
     {
         const int kept = 80;
-        const float width = 830f, bottom = 108f, pad = 12f, fontSize = 24f, shownFor = 9f, maxLines = 4.2f, maxLinesFree = 9.2f, arrow = 26f;
+        const float width = 830f, bottom = 108f, pad = 12f, fontSize = 24f, maxLines = 4.2f, arrow = 26f, foldedHeight = 38f;
+        const float topWidth = 470f, topTop = 20f, topFont = 20f, topLast = 7f, topTurn = 2.5f;
         static readonly List<string> messages = new List<string>();
-        static float lastTime = -100f;
         static int back;            // how many of the newest messages are scrolled out of view below
+        static int shown;           // top place: the message on show
+        static float shownFor = 100f; // top place: how long it has been on show (counted only while the HUD is drawn)
+        static int clockFrame;
 
-        Rect panel, upButton, downButton;
+        /// <summary>The bottom panel is folded to its strip (kept while the game runs).</summary>
+        public static bool Collapsed;
+
+        /// <summary>Picture tests only: the place to use instead of the saved setting.</summary>
+        public static bool? TestTop;
+
+        Rect panel, foldButton, upButton, downButton;
         bool olderAbove;
+
+        static bool Top { get { return TestTop.HasValue ? TestTop.Value : DaggerfallUnity.Settings.NewClassicMessagesTop; } }
 
         static RetroMessageLog()
         {
@@ -275,10 +288,19 @@ namespace DaggerfallWorkshop.Game.UserInterface
         {
             if (!RetroUI.Hud || string.IsNullOrEmpty(text))
                 return false;
+            // Reason: with nothing on show the new message is shown at once; otherwise it waits its turn
+            bool idle = messages.Count == 0 || (shown >= messages.Count - 1 && shownFor > topLast);
             messages.Add(text);
             if (messages.Count > kept)
+            {
                 messages.RemoveAt(0);
-            lastTime = Time.realtimeSinceStartup;
+                shown = Mathf.Max(0, shown - 1);
+            }
+            if (idle)
+            {
+                shown = messages.Count - 1;
+                shownFor = 0;
+            }
             back = 0;
             return true;
         }
@@ -287,7 +309,8 @@ namespace DaggerfallWorkshop.Game.UserInterface
         {
             messages.Clear();
             back = 0;
-            lastTime = -100f;
+            shown = 0;
+            shownFor = 100f;
         }
 
         /// <summary>Number of messages held (test hook).</summary>
@@ -297,6 +320,14 @@ namespace DaggerfallWorkshop.Game.UserInterface
         {
             base.Update();
             if (!RetroHudInput.CursorFree || panel.width <= 0)
+                return;
+            if (!Top && RetroHudInput.Clicked(foldButton))
+            {
+                Collapsed = !Collapsed;
+                DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
+                return;
+            }
+            if (!Top && Collapsed)
                 return;
             int move = RetroHudInput.Clicked(upButton) ? -1 : RetroHudInput.Clicked(downButton) ? 1 : RetroHudInput.Wheel(panel);
             if (move < 0 && olderAbove)
@@ -317,20 +348,33 @@ namespace DaggerfallWorkshop.Game.UserInterface
                     Clear();
                 return;
             }
-            bool free = RetroHudInput.CursorFree;
-            if (messages.Count == 0 || (!free && Time.realtimeSinceStartup - lastTime > shownFor))
+            if (messages.Count == 0)
+                return;
+            back = Mathf.Clamp(back, 0, messages.Count - 1);
+            if (Top)
             {
-                back = 0;
+                DrawTop();
                 return;
             }
+            // Reason: what the bottom panel has shown does not wait for a turn if the place is changed to the top
+            shown = messages.Count - 1;
+            shownFor = 100f;
+            if (Collapsed)
+                DrawFolded();
+            else
+                DrawBottom();
+        }
 
+        // Bottom place, open: the last messages; it stays whether the pointer is free or not
+        void DrawBottom()
+        {
+            bool free = RetroHudInput.CursorFree;
             float u = RetroHud.U, pixel = RetroHud.Pixel;
             float size = fontSize * u, textWidth = (width - pad * 2 - arrow - 8) * u;
             float line = RetroUI.BlockHeight("X", size, textWidth, true);
-            float room = line * (free ? maxLinesFree : maxLines);
+            float room = line * maxLines;
 
             // Walk back from the newest shown message until the panel is full
-            back = Mathf.Clamp(back, 0, messages.Count - 1);
             int last = messages.Count - 1 - back, first = last;
             float used = 0;
             List<float> heights = new List<float>();
@@ -345,13 +389,16 @@ namespace DaggerfallWorkshop.Game.UserInterface
             }
             olderAbove = first > 0;
             used = Mathf.Min(used, room);
+            float side = Mathf.Round(arrow * u);
+            // Reason: with the pointer free the fold button and both arrows must fit one above the other
+            float body = free ? Mathf.Max(used, side * 3 + 8 * u - pad * 0.8f * u) : Mathf.Max(used, side - pad * 0.8f * u);
 
-            panel = new Rect(Mathf.Round((Screen.width - width * u) * 0.5f), Mathf.Round(Screen.height - bottom * u - used - pad * 2 * u),
-                Mathf.Round(width * u), Mathf.Round(used + pad * 2 * u));
+            panel = new Rect(Mathf.Round((Screen.width - width * u) * 0.5f), Mathf.Round(Screen.height - bottom * u - body - pad * 2 * u),
+                Mathf.Round(width * u), Mathf.Round(body + pad * 2 * u));
             RetroHudInput.Claim("messages", panel);
             RetroUI.Draw9(panel, RetroUI.Tex("ButtonNormal"), pixel);
 
-            Rect view = new Rect(panel.x + pad * u, panel.y + pad * u, textWidth, used);
+            Rect view = new Rect(panel.x + pad * u, panel.yMax - pad * u - used, textWidth, used);
             GUI.BeginClip(view);
             float y = used;
             for (int i = last; i >= first; i--)
@@ -364,18 +411,87 @@ namespace DaggerfallWorkshop.Game.UserInterface
             }
             GUI.EndClip();
 
-            float side = Mathf.Round(arrow * u);
-            upButton = new Rect(panel.xMax - pad * u - side, panel.y + pad * 0.6f * u, side, side);
-            downButton = new Rect(upButton.x, panel.yMax - pad * 0.6f * u - side, side, side);
-            if (free && panel.height >= side * 2 + pad * u)
-            {
-                if (olderAbove)
-                    RetroHudInput.Square(upButton, "ArrowUp", null, false);
-                if (back > 0)
-                    RetroHudInput.Square(downButton, "ArrowDown", null, false);
-            }
-            else if (olderAbove && free)
+            foldButton = new Rect(panel.xMax - pad * u - side, panel.y + pad * 0.6f * u, side, side);
+            RetroHudInput.Square(foldButton, null, "\u2013", !free);
+            upButton = new Rect(foldButton.x, foldButton.yMax + 4 * u, side, side);
+            downButton = new Rect(foldButton.x, panel.yMax - pad * 0.6f * u - side, side, side);
+            if (free && olderAbove)
                 RetroHudInput.Square(upButton, "ArrowUp", null, false);
+            if (free && back > 0)
+                RetroHudInput.Square(downButton, "ArrowDown", null, false);
+        }
+
+        // Bottom place, folded: a thin strip with the number of messages and the button that opens it again
+        void DrawFolded()
+        {
+            float u = RetroHud.U;
+            panel = new Rect(Mathf.Round((Screen.width - width * u) * 0.5f), Mathf.Round(Screen.height - (bottom + foldedHeight) * u),
+                Mathf.Round(width * u), Mathf.Round(foldedHeight * u));
+            RetroHudInput.Claim("messages", panel);
+            RetroUI.Draw9(panel, RetroUI.Tex("ButtonNormal"), RetroHud.Pixel);
+            RetroUI.Text(new Rect(panel.x + pad * u, panel.y, panel.width - pad * 2 * u, panel.height),
+                string.Format(RetroUI.T("retroMessages"), messages.Count), 20 * u, RetroUI.Brass, TextAnchor.MiddleLeft);
+            float side = Mathf.Round(arrow * u);
+            foldButton = new Rect(panel.xMax - pad * u - side, Mathf.Round(panel.y + (panel.height - side) * 0.5f), side, side);
+            RetroHudInput.Square(foldButton, null, "+", !RetroHudInput.CursorFree);
+            back = 0;
+        }
+
+        // Top place: one message at a time in a thin panel as wide as the task list
+        void DrawTop()
+        {
+            bool free = RetroHudInput.CursorFree;
+            int last = messages.Count - 1;
+            shown = Mathf.Clamp(shown, 0, last);
+            if (Time.frameCount != clockFrame)
+            {
+                // Reason: the time a message has been on show runs only while the HUD is drawn, so what
+                // came while a window was open is still shown after it closes
+                clockFrame = Time.frameCount;
+                shownFor += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            }
+            int index;
+            if (free)
+            {
+                index = last - back;
+                shown = last;
+                shownFor = topLast - 2f;
+            }
+            else
+            {
+                back = 0;
+                // Reason: the more messages wait, the shorter each one's turn, so a burst does not take minutes
+                // and of a long burst (the notes of a loaded game) only the last five take a turn
+                if (last - shown > 5)
+                    shown = last - 5;
+                float turn = Mathf.Clamp(8f / (last - shown + 1), 1.2f, topTurn);
+                if (shown < last && shownFor > turn)
+                {
+                    shown++;
+                    shownFor = 0;
+                }
+                if (shown >= last && shownFor > topLast)
+                    return;
+                index = shown;
+            }
+            olderAbove = index > 0;
+
+            float u = RetroHud.U, size = topFont * u;
+            float side = Mathf.Round(arrow * u);
+            float textWidth = (topWidth - pad * 2) * u - (free ? side * 2 + 10 * u : 0);
+            float height = RetroUI.BlockHeight(messages[index], size, textWidth, true);
+            float body = free ? Mathf.Max(height, side - pad * 0.6f * u) : height;
+            panel = new Rect(Mathf.Round((Screen.width - topWidth * u) * 0.5f), Mathf.Round(topTop * u), Mathf.Round(topWidth * u), Mathf.Round(body + pad * 1.4f * u));
+            RetroHudInput.Claim("messages", panel);
+            RetroUI.Draw9(panel, RetroUI.Tex("ButtonNormal"), RetroHud.Pixel);
+            RetroUI.Text(new Rect(panel.x + pad * u, Mathf.Round(panel.y + (panel.height - height) * 0.5f), textWidth, height), messages[index], size, RetroUI.Ivory,
+                TextAnchor.UpperLeft, true, true, true);
+            if (!free)
+                return;
+            downButton = new Rect(panel.xMax - pad * u - side, Mathf.Round(panel.y + (panel.height - side) * 0.5f), side, side);
+            upButton = new Rect(downButton.x - side - 4 * u, downButton.y, side, side);
+            RetroHudInput.Square(upButton, "ArrowUp", null, !olderAbove);
+            RetroHudInput.Square(downButton, "ArrowDown", null, back == 0);
         }
     }
 }
