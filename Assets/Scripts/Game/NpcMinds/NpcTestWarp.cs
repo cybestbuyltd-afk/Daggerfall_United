@@ -1,5 +1,5 @@
 // #region agent log
-// Test helper: F9 faces walker; F8 enters last Locate/date building.
+// Test helper: chords only (Ctrl / Alt / Shift). Plain F6, F7, F8 and F9 are the player's own keys.
 using System.Collections.Generic;
 using DaggerfallWorkshop;
 using DaggerfallWorkshop.Game;
@@ -25,7 +25,6 @@ namespace NpcMinds
 {
     public static class NpcTestWarp
     {
-        static int next;
         public static bool Ambition;
         public static void Tick()
         {
@@ -142,45 +141,8 @@ namespace NpcMinds
                 else NpcTestWarpActs.CaptiveTest(shift);
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.F8) && DaggerfallUI.UIManager.TopWindow == DaggerfallUI.Instance.DaggerfallHUD)
-            {
-                // F8: enter last Locate/date/waypoint building; inside = face nearest NPC (PrintScreen may also fire).
-                if (GameManager.Instance.PlayerEnterExit.IsPlayerInsideBuilding)
-                {
-                    NpcTestWarpActs.FaceNearestInside();
-                    NpcHandover.Dbg("H58", "test face while inside", "{}");
-                    return;
-                }
-                int key = NpcWorldStore.World.DateBuilding;
-                if (key == 0)
-                    key = NpcPeopleFinder.LastSoughtBuilding;
-                if (key == 0)
-                    key = NpcWaypoint.FirstBuildingKey();
-                bool found = false;
-                DaggerfallLocation loc = GameManager.Instance.StreamingWorld.CurrentPlayerLocationObject;
-                if (key != 0 && loc != null)
-                    foreach (DaggerfallStaticDoors c in loc.StaticDoorCollections)
-                    {
-                        if (found || c == null || c.Doors == null) continue;
-                        foreach (StaticDoor d in c.Doors)
-                            if (d.buildingKey == key && d.doorType == DoorTypes.Building)
-                            {
-                                PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
-                                PlayerGPS.DiscoveredBuilding db;
-                                GameManager.Instance.PlayerGPS.DiscoverBuilding(key);
-                                if (!GameManager.Instance.PlayerGPS.GetDiscoveredBuilding(key, out db)) break;
-                                pee.BuildingDiscoveryData = db;
-                                pee.IsPlayerInsideTavern = DaggerfallWorkshop.Utility.RMBLayout.IsTavern(db.buildingType);
-                                pee.IsPlayerInsideResidence = DaggerfallWorkshop.Utility.RMBLayout.IsResidence(db.buildingType);
-                                pee.TransitionInterior(c.transform, d, true, false);
-                                found = true;
-                                break;
-                            }
-                    }
-                NpcHandover.Dbg("H58", "test warp into date building", "{\"key\":" + key + ",\"found\":" + NpcHandover.B(found) + "}");
-                return;
-            }
             // Reason: Windows closes Alt+F4; F5=CharacterSheet, F6=Inventory, F9=QuickSave, F11=QuickLoad.
+            // Reason: plain F8 used to warp into a building and could fire with PrintScreen. It is gone.
             // Reason: day-skip is Ctrl+Alt(+Shift)+End so vanilla never steals the key.
             if (Input.GetKeyDown(KeyCode.End) && ctrl && alt &&
                 DaggerfallUI.UIManager.TopWindow == DaggerfallUI.Instance.DaggerfallHUD)
@@ -256,53 +218,10 @@ namespace NpcMinds
                     NpcHud.Say("Test contagion: " + NpcContagion.TestSpread(t9, folk9, NpcWorldStore.Today()), 8f);
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.F7) && !shift && DaggerfallUI.UIManager.TopWindow == DaggerfallUI.Instance.DaggerfallHUD)
-            {
-                // F7: exit building, or skip night to morning for street walkers.
-                DaggerfallWorkshop.Utility.DaggerfallDateTime now = DaggerfallUnity.Instance.WorldTime.Now;
-                bool inside = GameManager.Instance.PlayerEnterExit.IsPlayerInside;
-                if (inside) GameManager.Instance.PlayerEnterExit.TransitionExterior();
-                else if (now.Hour < 8 || now.Hour >= 18)
-                    now.RaiseTime((((33 - now.Hour) % 24) * 3600) - now.Minute * 60);
-                NpcHandover.Dbg("H58", "test step", "{\"inside\":" + NpcHandover.B(inside) + ",\"hour\":" + now.Hour + "}");
-                return;
-            }
+            // Reason: plain F6 is Inventory, plain F7 stepped the clock, plain F9 is QuickSave.
+            // Those warps wrote "Test warp: no walkers nearby." into the message box during play. They are gone.
             if (NpcTestVisit.Tick(ctrl, alt) || NpcTestKeys.Tick(ctrl))
                 return;
-            bool toOwner = Input.GetKeyDown(KeyCode.F6);
-            if ((!Input.GetKeyDown(KeyCode.F9) && !toOwner) || DaggerfallUI.UIManager.TopWindow != DaggerfallUI.Instance.DaggerfallHUD)
-                return;
-            // F6: in front of the one whose plan is tracked on screen (to hear their report).
-            ActivePlan tracked = toOwner ? NpcPlanTrack.Tracked : null;
-            string owner = tracked != null ? tracked.OwnerName : "";
-            Transform player = GameManager.Instance.PlayerObject.transform;
-            var list = new List<MobilePersonNPC>();
-            foreach (GameObject go in ActiveGameObjectDatabase.GetActiveCivilianMobileObjects())
-            {
-                MobilePersonNPC npc = go != null ? go.GetComponent<MobilePersonNPC>() : null;
-                if (toOwner && npc != null && go.activeInHierarchy && npc.NameNPC == owner)
-                {
-                    list.Clear();
-                    list.Add(npc);
-                    break;
-                }
-                if (toOwner || npc == null || npc.IsGuard || NpcPartnerBody.IsBody(npc) || !go.activeInHierarchy || npc.Motor == null || npc.Motor.MoveCount == 0)
-                    continue;
-                list.Add(npc);
-            }
-            if (list.Count == 0)
-            {
-                NpcHud.Say("Test warp: no walkers nearby.", 3f);
-                return;
-            }
-            list.Sort((a, b) => Vector3.Distance(player.position, a.transform.position).CompareTo(Vector3.Distance(player.position, b.transform.position)));
-            MobilePersonNPC pick = list[next++ % list.Count];
-            Vector3 front = pick.transform.forward;
-            front.y = 0;
-            if (front.sqrMagnitude < 0.01f) front = Vector3.forward;
-            player.position = pick.transform.position + front.normalized * 1.8f + Vector3.up * 0.2f;
-            GameManager.Instance.PlayerMouseLook.SetFacing(-front.normalized);
-            NpcHandover.Dbg("H58", "test warp", "{\"npc\":" + NpcHandover.Q(pick.NameNPC) + ",\"count\":" + list.Count + "}");
         }
     }
 }

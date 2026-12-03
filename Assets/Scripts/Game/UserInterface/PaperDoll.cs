@@ -51,6 +51,15 @@ namespace DaggerfallWorkshop.Game.UserInterface
         readonly TextLabel[] armourLabels = new TextLabel[DaggerfallEntity.NumberBodyParts];
         readonly Vector2[] armourLabelPos = new Vector2[] { new Vector2(70, 12), new Vector2(20, 38), new Vector2(86, 38), new Vector2(12, 58), new Vector2(6, 90), new Vector2(18, 120), new Vector2(22, 168) };
 
+        // Reason: the same arrangement as the armour card: a named label beside the figure, a line, a diamond on the part.
+        // Order is Head, RightArm, LeftArm, Chest, Hands, Legs, Feet. Right arm is on the viewer's left.
+        static readonly string[] calloutName = { "Head", "R. Arm", "L. Arm", "Chest", "Hands", "Legs", "Feet" };
+        static readonly Vector2[] calloutGem = {
+            new Vector2(56f, 20f), new Vector2(40f, 52f), new Vector2(70f, 52f), new Vector2(55f, 62f),
+            new Vector2(38f, 104f), new Vector2(52f, 142f), new Vector2(64f, 163f) };
+        static readonly bool[] calloutOnRight = { true, false, true, false, false, false, true };
+        static readonly float[] calloutLabelY = { 22f, 50f, 50f, 84f, 108f, 134f, 158f };
+
         string lastBackgroundName = string.Empty;
         bool showArmorLabels;
 
@@ -102,7 +111,114 @@ namespace DaggerfallWorkshop.Game.UserInterface
             backgroundPanel.Enabled = showBackgroundLayer && ShowBackground;
             characterPanel.Enabled = showCharacterLayer;
 
+            // Reason: the New Classic look draws these numbers itself, in its own lettering
+            if (showArmorLabels)
+            {
+                bool classic = !RetroUI.Windows;
+                for (int i = 0; i < armourLabels.Length; i++)
+                    armourLabels[i].Enabled = classic;
+            }
+
             base.Update();
+        }
+
+        public override void Draw()
+        {
+            base.Draw();
+            if (showArmorLabels && RetroUI.Windows)
+                DrawArmourCallouts();
+        }
+
+        // The armour numbers of the New Classic look, in the arrangement of the armour card: a slate label
+        // with the part's name and its number, a brass line, and a diamond resting on that part of the figure.
+        void DrawArmourCallouts()
+        {
+            Rect area = Rectangle;
+            Vector2 s = LocalScale;
+            float font = Mathf.Clamp(area.height / 20f, 11f, 22f);
+            float line = Mathf.Max(1.5f, area.height / 240f);
+            float gem = Mathf.Max(7f, area.height / 46f);
+            float padX = font * 0.4f;
+            for (int i = 0; i < armourLabels.Length; i++)
+            {
+                string value = armourLabels[i].Text;
+                if (string.IsNullOrEmpty(value))
+                    continue;
+                string name = calloutName[i];
+                float nameW = RetroUI.TextWidth(name, font);
+                float valueW = RetroUI.TextWidth(value, font);
+                float gap = font * 0.5f;
+                float boxW = padX * 2f + nameW + gap + valueW;
+                float boxH = font * 1.45f;
+                float top = area.y + calloutLabelY[i] * s.y - boxH * 0.5f;
+                float x = calloutOnRight[i] ? area.xMax - boxW - s.x : area.x + s.x;
+                Rect box = new Rect(x, top, boxW, boxH);
+                Vector2 mark = new Vector2(area.x + calloutGem[i].x * s.x, area.y + calloutGem[i].y * s.y);
+                Vector2 from = new Vector2(calloutOnRight[i] ? box.xMin : box.xMax, box.center.y);
+                DrawLeader(from, mark, line, gem * 0.45f);
+                DrawGem(mark, gem);
+                Color valueColor = armourLabels[i].TextColor;
+                if (valueColor == DaggerfallUI.DaggerfallDefaultTextColor)
+                    valueColor = RetroUI.Ivory;
+                DrawTag(box, name, value, font, nameW, valueW, gap, padX, valueColor);
+            }
+        }
+
+        // A line from the label to the diamond. When the two are not level it runs straight out, then turns.
+        static void DrawLeader(Vector2 from, Vector2 to, float thick, float stop)
+        {
+            Vector2 d = to - from;
+            float len = d.magnitude;
+            if (len < 1f)
+                return;
+            to = from + d * ((len - Mathf.Min(stop, len * 0.4f)) / len);
+            bool elbow = Mathf.Abs(to.y - from.y) > thick * 5f;
+            Vector2 mid = elbow ? new Vector2(Mathf.Lerp(from.x, to.x, 0.42f), from.y) : to;
+            Stroke(from, mid, thick + 1.6f, RetroUI.Ink);
+            Stroke(from, mid, thick, RetroUI.Brass);
+            if (elbow)
+            {
+                Stroke(mid, to, thick + 1.6f, RetroUI.Ink);
+                Stroke(mid, to, thick, RetroUI.Brass);
+            }
+        }
+
+        static void Stroke(Vector2 a, Vector2 b, float thick, Color color)
+        {
+            Vector2 d = b - a;
+            float len = d.magnitude;
+            if (len < 0.5f)
+                return;
+            Matrix4x4 m = GUI.matrix;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+            RetroUI.Fill(new Rect(a.x, a.y - thick * 0.5f, len, thick), color);
+            GUI.matrix = m;
+        }
+
+        // Reason: a square turned on its corner is the diamond of the armour card
+        static void DrawGem(Vector2 c, float size)
+        {
+            Matrix4x4 m = GUI.matrix;
+            GUIUtility.RotateAroundPivot(45f, c);
+            float side = size * 0.7f;
+            RetroUI.Fill(new Rect(c.x - side, c.y - side, side * 2f, side * 2f), RetroUI.Ink);
+            float inner = side * 0.62f;
+            RetroUI.Fill(new Rect(c.x - inner, c.y - inner, inner * 2f, inner * 2f), RetroUI.Brass);
+            float hot = side * 0.24f;
+            RetroUI.Fill(new Rect(c.x - hot, c.y - hot, hot * 2f, hot * 2f), RetroUI.Ivory);
+            GUI.matrix = m;
+        }
+
+        static void DrawTag(Rect box, string name, string value, float font, float nameW, float valueW, float gap, float padX, Color valueColor)
+        {
+            RetroUI.Fill(box, RetroUI.Slate);
+            float px = Mathf.Max(1f, Mathf.Round(font / 12f));
+            RetroUI.Fill(new Rect(box.x, box.y, box.width, px), RetroUI.Brass);
+            RetroUI.Fill(new Rect(box.x, box.yMax - px, box.width, px), RetroUI.Brass);
+            RetroUI.Fill(new Rect(box.x, box.y, px, box.height), RetroUI.Brass);
+            RetroUI.Fill(new Rect(box.xMax - px, box.y, px, box.height), RetroUI.Brass);
+            RetroUI.Text(new Rect(box.x + padX, box.y, nameW, box.height), name, font, RetroUI.Ivory, TextAnchor.MiddleLeft, true, true);
+            RetroUI.Text(new Rect(box.xMax - padX - valueW, box.y, valueW + 1f, box.height), value, font, valueColor, TextAnchor.MiddleRight, true, true);
         }
 
         #endregion
