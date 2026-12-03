@@ -84,7 +84,7 @@ namespace Assets.Scripts.MyMods
 		private int selectedSlot = -1;
 
 		// Measures of the framed bar in pixels of the design picture
-		const float retroSlot = 90f, retroHeight = 84f, retroBorder = 10f, retroIcon = 54f, retroBottom = 16f;
+		const float retroSlot = 90f, retroHeight = 84f, retroBorder = 10f, retroIcon = 56f, retroIconWide = 78f, retroBottom = 16f;
 
 		/// <summary>The framed New Classic bar is drawn (not while the large HUD strip takes the bottom of the screen).</summary>
 		static bool Retro
@@ -472,8 +472,9 @@ namespace Assets.Scripts.MyMods
 				{
 					// The picture sits in its slot of the framed bar, a little right of and below the number
 					float slotX = RetroLeft + retroBorder + icon.poolIndex * retroSlot;
-					((BaseScreenComponent)val3).Position = RetroToPanel(slotX + (retroSlot - retroIcon) * 0.5f + 8f, RetroTop + (retroHeight - retroIcon) * 0.5f + 2f);
-					((BaseScreenComponent)val3).Size = new Vector2(retroIcon * RetroUI.Unit, retroIcon * RetroUI.Unit);
+					// Reason: on the design a thing nearly fills its slot, wider than it is tall
+					((BaseScreenComponent)val3).Position = RetroToPanel(slotX + (retroSlot - retroIconWide) * 0.5f + 3f, RetroTop + (retroHeight - retroIcon) * 0.5f + 3f);
+					((BaseScreenComponent)val3).Size = new Vector2(retroIconWide * RetroUI.Unit, retroIcon * RetroUI.Unit);
 				}
 				if (++num == iconsPositioning.iconColumns)
 				{

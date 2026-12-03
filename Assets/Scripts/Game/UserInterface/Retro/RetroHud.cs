@@ -17,7 +17,10 @@ namespace DaggerfallWorkshop.Game.UserInterface
     {
         // Design picture measures
         const float edge = 16f;             // space kept to the bottom and side edges of the screen
-        const float tubeWidth = 26f, tubeHeight = 104f, tubeStep = 32f, tubeLeft = 32f;
+        const float tubeWidth = 30f, tubeHeight = 104f, tubeStep = 32f, tubeLeft = 29f;
+        const float tubeFloor = 12f;        // space under the gauges
+        const float capTop = 13.5f, capBottom = 14f, railLeft = 6f, railRight = 5.5f;   // brass around the glass
+        static readonly Color emptyGlass = new Color32(0x0C, 0x0E, 0x16, 225);
         const float compassWidth = 176f, compassHeight = 52f;
         const float reticle = 22f;
         const float handSide = 58f;
@@ -32,16 +35,29 @@ namespace DaggerfallWorkshop.Game.UserInterface
         /// <summary>Three standing gauges in the bottom left: health red, fatigue green, magicka blue.</summary>
         public static void DrawVitals(float health, float fatigue, float magicka)
         {
-            float u = U;
-            float y = Screen.height - (edge + tubeHeight) * u;
-            RetroMeter.Paint(Tube(0, y, u), "HealthFill", health, true, Pixel);
-            RetroMeter.Paint(Tube(1, y, u), "FatigueFill", fatigue, true, Pixel);
-            RetroMeter.Paint(Tube(2, y, u), "MagickaFill", magicka, true, Pixel);
+            // Reason: as on the design, the middle gauge is the shorter one
+            Tube(0, "TubeHealth", 103f, health);
+            Tube(1, "TubeFatigue", 90f, fatigue);
+            Tube(2, "TubeMagicka", 104f, magicka);
         }
 
-        static Rect Tube(int index, float y, float u)
+        // One glass gauge in brass caps: the picture is the full gauge; what is used up is darkened from the top down.
+        static void Tube(int index, string picture, float height, float amount)
         {
-            return new Rect(Mathf.Round((tubeLeft + tubeStep * index) * u), Mathf.Round(y), Mathf.Round(tubeWidth * u), Mathf.Round(tubeHeight * u));
+            Texture2D tube = RetroUI.Tex(picture);
+            if (tube == null)
+                return;
+            // Reason: the picture is drawn at a size that is no whole multiple of its own, so it is smoothed
+            tube.filterMode = FilterMode.Bilinear;
+            float u = U;
+            Rect rect = new Rect(Mathf.Round((tubeLeft + tubeStep * index) * u), Mathf.Round(Screen.height - (tubeFloor + height) * u),
+                Mathf.Round(tubeWidth * u), Mathf.Round(height * u));
+            DaggerfallUI.DrawTexture(rect, tube, ScaleMode.StretchToFill, true);
+            float glass = (height - capTop - capBottom) * u;
+            float gone = glass * (1f - Mathf.Clamp01(amount));
+            if (gone >= 1f)
+                RetroUI.Fill(new Rect(rect.x + Mathf.Round(railLeft * u), rect.y + Mathf.Round(capTop * u),
+                    rect.width - Mathf.Round(railLeft * u) - Mathf.Round(railRight * u), Mathf.Round(gone)), emptyGlass);
         }
 
         /// <summary>Where the "what a click does" picture (hand, eye, mouth) sits: right of the gauges, on their floor.</summary>
@@ -50,7 +66,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
             float u = U;
             float side = handSide * u;
             float width = pictureSize.y > 0 ? side * pictureSize.x / pictureSize.y : side;
-            return new Rect((tubeLeft + tubeStep * 3 + 6) * u, Screen.height - edge * u - side, width, side);
+            return new Rect((tubeLeft + tubeStep * 3 + 6) * u, Screen.height - tubeFloor * u - side, width, side);
         }
 
         public static Vector2 ReticleSize { get { float side = Mathf.Round(reticle * U); return new Vector2(side, side); } }
@@ -95,9 +111,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
             if (lines == null || lines.Count == 0)
                 return;
             float u = U, pixel = Pixel;
-            float size = 22 * u;
+            float size = 19 * u;
             float width = 470 * u, pad = 16 * u;
-            string text = string.Join("\n", lines.ToArray());
+            // Reason: a line of the tracker is a sentence, so it begins with a capital as on the design
+            string[] shown = new string[lines.Count];
+            for (int i = 0; i < shown.Length; i++)
+                shown[i] = string.IsNullOrEmpty(lines[i]) ? "" : char.ToUpper(lines[i][0]) + lines[i].Substring(1);
+            string text = string.Join("\n", shown);
             float height = RetroUI.TextHeight(text, size, width - pad * 2, false);
             Rect rect = new Rect(Mathf.Round(16 * u), Mathf.Round(20 * u), Mathf.Round(width), Mathf.Round(height + pad * 1.5f));
             RetroUI.Draw9(rect, RetroUI.Tex("QuestTracker"), pixel);
