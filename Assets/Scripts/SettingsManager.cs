@@ -386,6 +386,16 @@ namespace DaggerfallWorkshop
         public bool EnhancedSnow { get; set; }
         /// <summary>Load the built-in Decorator (StreamingAssets/Decorator); see BuiltInPacks.</summary>
         public bool Decorator { get; set; }
+        /// <summary>Load the built-in Interesting Eroded Terrains (StreamingAssets/ErodedTerrain); see BuiltInPacks.</summary>
+        public bool ErodedTerrain { get; set; }
+        /// <summary>Load the built-in Harvestable Crops (StreamingAssets/HarvestableCrops); see BuiltInPacks.</summary>
+        public bool HarvestableCrops { get; set; }
+        /// <summary>Load the built-in DET Harvestable Crops (StreamingAssets/DetHarvestableCrops); see BuiltInPacks.</summary>
+        public bool DetHarvestableCrops { get; set; }
+        /// <summary>Load the built-in Fixed Dungeon Exteriors (StreamingAssets/FixedDungeonExteriors); see BuiltInPacks.</summary>
+        public bool FixedDungeonExteriors { get; set; }
+        /// <summary>Load the built-in Shield Widget (StreamingAssets/ShieldWidget); see BuiltInPacks.</summary>
+        public bool ShieldWidget { get; set; }
         /// <summary>Show the repainted townspeople (StreamingAssets/NewPeople) instead of the old pictures; see PeopleSprites.</summary>
         public bool NewTownspeople { get; set; }
         /// <summary>Give the pictures of walking townspeople a rounded body and a soft shadow on the ground; see ReliefSprite.</summary>
@@ -668,6 +678,11 @@ namespace DaggerfallWorkshop
             BlockFixes = GetBool(sectionEnhancements, "BlockFixes");
             EnhancedSnow = GetBool(sectionEnhancements, "EnhancedSnow");
             Decorator = GetBool(sectionEnhancements, "Decorator");
+            ErodedTerrain = GetBool(sectionEnhancements, "ErodedTerrain");
+            HarvestableCrops = GetBool(sectionEnhancements, "HarvestableCrops");
+            DetHarvestableCrops = GetBool(sectionEnhancements, "DetHarvestableCrops");
+            FixedDungeonExteriors = GetBool(sectionEnhancements, "FixedDungeonExteriors");
+            ShieldWidget = GetBool(sectionEnhancements, "ShieldWidget");
             // Reason: the locations and the biomes refuse to start without Expanded Textures.
             if (WorldOfDaggerfall && !ExpandedTextures)
                 ExpandedTextures = true;
@@ -904,6 +919,11 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "BlockFixes", BlockFixes);
             SetBool(sectionEnhancements, "EnhancedSnow", EnhancedSnow);
             SetBool(sectionEnhancements, "Decorator", Decorator);
+            SetBool(sectionEnhancements, "ErodedTerrain", ErodedTerrain);
+            SetBool(sectionEnhancements, "HarvestableCrops", HarvestableCrops);
+            SetBool(sectionEnhancements, "DetHarvestableCrops", DetHarvestableCrops);
+            SetBool(sectionEnhancements, "FixedDungeonExteriors", FixedDungeonExteriors);
+            SetBool(sectionEnhancements, "ShieldWidget", ShieldWidget);
             SetBool(sectionEnhancements, "NewTownspeople", NewTownspeople);
             SetBool(sectionEnhancements, "RoundedPeople", RoundedPeople);
             SetBool(sectionEnhancements, "NpcMindsEnabled", NpcMindsEnabled);

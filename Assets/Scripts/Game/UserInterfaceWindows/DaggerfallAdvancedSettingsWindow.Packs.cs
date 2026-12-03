@@ -34,6 +34,11 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox addonBlockFixesEnabled;
         Checkbox addonSnowEnabled;
         Checkbox addonDecoratorEnabled;
+        Checkbox addonErodedEnabled;
+        Checkbox addonCropsEnabled;
+        Checkbox addonDetCropsEnabled;
+        Checkbox addonExteriorsEnabled;
+        Checkbox addonShieldEnabled;
 
         void BuildDreamPage()
         {
@@ -152,11 +157,52 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             AddNote(GetText("addonBlockFixesBlurb"));
         }
 
+        void BuildFixedDungeonExteriorsPage()
+        {
+            addonExteriorsEnabled = BeginAddonPage("addonExteriors", "door", DaggerfallUnity.Settings.FixedDungeonExteriors);
+            AddPackFiles("packsFiles", BuiltInPacks.ExteriorsFolder);
+            AddNote(GetText("addonExteriorsBlurb"));
+        }
+
+        void BuildShieldWidgetPage()
+        {
+            addonShieldEnabled = BeginAddonPage("addonShield", "shield", DaggerfallUnity.Settings.ShieldWidget);
+            AddPackFiles("packsFiles", BuiltInPacks.ShieldFolder);
+            AddLink(GetText("addonShieldSettings"), GetInfo("addonShieldSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.ShieldFolder));
+            AddNote(GetText("addonShieldBlurb"));
+        }
+
         void BuildEnhancedSnowPage()
         {
             addonSnowEnabled = BeginAddonPage("addonSnow", "scroll", DaggerfallUnity.Settings.EnhancedSnow);
             AddPackFiles("packsFiles", BuiltInPacks.SnowFolder);
             AddNote(GetText("addonSnowBlurb"));
+        }
+
+        void BuildErodedTerrainPage()
+        {
+            addonErodedEnabled = BeginAddonPage("addonEroded", "grass", DaggerfallUnity.Settings.ErodedTerrain);
+            AddPackFiles("packsFiles", BuiltInPacks.ErodedFolder);
+            AddNote(GetText("addonErodedBlurb"));
+        }
+
+        void BuildHarvestableCropsPage()
+        {
+            addonCropsEnabled = BeginAddonPage("addonCrops", "torch", DaggerfallUnity.Settings.HarvestableCrops);
+            AddPackFiles("packsFiles", BuiltInPacks.CropsFolder);
+            AddLink(GetText("addonCropsSettings"), GetInfo("addonCropsSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.CropsFolder));
+            AddNote(GetText("addonCropsBlurb"));
+        }
+
+        void BuildDetHarvestableCropsPage()
+        {
+            addonDetCropsEnabled = BeginAddonPage("addonDetCrops", "horn", DaggerfallUnity.Settings.DetHarvestableCrops);
+            AddPackFiles("packsFiles", BuiltInPacks.DetCropsFolder);
+            AddLink(GetText("addonDetCropsSettings"), GetInfo("addonDetCropsSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.DetCropsFolder));
+            AddNote(GetText("addonDetCropsBlurb"));
         }
 
         void BuildDecoratorPage()
@@ -277,6 +323,16 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 settings.EnhancedSnow = addonSnowEnabled.IsChecked;
             if (addonDecoratorEnabled != null)
                 settings.Decorator = addonDecoratorEnabled.IsChecked;
+            if (addonErodedEnabled != null)
+                settings.ErodedTerrain = addonErodedEnabled.IsChecked;
+            if (addonCropsEnabled != null)
+                settings.HarvestableCrops = addonCropsEnabled.IsChecked;
+            if (addonDetCropsEnabled != null)
+                settings.DetHarvestableCrops = addonDetCropsEnabled.IsChecked;
+            if (addonExteriorsEnabled != null)
+                settings.FixedDungeonExteriors = addonExteriorsEnabled.IsChecked;
+            if (addonShieldEnabled != null)
+                settings.ShieldWidget = addonShieldEnabled.IsChecked;
             if (addonWorldEnabled != null)
             {
                 settings.WorldOfDaggerfall = addonWorldEnabled.IsChecked;

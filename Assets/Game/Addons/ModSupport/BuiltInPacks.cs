@@ -19,17 +19,18 @@
 //   BlockFixes          fixed blocks, locations and models    [Enhancements] BlockFixes
 //   EnhancedSnow        snow that settles on the ground       [Enhancements] EnhancedSnow
 //   Decorator           furniture in an owned home or ship   [Enhancements] Decorator
-//
-// The packs themselves are other people's work and are not part of the source tree; a folder that is missing or
-// empty simply gives nothing.
+//   HarvestableCrops    crops you can pick for ingredients  [Enhancements] HarvestableCrops
+//   DetHarvestableCrops DET crops you can pick             [Enhancements] DetHarvestableCrops
+//   FixedDungeonExteriors dungeon outsides that match the place [Enhancements] FixedDungeonExteriors
+//   ShieldWidget        a shield on the view when one is held [Enhancements] ShieldWidget
+// The packs themselves are other people's work. A missing folder gives nothing.
 using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
-
 namespace DaggerfallWorkshop.Game.Utility.ModSupport
 {
-    public static class BuiltInPacks
+    public static partial class BuiltInPacks
     {
         public const string DreamFolder = "Dream";
         public const string Dream90sFolder = "Dream90s";
@@ -125,7 +126,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 wanted.AddRange(files);
             }
             // Reason: after DREAM, so a painted model wins where DREAM also holds that model. Trees still come after.
-            if (settings.HandpaintedModels)
+            if (HandpaintedModelsWanted())
                 AddHandpainted(wanted, settings.HandpaintedBuildings);
             // Reason: after the painted models, so clear glass wins where both replace the same window.
             if (settings.TransparentWindows)
@@ -146,10 +147,13 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             // Reason: after the picture packs. Terrain reshapes the ground; the locations sit on that ground. An installed mod still loads above them.
             if (settings.WorldOfDaggerfall)
             {
-                if (settings.WorldOfDaggerfallTerrain)
+                if (WorldTerrainWanted())
                     AddNamed(wanted, WorldFolder, "world of daggerfall - terrain");
                 AddNamed(wanted, WorldFolder, "world of daggerfall");
             }
+            // Reason: after World of Daggerfall terrain. It takes the heights only when that terrain pack is off, and the ground paint only when Wilderness is off.
+            if (ErodedTerrainWanted())
+                AddNamed(wanted, ErodedFolder, "interesting-eroded-terrains");
             // Reason: after World of Daggerfall, so that terrain is already in the list when this one looks for it.
             // It replaces the wilderness layout and the ground texturing. It does not replace heights, towns or people.
             if (WildernessWanted())
@@ -166,6 +170,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             // Reason: after the picture packs, so a placed object uses the painted or DREAM mesh when those are on.
             if (DecoratorWanted())
                 AddNamed(wanted, DecoratorFolder, "decorator");
+            AddLatePacks(wanted);
             return wanted;
         }
 

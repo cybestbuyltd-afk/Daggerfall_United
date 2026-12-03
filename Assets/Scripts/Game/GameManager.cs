@@ -143,13 +143,32 @@ namespace DaggerfallWorkshop.Game
 
         public GameObject PlayerObject
         {
-            get { return (playerObject) ? playerObject : playerObject = GetGameObjectWithTag("Player"); }
+            get
+            {
+                if (playerObject)
+                    return playerObject;
+                // Reason: the start screen has no player. Throwing here ran every VR frame and left the headset on an empty colour.
+                if (GameObject.FindGameObjectsWithTag("Player").Length == 0)
+                    return null;
+                return playerObject = GetGameObjectWithTag("Player");
+            }
             set { playerObject = value; }
         }
 
         public PlayerMouseLook PlayerMouseLook
         {
-            get { return (playerMouseLook) ? playerMouseLook : playerMouseLook = GetComponentFromObject<PlayerMouseLook>(MainCameraObject, "MainCamera"); }
+            get
+            {
+                if (playerMouseLook)
+                    return playerMouseLook;
+                // Reason: the startup camera has no mouse look. VR binds that camera, so a missing look must be null.
+                if (!MainCameraObject)
+                    return null;
+                PlayerMouseLook look = MainCameraObject.GetComponent<PlayerMouseLook>();
+                if (!look)
+                    return null;
+                return playerMouseLook = look;
+            }
             set { playerMouseLook = value; }
         }
 
@@ -167,19 +186,43 @@ namespace DaggerfallWorkshop.Game
 
         public StartGameBehaviour StartGameBehaviour
         {
-            get { return (startGameBehaviour) ? startGameBehaviour : startGameBehaviour = GetMonoBehaviour<StartGameBehaviour>(); }
+            get
+            {
+                if (startGameBehaviour)
+                    return startGameBehaviour;
+                // Reason: the startup scene has none. VR comfort asks every frame and must get null, not an exception.
+                StartGameBehaviour found = GetMonoBehaviour<StartGameBehaviour>(false);
+                if (found)
+                    startGameBehaviour = found;
+                return found;
+            }
             set { startGameBehaviour = value; }
         }
 
         public PlayerEntity PlayerEntity
         {
-            get { return (playerEntity != null) ? playerEntity : playerEntity = PlayerEntityBehaviour.Entity as PlayerEntity; }
+            get
+            {
+                if (playerEntity != null)
+                    return playerEntity;
+                DaggerfallEntityBehaviour behaviour = PlayerEntityBehaviour;
+                if (behaviour == null)
+                    return null;
+                return playerEntity = behaviour.Entity as PlayerEntity;
+            }
             set { playerEntity = value; }
         }
 
         public DaggerfallEntityBehaviour PlayerEntityBehaviour
         {
-            get { return (playerEntityBehaviour != null) ? playerEntityBehaviour : playerEntityBehaviour = GetComponentFromObject<DaggerfallEntityBehaviour>(PlayerObject); }
+            get
+            {
+                if (playerEntityBehaviour != null)
+                    return playerEntityBehaviour;
+                if (!PlayerObject)
+                    return null;
+                return playerEntityBehaviour = GetComponentFromObject<DaggerfallEntityBehaviour>(PlayerObject);
+            }
             set { playerEntityBehaviour = value; }
         }
 
@@ -1017,16 +1060,14 @@ namespace DaggerfallWorkshop.Game
         public static T GetComponentFromObject<T>(GameObject obj, string tag = null) where T : Component
         {
             T result = default(T);    
-            if(obj == null && !string.IsNullOrEmpty(tag))
+            if (obj == null && !string.IsNullOrEmpty(tag))
             {
-                obj = GetGameObjectWithTag(tag);
+                // Reason: FindGameObjectWithTag throws when the start screen has no player. An empty result is null.
+                GameObject[] tagged = GameObject.FindGameObjectsWithTag(tag);
+                obj = tagged.Length > 0 ? tagged[0] : null;
             }
-            else if(obj == null && string.IsNullOrEmpty(tag))
-            {
-                string errorText = string.Format("GameManager could not find component type {0} - both object & string were null.", typeof(T));
-                Debug.LogError(errorText);
-                throw new Exception(errorText);
-            }
+            if (obj == null)
+                return null;
             
             if(obj != null)
             {

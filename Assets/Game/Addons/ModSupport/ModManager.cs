@@ -205,22 +205,27 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             // Reason: the snow pack's script is not compiled (this game's script compiler rejects it). The core starts the one snowfall.
             DaggerfallWorkshop.Game.Weather.EnhancedSnow.Apply(BuiltInPacks.EnhancedSnowWanted());
             Debug.Log(BuiltInPacks.LivingWorldReport(living));
-            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5}, trees {6}, hdtrees {7}, windows {8}, models {9}, taverns {10}, skills {11}, world {12}, wilderness {13}, visual {14}, fixes {15}, snow {16}, decorator {17})", loaded, files.Count,
+            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5}, trees {6}, hdtrees {7}, windows {8}, models {9}, taverns {10}, skills {11}, world {12}, wilderness {13}, visual {14}, fixes {15}, snow {16}, decorator {17}, eroded {18}, crops {19}, detcrops {20}, exteriors {21}, shield {22})", loaded, files.Count,
                 !DaggerfallUnity.Settings.DreamGraphics ? "off" : BuiltInPacks.DreamStyleFolder,
                 DaggerfallUnity.Settings.EnemyExpansion ? "on" : "off", DaggerfallUnity.Settings.ExpandedTextures ? "on" : "off",
                 DaggerfallUnity.Settings.RealGrass ? "on" : "off", DaggerfallUnity.Settings.LowPolyTrees ? "on" : "off",
                 DaggerfallUnity.Settings.Simple3dTreesHD ? "on" : "off",
                 DaggerfallUnity.Settings.TransparentWindows ? "on" : "off",
-                !DaggerfallUnity.Settings.HandpaintedModels ? "off" : DaggerfallUnity.Settings.HandpaintedBuildings ? "on+buildings" : "on",
+                !BuiltInPacks.HandpaintedModelsWanted() ? "off" : DaggerfallUnity.Settings.HandpaintedBuildings ? "on+buildings" : "on",
                 DaggerfallUnity.Settings.TavernsRedone ? "on" : "off",
                 DaggerfallUnity.Settings.ViewableSkillProgress ? "on" : "off",
                 !DaggerfallUnity.Settings.WorldOfDaggerfall ? "off" :
-                    "on" + (DaggerfallUnity.Settings.WorldOfDaggerfallBiomes ? "+biomes" : "") + (DaggerfallUnity.Settings.WorldOfDaggerfallTerrain ? "+terrain" : ""),
+                    "on" + (DaggerfallUnity.Settings.WorldOfDaggerfallBiomes ? "+biomes" : "") + (BuiltInPacks.WorldTerrainWanted() ? "+terrain" : ""),
                 BuiltInPacks.WildernessWanted() ? "on" : "off",
                 BuiltInPacks.VisualOverhaulWanted() ? "on" : "off",
                 BuiltInPacks.BlockFixesWanted() ? "on" : "off",
                 BuiltInPacks.EnhancedSnowWanted() ? "on" : "off",
-                BuiltInPacks.DecoratorWanted() ? "on" : "off");
+                BuiltInPacks.DecoratorWanted() ? "on" : "off",
+                BuiltInPacks.ErodedTerrainWanted() ? "on" : "off",
+                BuiltInPacks.HarvestableCropsWanted() ? "on" : "off",
+                BuiltInPacks.DetCropsWanted() ? "on" : "off",
+                BuiltInPacks.FixedDungeonExteriorsWanted() ? "on" : "off",
+                BuiltInPacks.ShieldWidgetWanted() ? "on" : "off");
         }
 
         /// <summary>
@@ -654,6 +659,12 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             BuiltInPacks.BlockFixesCopies = 0;
             BuiltInPacks.EnhancedSnowCopies = 0;
             BuiltInPacks.DecoratorCopies = 0;
+            BuiltInPacks.ErodedCopies = 0;
+            BuiltInPacks.CropsCopies = 0;
+            BuiltInPacks.DetCropsCopies = 0;
+            BuiltInPacks.ExteriorsCopies = 0;
+            BuiltInPacks.ShieldCopies = 0;
+            BuiltInPacks.ModelsCopies = 0;
             var modFiles = Directory.GetFiles(ModDirectory, "*" + MODEXTENSION, SearchOption.AllDirectories);
             var modFileNames = new string[modFiles.Length];
             var loadedModNames = GetAllModFileNames();
@@ -713,6 +724,48 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                     continue;
                 }
 
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsErodedFile(modFilePath))
+                {
+                    BuiltInPacks.ErodedCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsCropsFile(modFilePath))
+                {
+                    BuiltInPacks.CropsCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsDetCropsFile(modFilePath))
+                {
+                    BuiltInPacks.DetCropsCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsExteriorsFile(modFilePath))
+                {
+                    BuiltInPacks.ExteriorsCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsShieldFile(modFilePath))
+                {
+                    BuiltInPacks.ShieldCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsHandpaintedFile(modFilePath))
+                {
+                    BuiltInPacks.ModelsCopies++;
+                    continue;
+                }
+
                 //prevent trying to re-load same asset bundles on refresh
                 if (loadedModNames.Length > 0)
                 {
@@ -765,6 +818,54 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                     continue;
                 }
 
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsErodedMod(mod.GUID))
+                {
+                    BuiltInPacks.ErodedCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsCropsMod(mod.GUID))
+                {
+                    BuiltInPacks.CropsCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsDetCropsMod(mod.GUID))
+                {
+                    BuiltInPacks.DetCropsCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsExteriorsMod(mod.GUID))
+                {
+                    BuiltInPacks.ExteriorsCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsShieldMod(mod.GUID))
+                {
+                    BuiltInPacks.ShieldCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
+                // Reason: a renamed standalone still carries one of these GUIDs. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsHandpaintedMod(mod.GUID))
+                {
+                    BuiltInPacks.ModelsCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
                 mod.LoadPriority = i;
                 int index = GetModIndex(mod.Title);
                 if (index < 0)
@@ -788,6 +889,24 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
 
             if (BuiltInPacks.DecoratorCopies > 0)
                 Debug.LogFormat("Decorator: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.DecoratorCopies);
+
+            if (BuiltInPacks.ErodedCopies > 0)
+                Debug.LogFormat("Interesting Eroded Terrains: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.ErodedCopies);
+
+            if (BuiltInPacks.CropsCopies > 0)
+                Debug.LogFormat("Harvestable Crops: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.CropsCopies);
+
+            if (BuiltInPacks.DetCropsCopies > 0)
+                Debug.LogFormat("DET Harvestable Crops: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.DetCropsCopies);
+
+            if (BuiltInPacks.ExteriorsCopies > 0)
+                Debug.LogFormat("Fixed Dungeon Exteriors: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.ExteriorsCopies);
+
+            if (BuiltInPacks.ShieldCopies > 0)
+                Debug.LogFormat("Shield Widget: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.ShieldCopies);
+
+            if (BuiltInPacks.ModelsCopies > 0)
+                Debug.LogFormat("Handpainted Models: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.ModelsCopies);
 
             if (refresh)
             {

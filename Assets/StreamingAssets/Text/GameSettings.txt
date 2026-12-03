@@ -69,7 +69,7 @@ addonTavernsInfo,                                   More furniture and decoratio
 addonTavernsBlurb,                                  49 of the 98 taverns are rebuilt inside. DREAM and the other packs still supply the pictures of the walls and the people. A change made here counts for the game you start next.
 addonModels,                                        Handpainted Models
 addonModelsInfo,                                    Painted models for furniture treasure and clutter by AlexanderSig.
-addonModelsBlurb,                                   Hundreds of the game's models and flats are drawn again by hand. DREAM still supplies the pictures these models do not replace. A change made here counts for the game you start next.
+addonModelsBlurb,                                   Hundreds of the game's models and flats are drawn again by hand. DREAM still supplies the pictures these models do not replace. A standalone copy in Mods is ignored. A change made here counts for the game you start next.
 modelBuildings,                                     City walls and guild halls
 modelBuildingsInfo,                                 Also redraws the outside of towns. Leave this off while DREAM is on. It can hitch while you are outdoors.
 addonWindows,                                       Transparent Windows
@@ -86,7 +86,7 @@ worldTerrain,                                     Mountains and rivers
 worldTerrainInfo,                                 Generated mountains hills rivers canyons and dunes on the original map. Off: the flat original ground.
 addonWilderness,                                  Wilderness Overhaul
 addonWildernessInfo,                              Forests fields rainforests and deserts by Daniel87 and Macadaynu.
-addonWildernessBlurb,                             On: the wilderness is laid out again and the ground around a town is cleared by the size of that town. The seed the clearance fireflies and shooting stars are under Wilderness settings and are read when the game starts. World of Daggerfall still shapes the ground. DREAM still paints the trees. Real Grass still covers the ground. A standalone copy in the Mods folder is ignored. Turning this on or off counts for the game you start next.
+addonWildernessBlurb,                             On: the wilderness is laid out again and the ground around a town is cleared by the size of that town. The first start uses the DREAM 2026 preset. A change you save under Wilderness settings is the one kept next start. World of Daggerfall still shapes the ground. DREAM still paints the trees. Real Grass still covers the ground. A standalone copy in the Mods folder is ignored. Turning this on or off counts for the game you start next.
 addonVisual,                                      Visual Overhaul
 addonVisualInfo,                                  Light shadows and the screen look by Kitz.
 addonVisualBlurb,                                 On: sunlight local lights shadows and the screen look are handled here. F10 stays the NPC Minds settings key. Sneak and the number keys stay the game's. Ambient is still chosen by the place and the time and this only scales interiors and dungeons. Bloom ambient occlusion and vignette on the core effects pages are not drawn a second time while this is on. Antialiasing and shadow resolution stay on the core pages. Shadow distance while its shadows are on is the one under Visual Overhaul settings. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next. The extra shadow shaders are not in this pack so that one warning in the log is expected.
@@ -100,6 +100,27 @@ blockFixesSettingsInfo,                           Whether to look for a newer re
 addonSnow,                                        Enhanced Snow
 addonSnowInfo,                                    Snow that settles on the ground by iLikeGothMommys.
 addonSnowBlurb,                                   On: the game's snow falls onto the ground you can see and keeps falling while you move. Clear windows still show that snow when Transparent Windows is on. A second start does not make a second snowfall. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+addonEroded,                                      Eroded Terrain
+addonErodedInfo,                                  Mountains hills canyons and dunes by monobelisk and Freak2121.
+addonErodedBlurb,                                 On: this shapes the ground only while World of Daggerfall terrain is off. While that terrain is on it keeps the heights and the rivers. Wilderness Overhaul keeps the ground paint. Trees towns and people stay as they are. The view distance stays the game's. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+addonCrops,                                       Harvestable Crops
+addonCropsInfo,                                   Crops you can pick for ingredients by TheLacus.
+addonCropsBlurb,                                  On: a crop plant can be looked at grabbed or stolen for ingredients. A harvested plant grows back after the number of days in Harvestable Crops settings. Those settings are read when the game starts. DREAM and the other picture packs still paint the plant. Trees towns and people stay as they are. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+addonCropsSettings,                               Harvestable Crops settings
+addonCropsSettingsInfo,                           Days to regrow whether a pick always works and whether a farm asks for a good name.
+addonDetCrops,                                    DET Harvestable Crops
+addonDetCropsInfo,                                Extra crops from Daggerfall Expanded Textures that you can pick by TheLacus Ninelan and carademono.
+addonDetCropsBlurb,                               On: an expanded-texture crop can be looked at grabbed or stolen for ingredients including the fruit that pack adds. A harvested plant grows back after the number of days in DET Harvestable Crops settings. Those settings are read when the game starts. Classic crop plants stay with Harvestable Crops when that pack is on so a pick is stored once. Expanded Textures paints the plant. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+addonDetCropsSettings,                            DET Harvestable Crops settings
+addonDetCropsSettingsInfo,                        Days to regrow whether a pick always works and whether a farm asks for a good name.
+addonExteriors,                                   Fixed Dungeon Exteriors
+addonExteriorsInfo,                               Dungeon outsides that match the place by Cliffworms.
+addonExteriorsBlurb,                              On: a dungeon outside matches the kind of place it is. A castle looks like a castle and a graveyard like a graveyard instead of the usual cave mound. The pictures on those buildings stay with DREAM and the other picture packs. Block Fixes still load first. A mod in the Mods folder that replaces the same place still wins. This pack has no further options. Turning this on or off counts for the game you start next.
+addonShield,                                      Shield Widget
+addonShieldInfo,                                  A shield on the view when one is held by RedRoryOTheGlen.
+addonShieldBlurb,                                 On: a shield you are holding is drawn on the view. Size place and what it does while you walk attack or cast are under Shield Widget settings and are read when the game starts. The combat handler that lets a hit move the shield loads with it and does not change the blow. Eye of the Beholder and the first-person arm mod are not in this game so the shield stays on the view. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+addonShieldSettings,                              Shield Widget settings
+addonShieldSettingsInfo,                          Size place bob and what the shield does while you walk attack or cast.
 addonDecorator,                                    Decorator
 addonDecoratorInfo,                                Furniture in a home or ship you own by Kaedius.
 addonDecoratorBlurb,                               On: inside a home or ship you own the / key opens placement. Gold cost guild limit and a custom key are under Decorator settings and are read when the game starts. A new object uses the Handpainted or DREAM mesh when that pack is on. Sneak still sneaks and only hides this panel while the panel is open. A second start does not make a second placer. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.

@@ -23,7 +23,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings
     /// <summary>
     /// Holder for mod settings.
     /// </summary>
-    public class ModSettingsData
+    public partial class ModSettingsData
     {
         #region Fields
 
@@ -114,6 +114,15 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings
             if (defaultValues == null)
                 defaultValues = new SettingsValues();
 
+            // Reason: reset for Wilderness Overhaul goes back to DREAM 2026, which is the start this game ships.
+            Preset dream = DreamWildernessPreset();
+            if (dream != null && IsCompatible(dream))
+            {
+                defaultValues.SettingsVersion = Version;
+                defaultValues.Values = dream.Values;
+                return;
+            }
+
             FillPreset(defaultValues, true);
         }
 
@@ -140,13 +149,28 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings
             {
                 // Apply local values
                 ApplyPreset(settings);
+                // Reason: a saved change stays. The log names the preset only while every value still matches it.
+                if (UsesDreamWilderness(settings))
+                    Debug.Log("Wilderness Overhaul: DREAM 2026 preset. A change you save is the one kept next start.");
+                else if (DreamWildernessPreset() != null)
+                    Debug.Log("Wilderness Overhaul: keeping the settings you saved.");
             }
             else
             {
-                // Save to disk default values
-                Save();
-                Debug.LogFormat("Settings for {0} are missing or incompatible with current version. " +
-                        "New settings have been recreated with default values", mod.Title);
+                Preset dream = DreamWildernessPreset();
+                if (dream != null && IsCompatible(dream))
+                {
+                    ApplyPreset(dream);
+                    Save();
+                    Debug.Log("Wilderness Overhaul: started on the DREAM 2026 preset. A change you save is the one kept next start.");
+                }
+                else
+                {
+                    // Save to disk default values
+                    Save();
+                    Debug.LogFormat("Settings for {0} are missing or incompatible with current version. " +
+                            "New settings have been recreated with default values", mod.Title);
+                }
             }
         }
 
