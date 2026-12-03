@@ -279,12 +279,32 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 base.UpdateItemInfoPanel(tokens);
         }
 
+        /// <summary>Writes the panel under the pack (picture tests).</summary>
+        public void ShowNamed(string title, string body)
+        {
+            ShowInfo(title, body);
+        }
+
         void ShowInfo(string title, string body)
         {
             if (infoTitle == null)
                 return;
             infoTitle.Text = title;
             infoBody.Text = body;
+            // Reason: a long name, such as a book and who wrote it, takes a second line, and the worth and weight move down under it
+            bool two = !string.IsNullOrEmpty(title) && RetroUI.TextWidth(title, 31f, true) > 470f;
+            float font = 31f;
+            if (two && RetroUI.TextHeight(title, 31f, 470f, true) > 68f)
+                font = 24f;
+            infoTitle.FontSize = font;
+            infoTitle.Wrap = two;
+            infoTitle.Anchor = two ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            Rect titleRect = RetroUI.R(934, two ? 748 : 754, 470, two ? 68 : 36);
+            infoTitle.Position = titleRect.position;
+            infoTitle.Size = titleRect.size;
+            Rect bodyRect = RetroUI.R(943, two ? 818 : 791, 460, 80);
+            infoBody.Position = bodyRect.position;
+            infoBody.Size = bodyRect.size;
             if (title == null)
                 infoPicture.BackgroundTexture = null;
         }

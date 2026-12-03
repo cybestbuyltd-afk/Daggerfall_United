@@ -81,6 +81,7 @@ retroExitSmall,             Exit
 retroBuy,                   Buy
 retroCost,                  Cost {0}
 retroGoldHave,              Gold {0}
+retroSpellPage,             {0} / {1}
 
 - Skills on the character sheet
 
@@ -90,6 +91,7 @@ retroNoSkills,              No skills in this category.
 
 retroTasks,                 TASKS ({0})
 retroMessages,              MESSAGES ({0})
+retroPointer,               F12 frees the pointer
 
 - Message boxes (the words on their buttons)
 

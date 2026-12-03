@@ -11,10 +11,10 @@ using DaggerfallWorkshop.Game.UserInterface;
 namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 {
     /// <summary>
-    /// The spellbook as an open book: the spells listed on the left page, the chosen spell on the right page
-    /// (name and spell points on a plaque, its three pictures, an engraving, what it does), and Delete, Up,
-    /// Sort, Down, Exit along the bottom. With a spell seller the first button buys and the middle ones show
-    /// the price and the player's gold.
+    /// The spellbook as an open book: the spells listed on the left page, which turns by pages when there are
+    /// more than fit, the chosen spell on the right page (name and spell points on a plaque, its three pictures,
+    /// one engraving shared by every spell, what it does), and Delete, Up, Sort, Down, Exit along the bottom.
+    /// With a spell seller the first button buys and the middle ones show the price and the player's gold.
     /// Reason: built on the game's own spellbook (with its quick-bar keys), which keeps doing all the work:
     /// this class only makes the things that window expects and puts them where the design has them.
     /// All positions are pixels of the design picture (1672 x 941).
@@ -23,7 +23,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
     {
         const int rows = 10;
 
-        RetroLabel nameText, pointsText, costText, goldText;
+        RetroLabel nameText, pointsText, costText, goldText, pageLabel;
         readonly RetroLabel[] effectTexts = new RetroLabel[3];
         RetroImage engraving;
         RetroButton listUp, listDown;
@@ -68,7 +68,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             spellsListScrollBar = new VerticalScrollBar();
             spellsListScrollBar.OnScroll += SpellsListScrollBar_OnScroll;
 
-            engraving = new RetroImage("EngravingShock", RetroUI.R(872, 280, 658, 270));
+            // Reason: one engraving for every spell. A picture for each spell, or even each element, cannot be drawn for a whole book.
+            engraving = new RetroImage("EngravingMagic", RetroUI.R(872, 280, 658, 270));
             engraving.Enabled = false;
             mainPanel.Components.Add(engraving);
 
@@ -81,6 +82,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 effectTexts[i] = new RetroLabel("", RetroUI.R(990, 578 + i * 30, 440, 30), 30, TextAnchor.MiddleCenter);
                 effectTexts[i].Color = RetroUI.Ink;
                 effectTexts[i].Shadow = false;
+                effectTexts[i].Wrap = true;
                 mainPanel.Components.Add(effectTexts[i]);
             }
         }
@@ -116,6 +118,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             upArrowButton.OnMouseClick += UpArrowButton_OnMouseClick;
             downArrowButton = listDown = Arrow("ArrowDown", 754, 676);
             downArrowButton.OnMouseClick += DownArrowButton_OnMouseClick;
+
+            // The page number sits in the blank of the left page, above the flowers
+            pageLabel = new RetroLabel("", RetroUI.R(360, 742, 360, 36), 28, TextAnchor.MiddleCenter);
+            pageLabel.Color = RetroUI.Ink;
+            pageLabel.Heavy = false;
+            pageLabel.Shadow = false;
+            mainPanel.Components.Add(pageLabel);
         }
 
         protected override void SetupIcons()
@@ -159,14 +168,20 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             if (!IsSetup || nameText == null)
                 return;
 
-            nameText.Text = spellNameLabel.Text;
+            FitSpellName(spellNameLabel.Text);
             pointsText.Text = buyMode ? "" : spellPointsLabel.Text;
             if (buyMode)
             {
                 costText.Text = string.Format(RetroUI.T("retroCost"), spellCostLabel.Text);
                 goldText.Text = string.Format(RetroUI.T("retroGoldHave"), goldLabel.Text);
             }
-            listUp.Enabled = listDown.Enabled = spellsListBox.Count > rows;
+            int pages = Mathf.Max(1, (spellsListBox.Count + rows - 1) / rows);
+            int page = spellsListBox.Count == 0 ? 0 : Mathf.Clamp(spellsListBox.ScrollIndex / rows, 0, pages - 1);
+            pageLabel.Text = string.Format(RetroUI.T("retroSpellPage"), page + 1, pages);
+            pageLabel.Enabled = spellsListBox.Count > 0;
+            listUp.Enabled = listDown.Enabled = true;
+            listUp.Disabled = page <= 0;
+            listDown.Disabled = page >= pages - 1;
 
             // One effect is written large on two lines, as in the design; two or three get a line each
             int count = 0;
@@ -189,16 +204,93 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 effectTexts[i].Text = string.IsNullOrEmpty(kind) ? group : alone ? group + "\n" + kind : group + " \u2013 " + kind;
             }
 
-            // The engraving follows what the spell is made of: lightning, fire, cold, poison or plain magic
-            EffectBundleSettings spell;
-            bool chosen = Chosen(out spell);
-            engraving.Enabled = chosen && spellIconPanel.Enabled;
-            if (engraving.Enabled)
+            engraving.Enabled = spellsListBox.SelectedIndex >= 0 && spellIconPanel.Enabled;
+        }
+
+        // A long spell name wraps under itself, and stops short of the spell-point numbers on the same plaque
+        void FitSpellName(string text)
+        {
+            const float wide = 290f;
+            nameText.Text = text;
+            bool two = !string.IsNullOrEmpty(text) && RetroUI.TextWidth(text, 42f, true) > wide;
+            float font = two ? 28f : 42f;
+            if (two && RetroUI.TextHeight(text, 28f, wide, true) > 80f)
+                font = 22f;
+            nameText.Wrap = two;
+            nameText.FontSize = font;
+            nameText.Anchor = two ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            Rect rect = RetroUI.R(918, two ? 64 : 70, wide, two ? 86 : 50);
+            nameText.Position = rect.position;
+            nameText.Size = rect.size;
+        }
+
+        protected override void UpdateSelection()
+        {
+            // Reason: the old scroll bar clamps the list and would pull the last page back over the one before it
+            int sel = spellsListBox.SelectedIndex;
+            int pageScroll = sel >= 0 ? (sel / rows) * rows : (spellsListBox.ScrollIndex / rows) * rows;
+            base.UpdateSelection();
+            spellsListBox.ScrollIndex = pageScroll;
+        }
+
+        protected override void UpArrowButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        {
+            TurnPage(-1);
+        }
+
+        protected override void DownArrowButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        {
+            TurnPage(1);
+        }
+
+        void TurnPage(int step)
+        {
+            int count = spellsListBox.Count;
+            int pages = Mathf.Max(1, (count + rows - 1) / rows);
+            int page = Mathf.Clamp(spellsListBox.ScrollIndex / rows + step, 0, pages - 1);
+            int index = page * rows;
+            if (index == spellsListBox.ScrollIndex)
+                return;
+            spellsListBox.ScrollIndex = index;
+            DaggerfallUI.Instance.PlayOneShot(SoundClips.PageTurn);
+        }
+
+        /// <summary>The page numbers written on the left page (picture tests).</summary>
+        public string PageText
+        {
+            get { return pageLabel == null ? "" : pageLabel.Text; }
+        }
+
+        /// <summary>Turns the left page (picture tests). Returns how many pages the book has.</summary>
+        public int ShowPage(int page)
+        {
+            int pages = Mathf.Max(1, (spellsListBox.Count + rows - 1) / rows);
+            page = Mathf.Clamp(page, 0, pages - 1);
+            spellsListBox.ScrollIndex = page * rows;
+            return pages;
+        }
+
+        /// <summary>
+        /// Adds copies of the first spell so a picture run can turn a page. Nothing is written to the save.
+        /// Returns how many spells the book then holds.
+        /// </summary>
+        public int AddPictureSpells(int extra)
+        {
+            EffectBundleSettings[] owned = GameManager.Instance.PlayerEntity.GetSpells();
+            if (owned == null || owned.Length == 0)
+                return spellsListBox.Count;
+            for (int n = 0; n < extra; n++)
             {
-                string kind = spell.ElementType == ElementTypes.Shock ? "Shock" : spell.ElementType == ElementTypes.Fire ? "Fire" :
-                    spell.ElementType == ElementTypes.Cold ? "Cold" : spell.ElementType == ElementTypes.Poison ? "Poison" : "Magic";
-                engraving.Picture = RetroUI.Tex("Engraving" + kind);
+                EffectBundleSettings copy = owned[0];
+                copy.Name = "The Long Spell of Page Turning " + (n + 1);
+                GameManager.Instance.PlayerEntity.AddSpell(copy);
             }
+            RefreshSpellsList(false);
+            spellsListBox.ScrollIndex = 0;
+            if (spellsListBox.Count > 0)
+                spellsListBox.SelectedIndex = 0;
+            UpdateSelection();
+            return spellsListBox.Count;
         }
 
         /// <summary>Turns the book to a spell of the list by its place (picture tests).</summary>
@@ -206,22 +298,6 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         {
             if (index >= 0 && index < spellsListBox.Count)
                 spellsListBox.SelectIndex(index);
-        }
-
-        bool Chosen(out EffectBundleSettings spell)
-        {
-            spell = new EffectBundleSettings();
-            int index = spellsListBox.SelectedIndex;
-            if (index < 0)
-                return false;
-            if (buyMode)
-            {
-                if (index >= offeredSpells.Count)
-                    return false;
-                spell = offeredSpells[index];
-                return true;
-            }
-            return GameManager.Instance.PlayerEntity.GetSpell(index, out spell);
         }
 
         // A button of the bottom row: its frame is part of the desk picture, so only the word and the light under the pointer are drawn

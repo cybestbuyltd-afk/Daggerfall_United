@@ -41,10 +41,16 @@ namespace DaggerfallWorkshop.Game.UserInterface
             list.SelectIndex(index);
         }
 
+        // Reason: the page turns as a whole. A wheel step of one line would hide how many spells the book holds.
         void Turn(int step)
         {
-            int last = Mathf.Max(0, list.Count - rows);
-            list.ScrollIndex = Mathf.Clamp(list.ScrollIndex + step, 0, last);
+            int lastPage = list.Count <= 0 ? 0 : (list.Count - 1) / rows;
+            int page = Mathf.Clamp(list.ScrollIndex / rows + step, 0, lastPage);
+            int index = page * rows;
+            if (index == list.ScrollIndex)
+                return;
+            list.ScrollIndex = index;
+            DaggerfallUI.Instance.PlayOneShot(SoundClips.PageTurn);
         }
 
         public override void Draw()
@@ -76,7 +82,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 Color fadedInk = new Color32(0x8A, 0x78, 0x62, 255);
                 Color color = chosen ? (faded ? RetroUI.Dim : RetroUI.Ivory) : (faded ? fadedInk : RetroUI.Ink);
                 string text = item.textLabel.Text.Replace(" - ", " \u2013 ");
-                RetroUI.Text(new Rect(rect.x + 61 * unit, y, rect.width - 70 * unit, 53 * unit), text, 38 * unit, color, TextAnchor.MiddleLeft, true, chosen);
+                float size = 38 * unit;
+                float box = rect.width - 70 * unit;
+                // Reason: a long spell name wraps onto a second line inside its row instead of running off the page
+                bool two = RetroUI.TextWidth(text, size, true) > box;
+                if (two)
+                    size = 22 * unit;
+                RetroUI.Text(new Rect(rect.x + 61 * unit, y, box, 53 * unit), text, size, color, TextAnchor.MiddleLeft, true, chosen, two);
             }
         }
     }

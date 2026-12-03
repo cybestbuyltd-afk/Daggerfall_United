@@ -200,6 +200,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
             Rect head = new Rect(panel.x + pad * u, panel.y, panel.width - pad * 2 * u, headHeight * u);
             RetroUI.Text(head, string.Format(RetroUI.T("retroTasks"), tasks.Count), 22 * u, RetroUI.Brass, TextAnchor.MiddleLeft);
             float side = Mathf.Round(arrow * u);
+            RetroHud.PointerHint(new Rect(head.x, head.y, head.width - side - 8 * u, head.height), u, TextAnchor.MiddleRight);
             foldButton = new Rect(panel.xMax - pad * u - side, Mathf.Round(panel.y + (headHeight * u - side) * 0.5f), side, side);
             // Reason: a plus and a minus, so the button that folds is not taken for the arrows that move the list
             RetroHudInput.Square(foldButton, null, Collapsed ? "+" : "\u2013", false);
@@ -431,6 +432,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
             RetroUI.Draw9(panel, RetroUI.Tex("ButtonNormal"), RetroHud.Pixel);
             RetroUI.Text(new Rect(panel.x + pad * u, panel.y, panel.width - pad * 2 * u, panel.height),
                 string.Format(RetroUI.T("retroMessages"), messages.Count), 20 * u, RetroUI.Brass, TextAnchor.MiddleLeft);
+            RetroHud.PointerHint(panel, u, TextAnchor.MiddleCenter);
             float side = Mathf.Round(arrow * u);
             foldButton = new Rect(panel.xMax - pad * u - side, Mathf.Round(panel.y + (panel.height - side) * 0.5f), side, side);
             RetroHudInput.Square(foldButton, null, "+", !RetroHudInput.CursorFree);

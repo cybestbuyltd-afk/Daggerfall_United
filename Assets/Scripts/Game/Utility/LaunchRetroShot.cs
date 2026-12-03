@@ -123,13 +123,26 @@ namespace DaggerfallWorkshop.Game.Utility
                     pack.ShowTab(2);
                     yield return new WaitForSecondsRealtime(1f);
                     yield return Snap(folder, tag + "-inventory-clothing.png");
+                    pack.ShowNamed("The Legend of Lovers Lament by Croll Baumoval", "Worth: 580 gold\nWeight: 2 kg");
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    yield return Snap(folder, tag + "-inventory-long.png");
                 }
-                // Reason: the engraving follows the spell, so a second spell is pictured too
+                // Reason: a second spell, then a full extra page, then a name long enough to wrap
                 if (top is RetroSpellBookWindow)
                 {
-                    ((RetroSpellBookWindow)top).ChooseSpell(1);
+                    RetroSpellBookWindow book = (RetroSpellBookWindow)top;
+                    book.ChooseSpell(1);
                     yield return new WaitForSecondsRealtime(1f);
                     yield return Snap(folder, tag + "-spellbook1.png");
+                    int count = book.AddPictureSpells(18);
+                    int pages = book.ShowPage(1);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Debug.Log("Retro shot: spell pages " + pages + " showing '" + book.PageText + "' of " + count + " spells");
+                    yield return Snap(folder, tag + "-spellbook-page.png");
+                    if (count > 0)
+                        book.ChooseSpell(count - 1);
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    yield return Snap(folder, tag + "-spellbook-long.png");
                 }
                 yield return Clear(ui);
             }

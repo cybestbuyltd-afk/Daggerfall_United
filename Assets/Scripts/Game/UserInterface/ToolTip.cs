@@ -155,10 +155,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 return;
             }
 
-            // Set tooltip size
-            Size = new Vector2(
-                (widestRow + LeftMargin + RightMargin) * textScale,
-                (font.GlyphHeight * textScale) * textRows.Length + TopMargin + BottomMargin - 1);
+            // Set tooltip size. A long line of the New Classic lettering takes a second line instead of being squeezed.
+            if (RetroUI.Enabled)
+                Size = RetroTipSize();
+            else
+                Size = new Vector2(
+                    (widestRow + LeftMargin + RightMargin) * textScale,
+                    (font.GlyphHeight * textScale) * textRows.Length + TopMargin + BottomMargin - 1);
 
             // Set tooltip position
             Position = Parent.ScaledMousePosition + MouseOffset;
@@ -236,17 +239,58 @@ namespace DaggerfallWorkshop.Game.UserInterface
             float pad = 3 * pixel;
             RetroUI.Draw9(new Rect(rect.x - pad, rect.y - pad, rect.width + pad * 2, rect.height + pad * 2), RetroUI.Tex("Tooltip"), pixel);
             float rowHeight = font.GlyphHeight * LocalScale.y;
-            float width = rect.width - (LeftMargin + RightMargin) * LocalScale.x;
+            float letter = rowHeight * 0.84f;
+            float maxWidth = RetroTipMaxWidth();
+            float x = rect.x + LeftMargin * LocalScale.x;
+            float y = rect.y + TopMargin * LocalScale.y;
             for (int i = 0; i < textRows.Length; i++)
             {
                 string line = GrammarManager.grammarProcessor.ProcessGrammar(textRows[i]);
-                float size = rowHeight * 0.84f;
-                float wide = RetroUI.TextWidth(line, size, false);
-                if (wide > width && width > 0)
-                    size *= Mathf.Max(0.6f, width / wide);
-                RetroUI.Text(new Rect(rect.x + LeftMargin * LocalScale.x, rect.y + TopMargin * LocalScale.y + i * rowHeight, width, rowHeight),
-                    line, size, RetroUI.Ivory, TextAnchor.MiddleLeft, false, false);
+                float wide;
+                int lines = RetroTipLines(line, letter, maxWidth, out wide);
+                RetroUI.Text(new Rect(x, y, wide, lines * rowHeight), line, letter, RetroUI.Ivory, TextAnchor.MiddleLeft, false, false, lines > 1);
+                y += lines * rowHeight;
             }
+        }
+
+        // Width and height of the tooltip in the parent's units, with a second line where the words do not fit.
+        Vector2 RetroTipSize()
+        {
+            float scaleY = Mathf.Max(0.01f, LocalScale.y);
+            float scaleX = Mathf.Max(0.01f, LocalScale.x);
+            float rowScreen = font.GlyphHeight * scaleY;
+            float letter = rowScreen * 0.84f;
+            float maxWidth = RetroTipMaxWidth();
+            float widest = 0f;
+            int lines = 0;
+            for (int i = 0; i < textRows.Length; i++)
+            {
+                string line = GrammarManager.grammarProcessor.ProcessGrammar(textRows[i]);
+                float wide;
+                lines += RetroTipLines(line, letter, maxWidth, out wide);
+                if (wide > widest)
+                    widest = wide;
+            }
+            if (lines < 1)
+                lines = 1;
+            return new Vector2(widest / scaleX + LeftMargin + RightMargin, lines * rowScreen / scaleY + TopMargin + BottomMargin);
+        }
+
+        float RetroTipMaxWidth()
+        {
+            return 460f * RetroUI.Unit * Mathf.Max(0.01f, LocalScale.y);
+        }
+
+        // One line when the words fit, two when they do not. width is the screen width the line is drawn into.
+        static int RetroTipLines(string line, float letter, float maxWidth, out float width)
+        {
+            width = RetroUI.TextWidth(line, letter, false);
+            if (width > maxWidth && maxWidth > 8f)
+            {
+                width = maxWidth;
+                return 2;
+            }
+            return 1;
         }
 
         /// <summary>

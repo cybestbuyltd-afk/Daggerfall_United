@@ -155,12 +155,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 Rect box = new Rect(x, top, boxW, boxH);
                 Vector2 mark = new Vector2(area.x + calloutGem[i].x * s.x, area.y + calloutGem[i].y * s.y);
                 Vector2 from = new Vector2(calloutOnRight[i] ? box.xMin : box.xMax, box.center.y);
-                DrawLeader(from, mark, line, gem * 0.45f);
-                DrawGem(mark, gem);
                 Color valueColor = armourLabels[i].TextColor;
                 if (valueColor == DaggerfallUI.DaggerfallDefaultTextColor)
                     valueColor = RetroUI.Ivory;
+                // Reason: the label is drawn first so the line and the diamond stay visible where they meet the body
                 DrawTag(box, name, value, font, nameW, valueW, gap, padX, valueColor);
+                DrawLeader(from, mark, line, gem * 0.45f);
+                DrawGem(mark, gem);
             }
         }
 

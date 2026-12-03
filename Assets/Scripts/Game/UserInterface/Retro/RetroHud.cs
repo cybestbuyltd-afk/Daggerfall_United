@@ -141,5 +141,11 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 }
             }
         }
+
+        /// <summary>The quiet line that says F12 frees the pointer, so the panel's own button can hide or show it.</summary>
+        public static void PointerHint(Rect rect, float scale, TextAnchor anchor)
+        {
+            RetroUI.Text(rect, RetroUI.T("retroPointer"), 15f * scale, RetroUI.Dim, anchor, false, false);
+        }
     }
 }
