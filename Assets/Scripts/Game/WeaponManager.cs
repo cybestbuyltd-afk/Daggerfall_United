@@ -318,6 +318,10 @@ namespace DaggerfallWorkshop.Game
                 return;
             }
 
+            // Reason: with the pointer freed (F12) a click on a part of the New Classic HUD belongs to that part, not to the world
+            if (DaggerfallWorkshop.Game.UserInterface.RetroHudInput.PointerOnHud)
+                return;
+
             // Get if bow is equipped
             bool bowEquipped = (ScreenWeapon && ScreenWeapon.WeaponType == WeaponTypes.Bow);
 

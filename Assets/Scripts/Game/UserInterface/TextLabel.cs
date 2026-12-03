@@ -197,6 +197,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
             }
         }
 
+        /// <summary>
+        /// True writes the words in the serif lettering of the New Classic set while that look is on.
+        /// Reason: the label still measures itself with its own font, so every layout built on its size holds;
+        /// only the letters drawn into that space change.
+        /// </summary>
+        public bool Serif { get; set; }
+
         public TextLabel(DaggerfallFont font = null)
         {
             if (font != null)
@@ -228,7 +235,68 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 previousLocalScale = LocalScale;
             }
 
-            DrawLabel();
+            if (Serif && RetroUI.Enabled)
+                DrawSerif();
+            else
+                DrawLabel();
+        }
+
+        // The label's lines, each written in serif lettering into the place its own glyphs were laid out in.
+        void DrawSerif()
+        {
+            if (glyphLayout.Count == 0 || Event.current == null || Event.current.type != EventType.Repaint)
+                return;
+
+            Rect total = Rectangle;
+            float scaleX = LocalScale.x * textScale;
+            float scaleY = LocalScale.y * textScale;
+            float rowHeight = font.GlyphHeight * scaleY;
+            TextAnchor anchor = TextAnchor.MiddleLeft;
+            if (horizontalTextAlignment == HorizontalTextAlignmentSetting.Center || HorizontalAlignment == HorizontalAlignment.Center)
+                anchor = TextAnchor.MiddleCenter;
+            else if (horizontalTextAlignment == HorizontalTextAlignmentSetting.Right || HorizontalAlignment == HorizontalAlignment.Right)
+                anchor = TextAnchor.MiddleRight;
+
+            // Reason: text that scrolls inside a box must not be written outside it
+            Vector2 shift = Vector2.zero;
+            bool clipped = UseRestrictedRenderArea;
+            if (clipped)
+            {
+                Vector4 s = GetRestrictedRenderScissorRect();
+                Rect area = new Rect(s.x * Screen.width, (1f - s.w) * Screen.height, (s.y - s.x) * Screen.width, (s.w - s.z) * Screen.height);
+                GUI.BeginClip(area);
+                shift = -area.position;
+            }
+
+            StringBuilder words = new StringBuilder();
+            int start = 0;
+            while (start < glyphLayout.Count)
+            {
+                // One line is the run of glyphs laid out at the same height
+                float y = glyphLayout[start].y;
+                int end = start;
+                words.Length = 0;
+                while (end < glyphLayout.Count && glyphLayout[end].y == y)
+                {
+                    int code = glyphLayout[end].code;
+                    words.Append(code >= 32 && code < 0xD800 ? (char)code : '?');
+                    end++;
+                }
+                GlyphLayoutData first = glyphLayout[start], last = glyphLayout[end - 1];
+                float width = (last.x + last.width - first.x) * scaleX;
+                Rect row = new Rect(total.x + (first.x + HorzPixelScrollOffset) * scaleX + shift.x, total.y + y * scaleY + shift.y, width, rowHeight);
+                string line = words.ToString();
+                float size = rowHeight * 0.84f;
+                // Reason: serif letters can run wider than the label's own; then they are made a little smaller to fit
+                float wide = RetroUI.TextWidth(line, size, false);
+                if (wide > width && width > 0)
+                    size *= Mathf.Max(0.6f, width / wide);
+                RetroUI.Text(row, line, size, textColor, anchor, false, shadowColor != Color.clear && shadowPosition != Vector2.zero, false);
+                start = end;
+            }
+
+            if (clipped)
+                GUI.EndClip();
         }
 
         void DrawLabelSingleCallSDF(Color color, Vector2 offset)

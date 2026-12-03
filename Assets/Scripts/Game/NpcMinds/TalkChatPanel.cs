@@ -219,8 +219,8 @@ namespace NpcMinds
 
         public static string ToneWord()
         {
-            object tone = injectedInto != null ? GetField(injectedInto, "selectedTalkTone") : null;
-            string t = tone != null ? tone.ToString() : "Normal";
+            // Reason: one place holds the tone - the talk window under whichever screen is shown.
+            string t = NpcTalkClassic.Tone;
             if (t == "Polite") return "politely";
             if (t == "Blunt") return "bluntly";
             return "";

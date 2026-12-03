@@ -20,7 +20,7 @@ namespace DaggerfallWorkshop.Game.Utility
     /// "-retroshot old" switches the New Classic UI off for the run, so both looks can be compared.
     /// Reason: the look can be checked on a monitor against the design pictures without anyone playing.
     /// </summary>
-    public class LaunchRetroShot : MonoBehaviour
+    public partial class LaunchRetroShot : MonoBehaviour
     {
         public const string Switch = "-retroshot";
 
@@ -60,6 +60,14 @@ namespace DaggerfallWorkshop.Game.Utility
             Directory.CreateDirectory(folder);
             bool old = SceneControl.LaunchArgValue(Switch) == "old";
             string tag = old ? "old" : "retro";
+            if (SceneControl.LaunchArgValue(Switch) == "43")
+            {
+                // Reason: "-retroshot 43" takes the same pictures in a 4:3 window (names start with r43),
+                // to see that nothing is cut off or out of line on a narrow screen; settings are not saved
+                tag = "r43";
+                Screen.SetResolution(1024, 768, false);
+                yield return new WaitForSecondsRealtime(2f);
+            }
             if (old)
             {
                 // Reason: only for this run; the saved setting is not touched
@@ -72,6 +80,8 @@ namespace DaggerfallWorkshop.Game.Utility
             yield return Clear(ui);
             yield return Snap(folder, tag + "-hud.png");
             Debug.Log("Retro shot: hero '" + GameManager.Instance.PlayerEntity.Name + "' level " + GameManager.Instance.PlayerEntity.Level);
+            if (!old)
+                yield return HudChecks(folder);
 
             string[] messages =
             {
@@ -91,6 +101,7 @@ namespace DaggerfallWorkshop.Game.Utility
                 // Reason: the skills list opens from the sheet, so it is pictured while the sheet is up
                 if (names[i] == "character" && top is RetroCharacterWindow)
                 {
+                    yield return PopupChecks(folder, ui, top);
                     for (int list = 0; list < 4; list += 3)
                     {
                         ui.PushWindow(new RetroSkillsWindow(ui, top, list));
@@ -123,6 +134,8 @@ namespace DaggerfallWorkshop.Game.Utility
                 yield return Clear(ui);
             }
 
+            if (!old)
+                yield return TitleCheck(folder, ui);
             Debug.Log("Retro shot: pictures saved to " + folder);
             Application.Quit();
         }

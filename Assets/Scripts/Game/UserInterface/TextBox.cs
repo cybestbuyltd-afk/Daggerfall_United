@@ -248,7 +248,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
             {
                 // Draw text as entered so far
                 Rect rect = Rectangle;
-                font.DrawText(text, new Vector2(rect.x + textOffsetX, rect.y + textOffsetY), LocalScale, DaggerfallUI.DaggerfallDefaultInputTextColor);
+                font.DrawText(text, new Vector2(rect.x + textOffsetX, rect.y + textOffsetY), LocalScale, RetroUI.Enabled ? RetroUI.Brass : DaggerfallUI.DaggerfallDefaultInputTextColor);
             }
             else
             {

@@ -32,6 +32,23 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
         public static float Pixel { get { return Mathf.Max(1f, Mathf.Round(U)); } }
 
+        /// <summary>
+        /// A game is being played: a character is in the world, nothing is loading and the player lives.
+        /// Reason: the HUD window can be in front before a game starts (start-up, title, loading); the parts
+        /// that belong to play - quick slots, tasks, messages - ask this before they show.
+        /// </summary>
+        public static bool InPlay
+        {
+            get
+            {
+                if (!GameManager.HasInstance || !GameManager.Instance.StateManager.GameInProgress)
+                    return false;
+                if (GameManager.Instance.StateManager.CurrentState == StateManager.StateTypes.Death)
+                    return false;
+                return Serialization.SaveLoadManager.Instance != null && !Serialization.SaveLoadManager.Instance.LoadInProgress;
+            }
+        }
+
         /// <summary>Three standing gauges in the bottom left: health red, fatigue green, magicka blue.</summary>
         public static void DrawVitals(float health, float fatigue, float magicka)
         {
@@ -78,7 +95,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
         /// <summary>
         /// The compass: a framed strip of bearings that slides with the way the player faces, a tick between
-        /// each two, and a needle on the frame marking straight ahead.
+        /// each two, and a fixed pointer on the frame marking straight ahead.
         /// </summary>
         public static void DrawCompass(Rect rect, float yaw)
         {
@@ -103,54 +120,26 @@ namespace DaggerfallWorkshop.Game.UserInterface
                     RetroUI.Fill(new Rect(Mathf.Round(tick), inner.height * 0.25f, pixel, inner.height * 0.5f), new Color32(0x8A, 0x6A, 0x34, 255));
             }
             GUI.EndClip();
-        }
 
-        /// <summary>The quest tracker: a framed panel in the top left holding the given lines, as tall as they need.</summary>
-        public static void DrawTracker(List<string> lines)
-        {
-            if (lines == null || lines.Count == 0)
-                return;
-            float u = U, pixel = Pixel;
-            float size = 19 * u;
-            float width = 470 * u, pad = 16 * u;
-            // Reason: a line of the tracker is a sentence, so it begins with a capital as on the design
-            string[] shown = new string[lines.Count];
-            for (int i = 0; i < shown.Length; i++)
-                shown[i] = string.IsNullOrEmpty(lines[i]) ? "" : char.ToUpper(lines[i][0]) + lines[i].Substring(1);
-            string text = string.Join("\n", shown);
-            float height = RetroUI.TextHeight(text, size, width - pad * 2, false);
-            Rect rect = new Rect(Mathf.Round(16 * u), Mathf.Round(20 * u), Mathf.Round(width), Mathf.Round(height + pad * 1.5f));
-            RetroUI.Draw9(rect, RetroUI.Tex("QuestTracker"), pixel);
-            RetroUI.Text(new Rect(rect.x + pad, rect.y + pad * 0.75f, rect.width - pad * 2, height), text, size, RetroUI.Ivory, TextAnchor.UpperLeft, false, true, true);
-        }
-    }
-
-    /// <summary>
-    /// The quest tracker on the HUD. It shows what the plans of the NPC Minds mod ask of the player right now.
-    /// </summary>
-    public class RetroQuestTracker : BaseScreenComponent
-    {
-        public RetroQuestTracker()
-        {
-            // Reason: the mod draws these lines itself as plain text unless a screen says it does
-            global::NpcMinds.NpcPlanTrack.HudDraws = () => RetroUI.Hud;
-        }
-
-        public override void Draw()
-        {
-            if (!Enabled || !RetroUI.Hud || !DaggerfallUnity.Settings.NpcMindsEnabled)
-                return;
-            List<string> lines;
-            try
+            // The pointer: a brass triangle fixed at the top centre, its tip down on the bearing the player faces.
+            // Reason: the strip moves under it, so what stands under the tip is where the player looks.
+            float stepSize = Mathf.Max(1f, Mathf.Round(1.5f * u));
+            float middle = Mathf.Round(rect.center.x);
+            float tipTop = Mathf.Round(rect.y - 2 * stepSize);
+            const int rows = 7;
+            for (int pass = 0; pass < 2; pass++)
             {
-                lines = global::NpcMinds.NpcPlanTrack.Lines(true);
+                // First a dark triangle one step larger (the outline), then the brass one on it
+                int grow = pass == 0 ? 1 : 0;
+                Color color = pass == 0 ? RetroUI.Ink : RetroUI.Brass;
+                for (int row = -grow; row < rows + grow; row++)
+                {
+                    float half = (rows - row + grow) * stepSize - (pass == 0 ? 0 : stepSize * 0.5f);
+                    if (half <= 0)
+                        continue;
+                    RetroUI.Fill(new Rect(middle - half, tipTop + row * stepSize, half * 2, stepSize), color);
+                }
             }
-            catch (System.Exception)
-            {
-                // Reason: before a save is loaded the mod has no town and no plans to read
-                return;
-            }
-            RetroHud.DrawTracker(lines);
         }
     }
 }

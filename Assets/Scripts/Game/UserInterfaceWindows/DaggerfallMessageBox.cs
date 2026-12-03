@@ -240,6 +240,9 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.VerticalAlignment = VerticalAlignment.Middle;
             label.TextScale = TextScale;
+            // Reason: in the New Classic look a message is ivory serif lettering on the slate panel
+            if (RetroUI.Windows)
+                label.UseRetroLook();
             messagePanel.Components.Add(label);
 
             buttonPanel.HorizontalAlignment = HorizontalAlignment.Center;
@@ -367,10 +370,20 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
 
             Texture2D background = DaggerfallUI.GetTextureFromCifRci(buttonsFilename, (int)messageBoxButton);
-            Button button = DaggerfallUI.AddButton(Vector2.zero, 
-                TextureReplacement.GetSize(background, buttonsFilename, (int)messageBoxButton), buttonPanel);
-            button.BackgroundTexture = background;
-            button.BackgroundTextureLayout = BackgroundLayout.StretchToFill;
+            Vector2 buttonSize = TextureReplacement.GetSize(background, buttonsFilename, (int)messageBoxButton);
+            Button button;
+            if (RetroUI.Windows)
+            {
+                // Reason: the same button in the same place and size, drawn by the New Classic set with its word written out
+                button = new RetroButton("Button", RetroUI.T("retroMsg" + messageBoxButton.ToString().TrimStart('_')), new Rect(0, 0, buttonSize.x, buttonSize.y), 25f);
+                buttonPanel.Components.Add(button);
+            }
+            else
+            {
+                button = DaggerfallUI.AddButton(Vector2.zero, buttonSize, buttonPanel);
+                button.BackgroundTexture = background;
+                button.BackgroundTextureLayout = BackgroundLayout.StretchToFill;
+            }
             button.Tag = messageBoxButton;
             button.OnMouseClick += ButtonClickHandler;
             button.DefaultButton = defaultButton;

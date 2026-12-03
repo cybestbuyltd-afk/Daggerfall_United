@@ -124,6 +124,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             exitButton.OnKeyboardEvent += ExitButton_OnKeyboardEvent;
 
             NativePanel.Components.Add(mainPanel);
+            RetroUI.DressMenu(mainPanel, roomButton, RetroUI.T("retroRoom"), talkButton, RetroUI.T("retroTalk"), foodButton, RetroUI.T("retroFood"),
+                exitButton, RetroUI.T("retroMenuExit"));
         }
 
         #endregion

@@ -121,6 +121,29 @@ namespace DaggerfallWorkshop.Game.UserInterface
             set { shadowPosition = value; }
         }
 
+        /// <summary>True writes every line in the serif lettering of the New Classic set.</summary>
+        public bool Serif { get; set; }
+
+        /// <summary>
+        /// Gives this text the New Classic look: ivory serif lettering, brass for highlighted words.
+        /// Reason: a window is often handed its words before it is set up, so the lines already made are changed too.
+        /// </summary>
+        public void UseRetroLook()
+        {
+            Color plain = textColor, marked = highlightColor;
+            Serif = true;
+            textColor = RetroUI.Ivory;
+            highlightColor = RetroUI.Brass;
+            foreach (TextLabel line in labels)
+            {
+                line.Serif = true;
+                if (line.TextColor == plain)
+                    line.TextColor = RetroUI.Ivory;
+                else if (line.TextColor == marked)
+                    line.TextColor = RetroUI.Brass;
+            }
+        }
+
         public Color TextColor
         {
             get { return textColor; }
@@ -196,7 +219,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
             string line;
             while ((line = reader.ReadLine()) != null)
             {
-                AddTextLabel(line, GetFont(), DaggerfallUI.DaggerfallDefaultTextColor);
+                AddTextLabel(line, GetFont(), TextColor);
                 NewLine();
             }
         }
@@ -213,6 +236,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
         public TextLabel AddTextLabel(string text, DaggerfallFont font, Color color)
         {
             TextLabel textLabel = new TextLabel();
+            textLabel.Serif = Serif;
 
             textLabel.Parent = this; //Establish parent early.
 

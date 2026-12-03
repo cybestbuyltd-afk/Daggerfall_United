@@ -83,6 +83,11 @@ namespace Assets.Scripts.MyMods
 
 		private int selectedSlot = -1;
 
+		// Where the framed bar was drawn last, for clicks on its slots
+		private Rect barFrame;
+
+		private float barSlotWidth = 1f;
+
 		// Measures of the framed bar in pixels of the design picture
 		const float retroSlot = 90f, retroHeight = 84f, retroBorder = 10f, retroIcon = 56f, retroIconWide = 78f, retroBottom = 16f;
 
@@ -220,10 +225,19 @@ namespace Assets.Scripts.MyMods
 				InitIcons();
 				UpdateIcons();
 			}
+			// Reason: with the pointer freed (F12) a click on a slot uses it, as its number key does
+			if (Retro && displayHotkeyBar && RetroHud.InPlay && Input.GetMouseButtonDown(0) && RetroHudInput.CursorFree && barFrame.Contains(RetroHudInput.Mouse))
+			{
+				int slot = Mathf.Clamp((int)((RetroHudInput.Mouse.x - barFrame.x - retroBorder * RetroUI.Unit * LocalScale.y) / barSlotWidth), 0, iconPool.Length - 1);
+				HotkeysMod.instance.UseSlot(slot);
+			}
 		}
 
 		public override void Draw()
 		{
+			// Reason: the HUD window can be in front before a game runs (start-up, title, loading); quick slots belong to play only
+			if (!RetroHud.InPlay)
+				return;
 			if (Retro && displayHotkeyBar && Enabled)
 				DrawRetroBar();
 			base.Draw();
@@ -501,12 +515,17 @@ namespace Assets.Scripts.MyMods
 			Rect frame = new Rect(Mathf.Round(area.x + corner.x * scale), Mathf.Round(area.y + corner.y * scale),
 				Mathf.Round((iconPool.Length * retroSlot + retroBorder * 2) * unit), Mathf.Round(retroHeight * unit));
 			RetroUI.Draw9(frame, RetroUI.Tex("ButtonNormal"), pixel);
+			RetroHudInput.Claim("quickslots", frame);
 
 			float inset = 6 * pixel;
 			float slotWidth = (frame.width - retroBorder * 2 * unit) / iconPool.Length;
+			barFrame = frame;
+			barSlotWidth = slotWidth;
 			for (int i = 0; i < iconPool.Length; i++)
 			{
 				Rect slot = new Rect(Mathf.Round(frame.x + retroBorder * unit + i * slotWidth), frame.y + inset, Mathf.Round(slotWidth), frame.height - inset * 2);
+				if (RetroHudInput.CursorFree && slot.Contains(RetroHudInput.Mouse))
+					RetroUI.Fill(slot, new Color(1f, 0.85f, 0.55f, 0.12f));
 				if (i == selectedSlot)
 				{
 					RetroUI.Fill(slot, RetroUI.Burgundy);

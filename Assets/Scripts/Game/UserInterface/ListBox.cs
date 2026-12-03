@@ -220,6 +220,9 @@ namespace DaggerfallWorkshop.Game.UserInterface
             set { textColor = value; }
         }
 
+        /// <summary>True writes the rows in the serif lettering of the New Classic set.</summary>
+        public bool Serif { get; set; }
+
         public Color SelectedTextColor
         {
             get { return selectedTextColor; }
@@ -321,6 +324,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
                     DecideTextColor(label, i);
 
+                    label.Serif = Serif;
                     label.Position = new Vector2(x, y);
                     label.Draw();
 
@@ -349,6 +353,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
                     DecideTextColor(label, i);
 
                     label.HorzPixelScrollOffset = x;
+                    label.Serif = Serif;
                     label.Position = new Vector2(x, y);
                     label.Draw();
 
@@ -387,6 +392,10 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 label.ShadowPosition = shadowPosition;
                 label.ShadowColor = listItems[i].shadowColor;
             }
+
+            // Reason: a list of the New Classic look is ivory on slate, the chosen row brass, whatever colours its rows were made with
+            if (Serif && RetroUI.Enabled)
+                label.TextColor = !listItems[i].Enabled ? RetroUI.Dim : (i == selectedIndex || i == highlightedIndex) ? RetroUI.Brass : RetroUI.Ivory;
         }
 
         private int FindPreviousEnabled(int currentIndex)

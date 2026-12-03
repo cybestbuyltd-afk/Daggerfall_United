@@ -113,7 +113,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             int rows = Mathf.Min(maxRows, skills.Count);
             bool more = skills.Count > maxRows;
             bool hands = skills.Contains(DFCareer.Skills.HandToHand);
-            float tableHeight = headHeight + rows * rowPitch - 3;
+            // Reason: a list with nothing in it keeps the room of one row for the line that says so
+            float tableHeight = headHeight + Mathf.Max(1, rows) * rowPitch - 3;
             float note = hands ? 40 : 0;
             float height = tableTop + tableHeight + note + 78;
 
@@ -130,6 +131,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             Add(new RetroLabel(RetroUI.T("retroProgress"), RetroUI.R(373, tableTop, 286, 51), 28, TextAnchor.MiddleCenter));
             Add(new RetroLabel(RetroUI.T("retroRating"), RetroUI.R(700, tableTop, 150, 51), 28, TextAnchor.MiddleCenter));
             Add(new RetroLine(RetroUI.R(tableLeft + 6, tableTop + 52, tableWidth - 12, 2)));
+
+            if (skills.Count == 0)
+            {
+                RetroLabel none = new RetroLabel(RetroUI.T("retroNoSkills"), RetroUI.R(tableLeft, tableTop + headHeight, tableWidth, 54), 28, TextAnchor.MiddleCenter);
+                none.Color = RetroUI.Dim;
+                Add(none);
+            }
 
             for (int i = 0; i < rows; i++)
             {

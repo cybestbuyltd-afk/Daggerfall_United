@@ -120,6 +120,14 @@ namespace DaggerfallWorkshop.Game.Utility
             }
             yield return new WaitForSecondsRealtime(3f);
             yield return Shot(folder, "talk-1-new", ui);
+            // The player's tone: each of the three buttons in turn, with a picture; Blunt stays for the next line
+            for (int tone = 0; tone < 3; tone++)
+            {
+                NpcTalkClassic.SetTone(tone);
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(folder, "talk-tone-" + tone, ui);
+                Debug.Log("Talk shot: tone button " + tone + " -> tone " + NpcTalkClassic.Tone + ", word for the next line '" + TalkChatPanel.ToneWord() + "'");
+            }
             // The greeting and one answer: what was said, what is offered to say next, and how long the answer took
             Debug.Log("Talk shot: a child's answers" + NpcChildMind.TestClamp());
             Debug.Log("Talk shot: handing over or only talking" + NpcHandoverWords.Test());
@@ -143,6 +151,11 @@ namespace DaggerfallWorkshop.Game.Utility
                 yield return new WaitForSecondsRealtime(0.5f);
                 Debug.Log("Talk shot: turn " + turn + " answered after " + (Time.realtimeSinceStartup - asked - 0.5f).ToString("0.0") + " s - " + NpcTalkReplies.TestState());
                 yield return Shot(folder, "talk-1" + (turn == 0 ? "c-greeting" : "d-answer"), ui);
+                if (turn > 0)
+                {
+                    Debug.Log("Talk shot: the line just sent was heard as said '" + NpcBrain.PlayerTone + "' (tone " + NpcTalkClassic.Tone + ")");
+                    NpcTalkClassic.SetTone(1);
+                }
                 if (turn == 0 && !NpcTalkReplies.TestSend())
                 {
                     Debug.Log("Talk shot: no offer to send after the greeting");

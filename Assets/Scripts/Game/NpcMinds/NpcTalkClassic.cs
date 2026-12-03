@@ -34,10 +34,15 @@ namespace NpcMinds
         /// <summary>Polite, then normal, then blunt, then polite again. The classic window shows the same choice.</summary>
         public static void NextTone()
         {
+            SetTone(((int)Current + 1) % 3);
+        }
+
+        /// <summary>Sets the tone the player speaks in from now on: 0 polite, 1 normal, 2 blunt.</summary>
+        public static void SetTone(int next)
+        {
             DaggerfallTalkWindow tw = TalkWindowBridge.Window;
-            if (tw == null || ToneField == null)
+            if (tw == null || ToneField == null || next < 0 || next > 2)
                 return;
-            int next = ((int)Current + 1) % 3;
             try
             {
                 ToneField.SetValue(tw, (TalkTone)next);

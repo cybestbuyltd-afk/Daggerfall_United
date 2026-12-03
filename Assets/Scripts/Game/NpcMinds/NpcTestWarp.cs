@@ -1,4 +1,4 @@
-﻿// #region agent log
+// #region agent log
 // Test helper: F9 faces walker; F8 enters last Locate/date building.
 using System.Collections.Generic;
 using DaggerfallWorkshop;
@@ -125,35 +125,7 @@ namespace NpcMinds
                 NpcTestWarpActs.NeedTest();
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.F12) && DaggerfallUI.UIManager.TopWindow == DaggerfallUI.Instance.DaggerfallHUD)
-            {
-                // F12 outdoors: thief vs watch. In dungeon: calm thief 2.5 m ahead for T3.13 (press G twice).
-                Transform pl = GameManager.Instance.PlayerObject.transform;
-                bool dung = GameManager.Instance.PlayerEnterExit.IsPlayerInsideDungeon;
-                Vector3 at = pl.position + pl.forward * (dung ? 2.5f : 18f) + Vector3.up * 0.3f;
-                // Reason: Passive so IsHostile starts false; ReadyParleySpawn then clears any chase onto the player.
-                MobileReactions react = dung ? MobileReactions.Passive : MobileReactions.Hostile;
-                GameObject[] thief = DaggerfallWorkshop.Utility.GameObjectHelper.CreateFoeGameObjects(at, MobileTypes.Thief, 1, react, null, false);
-                foreach (GameObject g in thief) g.SetActive(true);
-                if (dung)
-                {
-                    if (thief.Length > 0) NpcMonsterTalk.ReadyParleySpawn(thief[0]);
-                    NpcHud.Say("Test: thief ahead - press G to parley (twice)", 4f);
-                    NpcHandover.Dbg("H194", "test parley spawn", "{\"thief\":" + (thief != null ? thief.Length : 0) + "}");
-                    return;
-                }
-                GameObject[] watch = DaggerfallWorkshop.Utility.GameObjectHelper.CreateFoeGameObjects(at + pl.right * 2f, MobileTypes.Knight, 2, MobileReactions.Hostile, null, true);
-                foreach (GameObject g in watch) g.SetActive(true);
-                if (thief.Length > 0 && watch.Length > 0)
-                {
-                    // Reason: aim both at each other so they fight in the street, not the player first.
-                    thief[0].GetComponent<EnemySenses>().Target = watch[0].GetComponent<DaggerfallEntityBehaviour>();
-                    watch[0].GetComponent<EnemySenses>().Target = thief[0].GetComponent<DaggerfallEntityBehaviour>();
-                }
-                NpcHud.Say("Test: a thief and a watchman fight in the street", 3f);
-                NpcHandover.Dbg("H127", "test street fight", "{\"thief\":" + (thief != null ? thief.Length : 0) + "}");
-                return;
-            }
+            // Reason: plain F12 is the player's key (it frees the pointer for the HUD); only F12 with Ctrl or Shift is a test.
             if (Input.GetKeyDown(KeyCode.F8) && ctrl && DaggerfallUI.UIManager.TopWindow == DaggerfallUI.Instance.DaggerfallHUD)
             {
                 // Reason: Ctrl+Alt+Shift+F8 was kill-near; peer-loan verify (T5.03) needs a free chord - kill stays Ctrl+Shift+F8.

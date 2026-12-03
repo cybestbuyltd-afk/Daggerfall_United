@@ -79,6 +79,33 @@ namespace DaggerfallWorkshop.Game.UserInterface
             return TextManager.Instance.HasText("RetroUI", key) ? TextManager.Instance.GetText("RetroUI", key) : key;
         }
 
+        /// <summary>
+        /// Gives a small stone menu the New Classic look: the slate frame in place of its picture and a word on
+        /// each button (given as button, word, button, word ...; a missing button is skipped).
+        /// False, and nothing done, while the windows of the look are off.
+        /// </summary>
+        public static bool DressMenu(Panel panel, params object[] buttonsAndWords)
+        {
+            if (!Windows)
+                return false;
+            panel.BackgroundTexture = null;
+            panel.RetroSkin = "Window";
+            for (int i = 0; i + 1 < buttonsAndWords.Length; i += 2)
+            {
+                Button button = buttonsAndWords[i] as Button;
+                if (button == null)
+                    continue;
+                button.RetroText = buttonsAndWords[i + 1] as string ?? "";
+                // Reason: the stone look greys an option out with a picture laid on its button
+                if (button.BackgroundTexture != null)
+                {
+                    button.BackgroundTexture = null;
+                    button.RetroDim = true;
+                }
+            }
+            return true;
+        }
+
         /// <summary>A rectangle given in pixels of a design picture, as panel units.</summary>
         public static Rect R(float x, float y, float width, float height)
         {
@@ -233,6 +260,24 @@ namespace DaggerfallWorkshop.Game.UserInterface
             TextWidth("x", size, heavy);
             style.wordWrap = true;
             return style.CalcHeight(new GUIContent(text), width);
+        }
+
+        /// <summary>
+        /// Room on screen that wrapped text takes when blocks of it stand under each other: its number of lines
+        /// times the step from one line to the next.
+        /// Reason: the measured height of a text is less than that (it ends at the last line's letters), so
+        /// blocks stacked by it ran into each other.
+        /// </summary>
+        public static float BlockHeight(string text, float size, float width, bool heavy = true)
+        {
+            if (string.IsNullOrEmpty(text))
+                return 0;
+            float one = TextHeight("X", size, width, heavy);
+            float step = TextHeight("X\nX", size, width, heavy) - one;
+            if (step <= 0)
+                return TextHeight(text, size, width, heavy);
+            int lines = Mathf.Max(1, Mathf.RoundToInt((TextHeight(text, size, width, heavy) - one) / step) + 1);
+            return lines * step;
         }
 
         /// <summary>

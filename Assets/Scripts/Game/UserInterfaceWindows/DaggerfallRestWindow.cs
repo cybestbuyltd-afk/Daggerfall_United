@@ -44,6 +44,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         protected Panel counterPanel = new Panel();
 
         protected TextLabel counterLabel = new TextLabel();
+        RetroLabel retroCounterWord;
 
         #endregion
 
@@ -173,6 +174,17 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             stopButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.RestStop);
             stopButton.OnKeyboardEvent += StopButton_OnKeyboardEvent;
 
+
+            // The New Classic look: slate frames, the words written out
+            if (RetroUI.DressMenu(mainPanel, whileButton, RetroUI.T("retroRestWhile"), healedButton, RetroUI.T("retroRestHealed"), loiterButton, RetroUI.T("retroLoiter")))
+            {
+                mainPanel.Components.Add(new RetroLabel(RetroUI.T("retroRest"), new Rect(0, 1, mainPanel.Size.x, 11), 28f, TextAnchor.MiddleCenter));
+                RetroUI.DressMenu(counterPanel, stopButton, RetroUI.T("retroStop"));
+                retroCounterWord = new RetroLabel("", new Rect(22, 8, 80, 12), 24f);
+                counterPanel.Components.Add(retroCounterWord);
+                counterLabel.Serif = true;
+                counterLabel.TextColor = RetroUI.Brass;
+            }
 
             // Store toggle closed binding for this window
             toggleClosedBinding = InputManager.Instance.GetBinding(InputManager.Actions.Rest);
@@ -342,6 +354,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 counterPanel.Enabled = true;
                 counterPanel.BackgroundTexture = hoursRemainingTexture;
                 counterLabel.Text = hoursRemaining.ToString();
+            }
+
+            // Reason: in the New Classic look the counter has no stone picture; its words are written next to the number
+            if (retroCounterWord != null && counterPanel.Enabled)
+            {
+                retroCounterWord.Text = RetroUI.T(currentRestMode == RestModes.FullRest ? "retroHoursPast" : "retroHoursLeft");
+                counterPanel.BackgroundTexture = null;
             }
         }
 

@@ -28,6 +28,7 @@ retroEncumbrance,           ENCUMBRANCE
 retroGold,                  GOLD
 retroAttributes,            ATTRIBUTES
 retroAffiliations,          AFFILIATIONS
+retroNoAffiliations,        You have no affiliations.
 retroSkills,                SKILLS
 retroPrimary,               PRIMARY
 retroMajor,                 MAJOR
@@ -80,3 +81,59 @@ retroExitSmall,             Exit
 retroBuy,                   Buy
 retroCost,                  Cost {0}
 retroGoldHave,              Gold {0}
+
+- Skills on the character sheet
+
+retroNoSkills,              No skills in this category.
+
+- HUD
+
+retroTasks,                 TASKS ({0})
+
+- Message boxes (the words on their buttons)
+
+retroMsgAccept,             Accept
+retroMsgReject,             Reject
+retroMsgCancel,             Cancel
+retroMsgYes,                Yes
+retroMsgNo,                 No
+retroMsgOK,                 OK
+retroMsgMale,               Male
+retroMsgFemale,             Female
+retroMsgAdd,                Add
+retroMsgDelete,             Delete
+retroMsgEdit,               Edit
+retroMsgCounter,            Counter
+retroMsg12MON,              12 Mon
+retroMsg36MON,              36 Mon
+retroMsgCopy,               Copy
+retroMsgGuilty,             Guilty
+retroMsgNotGuilty,          Not Guilty
+retroMsgDebate,             Debate
+retroMsgLie,                Lie
+retroMsgAnchor,             Anchor
+retroMsgTeleport,           Teleport
+
+- Small menus (rest; transport; tavern; merchants; guilds; teleport)
+
+retroMenuExit,              Exit
+retroTalk,                  Talk
+retroFoot,                  Foot
+retroHorse,                 Horse
+retroCart,                  Cart
+retroShip,                  Ship
+retroRoom,                  Room
+retroFood,                  Food & Drink
+retroRepair,                Repair
+retroSell,                  Sell
+retroJoinGuild,             Join Guild
+retroSummon,                Daedra Summoning
+retroQuest,                 Quest
+retroTeleportTo,            Teleport to
+retroRest,                  REST
+retroRestWhile,             Rest for a While
+retroRestHealed,            Rest Until Healed
+retroLoiter,                Loiter for a While
+retroStop,                  Stop
+retroHoursPast,             hours past
+retroHoursLeft,             hours remaining

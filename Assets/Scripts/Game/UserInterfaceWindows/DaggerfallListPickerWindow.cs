@@ -77,6 +77,15 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             pickerPanel.BackgroundTexture = nativeTexture;
             pickerPanel.BackgroundTextureLayout = BackgroundLayout.StretchToFill;
             NativePanel.Components.Add(pickerPanel);
+            bool retro = RetroUI.Windows;
+            if (retro)
+            {
+                // Reason: the same list in the same place, on the slate panel of the New Classic set
+                pickerPanel.BackgroundTexture = null;
+                pickerPanel.RetroSkin = "Window";
+                pickerPanel.Components.Add(new RetroPanel("Inset", new Rect(20, 21, 150, 84)));
+                listBox.Serif = true;
+            }
 
             // Create list box
             listBox.Position = new Vector2(26, 27);
@@ -85,11 +94,11 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             pickerPanel.Components.Add(listBox);
 
             // Add previous button
-            Button previousButton = DaggerfallUI.AddButton(new Rect(179, 10, 9, 9), pickerPanel);
+            Button previousButton = retro ? Arrow("ArrowUp", new Rect(176, 8, 12, 12)) : DaggerfallUI.AddButton(new Rect(179, 10, 9, 9), pickerPanel);
             previousButton.OnMouseClick += PreviousButton_OnMouseClick;
 
             // Add next button
-            Button nextButton = DaggerfallUI.AddButton(new Rect(179, 108, 9, 9), pickerPanel);
+            Button nextButton = retro ? Arrow("ArrowDown", new Rect(176, 106, 12, 12)) : DaggerfallUI.AddButton(new Rect(179, 108, 9, 9), pickerPanel);
             nextButton.OnMouseClick += NextButton_OnMouseClick;
 
             // Add scrollbar
@@ -98,6 +107,16 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             scrollBar.Size = new Vector2(5, 82);
             scrollBar.OnScroll += ScrollBar_OnScroll;
             pickerPanel.Components.Add(scrollBar);
+        }
+
+        // An arrow button of the New Classic set
+        Button Arrow(string picture, Rect rect)
+        {
+            RetroButton arrow = new RetroButton("Slot", "", rect);
+            arrow.Icon = RetroUI.Tex(picture);
+            arrow.IconSize = 26f;
+            pickerPanel.Components.Add(arrow);
+            return arrow;
         }
 
         public override void Update()

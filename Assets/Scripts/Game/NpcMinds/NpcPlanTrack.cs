@@ -218,6 +218,25 @@ namespace NpcMinds
                 lines.Add("(+" + hidden + " more - J > Plans)");
             return lines;
         }
+
+        /// <summary>
+        /// Every running plan as one task: [0] its goal, [1] what to do now. All of them, in order.
+        /// Reason: a screen with its own scrolling list shows every task, so none is cut off behind "+N more".
+        /// </summary>
+        public static List<string[]> Tasks()
+        {
+            var tasks = new List<string[]>();
+            if (!NpcMindsConfig.Settings.AllowStories)
+                return tasks;
+            foreach (ActivePlan a in NpcPlan.All)
+            {
+                if (NpcPlan.Next(a) == null)
+                    continue;
+                tasks.Add(new string[] { a.Goal + (a.Waiting ? " (later)" : ""), a.Waiting ? "Starts after the plan before it." : Objective(a) });
+            }
+            return tasks;
+        }
+
         /// <summary>The objective on screen, top left, while the HUD is up. Called from OnGUI.</summary>
         public static void Draw()
         {

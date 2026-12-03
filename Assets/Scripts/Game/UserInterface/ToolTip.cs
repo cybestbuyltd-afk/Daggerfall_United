@@ -191,6 +191,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
             if (!Enabled)
                 return;
 
+            if (drawToolTip && RetroUI.Enabled)
+            {
+                DrawRetro();
+                drawToolTip = false;
+                return;
+            }
+
             if (drawToolTip)
             {
                 base.Draw();
@@ -218,6 +225,27 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
                 // Lower flag
                 drawToolTip = false;
+            }
+        }
+
+        // The tooltip of the New Classic look: a small slate panel in a brass frame, ivory serif words.
+        void DrawRetro()
+        {
+            Rect rect = Rectangle;
+            float pixel = RetroUI.Pixel(LocalScale.y);
+            float pad = 3 * pixel;
+            RetroUI.Draw9(new Rect(rect.x - pad, rect.y - pad, rect.width + pad * 2, rect.height + pad * 2), RetroUI.Tex("Tooltip"), pixel);
+            float rowHeight = font.GlyphHeight * LocalScale.y;
+            float width = rect.width - (LeftMargin + RightMargin) * LocalScale.x;
+            for (int i = 0; i < textRows.Length; i++)
+            {
+                string line = GrammarManager.grammarProcessor.ProcessGrammar(textRows[i]);
+                float size = rowHeight * 0.84f;
+                float wide = RetroUI.TextWidth(line, size, false);
+                if (wide > width && width > 0)
+                    size *= Mathf.Max(0.6f, width / wide);
+                RetroUI.Text(new Rect(rect.x + LeftMargin * LocalScale.x, rect.y + TopMargin * LocalScale.y + i * rowHeight, width, rowHeight),
+                    line, size, RetroUI.Ivory, TextAnchor.MiddleLeft, false, false);
             }
         }
 

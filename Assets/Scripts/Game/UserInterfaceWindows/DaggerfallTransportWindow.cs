@@ -138,6 +138,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             exitButton.OnKeyboardEvent += ExitButton_OnKeyboardEvent;
 
             NativePanel.Components.Add(mainPanel);
+            RetroUI.DressMenu(mainPanel, footButton, RetroUI.T("retroFoot"), horseButton, RetroUI.T("retroHorse"), cartButton, RetroUI.T("retroCart"),
+                shipButton, RetroUI.T("retroShip"), exitButton, RetroUI.T("retroMenuExit"));
 
             // Store toggle closed binding for this window
             toggleClosedBinding = InputManager.Instance.GetBinding(InputManager.Actions.Transport);

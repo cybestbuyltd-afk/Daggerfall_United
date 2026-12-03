@@ -30,6 +30,8 @@ namespace NpcMinds
 
         readonly List<TalkRow> rows = new List<TalkRow>();
         readonly RetroButton[] rowButtons = new RetroButton[TallRows];
+        static readonly string[] ToneNames = { "Polite", "Normal", "Blunt" };
+        readonly RetroButton[] toneButtons = new RetroButton[3];
         readonly TalkText[] speech = new TalkText[SpeechRows];
         List<string> speechLines = new List<string>();
         TalkFrame leftCard, rightCard, plate, box;
@@ -67,6 +69,18 @@ namespace NpcMinds
             NpcTalkArt.Icon(rightCard.Body, NpcTalkArt.Tower, 5, 5.5f, 1.3f);
             placeLabel = NpcTalkArt.Label(new Vector2(20, 4), NpcTalkArt.Gold, rightCard.Body, NpcTalkArt.Big);
             timeLabel = NpcTalkArt.Label(new Vector2(20, 13), NpcTalkArt.Cream, rightCard.Body);
+
+            // The player's own tone: three buttons under the place card, far from the card that tells the person's mood.
+            TalkText toneLabel = NpcTalkArt.Label(new Vector2(190, 30.2f), NpcTalkArt.Dim, NativePanel, NpcTalkArt.Small);
+            toneLabel.Text = "Your tone";
+            for (int i = 0; i < 3; i++)
+            {
+                int tone = i;
+                toneButtons[i] = new RetroButton("Button", ToneNames[i], new Rect(226 + i * 30.5f, 28.5f, 29, 8.5f), NpcTalkArt.Small);
+                toneButtons[i].Padding = 4f;
+                toneButtons[i].OnMouseClick += (s, p) => { DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick); NpcTalkClassic.SetTone(tone); };
+                NativePanel.Components.Add(toneButtons[i]);
+            }
 
             box = new TalkFrame(NativePanel, ShortBox, true);
             title = NpcTalkArt.Centered(5, NpcTalkArt.Gold, box.Body, NpcTalkArt.Big);
@@ -140,6 +154,10 @@ namespace NpcMinds
                 return;
             }
             NpcTalkView.Hold(NpcSession.Current);
+            // Reason: the tone can also change from the topics list; the lit button always shows the one in use.
+            string toneNow = NpcTalkClassic.Tone;
+            for (int i = 0; i < 3; i++)
+                toneButtons[i].Selected = ToneNames[i] == toneNow;
             if (!typing.HasFocus())
                 typing.SetFocus();
             if (mainShown && offersSeen != NpcTalkReplies.Version)

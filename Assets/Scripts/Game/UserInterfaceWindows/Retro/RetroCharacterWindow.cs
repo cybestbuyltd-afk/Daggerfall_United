@@ -32,6 +32,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         readonly RetroButton[] statRows = new RetroButton[DaggerfallStats.Count];
         Panel bonusPanel;
 
+        // The skills written under the four headings
+        const int skillRows = 4;
+        readonly Panel[] skillLists = new Panel[4];
+        readonly int[] skillFirst = new int[4];
+        bool skillsStale;
+
         // Giving out the points of a new level
         DaggerfallStats startStats, workStats;
         int bonus, chosenStat;
@@ -97,24 +103,27 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             string[] fills = { "HealthFill", "FatigueFill", "MagickaFill", null };
             RetroLabel[] values = new RetroLabel[4];
             RetroMeter[] bars = new RetroMeter[4];
+            // Reason: one row is icon, name, bar, numbers - each in its own column of one width, all centred on
+            // the same line, so the bars start and end together and only their fill differs
+            const float rowTop = 284, rowPitch = 50, rowHeight = 44;
+            const float labelLeft = 128, labelWidth = 236, barLeft = 370, barWidth = 178, barHeight = 18, valueLeft = 554, valueWidth = 136;
             for (int i = 0; i < 4; i++)
             {
-                float y = 303 + i * 52;
-                root.Components.Add(new RetroImage(icons[i], RetroUI.R(49, y - 22, 56, 43)));
-                Label(RetroUI.T(words[i]), 128, y - 18, 190, 36, 27);
-                bool gold = fills[i] == null;
-                values[i] = Label("", 440, gold ? y - 18 : y - 24, 244, gold ? 36 : 30, 28, TextAnchor.MiddleRight);
-                if (!gold)
+                float y = rowTop + i * rowPitch;
+                root.Components.Add(new RetroImage(icons[i], RetroUI.R(49, y, 56, rowHeight), true));
+                Label(RetroUI.T(words[i]), labelLeft, y, labelWidth, rowHeight, 27);
+                values[i] = Label("", valueLeft, y, valueWidth, rowHeight, 24, TextAnchor.MiddleRight);
+                if (fills[i] != null)
                 {
-                    bars[i] = new RetroMeter(fills[i], RetroUI.R(312, y + 9, 376, 18));
+                    bars[i] = new RetroMeter(fills[i], RetroUI.R(barLeft, y + (rowHeight - barHeight) * 0.5f, barWidth, barHeight));
                     root.Components.Add(bars[i]);
                 }
             }
             healthText = values[0]; fatigueText = values[1]; weightText = values[2]; goldText = values[3];
             healthBar = bars[0]; fatigueBar = bars[1]; weightBar = bars[2];
 
-            Cell(40, 280, 656, 50, DaggerfallShortcut.Buttons.CharacterSheetHealth).OnMouseClick += HealthButton_OnMouseClick;
-            Cell(40, 436, 656, 46, DaggerfallShortcut.Buttons.CharacterSheetGold).OnMouseClick += GoldButton_OnMouseClick;
+            Cell(40, 282, 656, 48, DaggerfallShortcut.Buttons.CharacterSheetHealth).OnMouseClick += HealthButton_OnMouseClick;
+            Cell(40, 432, 656, 48, DaggerfallShortcut.Buttons.CharacterSheetGold).OnMouseClick += GoldButton_OnMouseClick;
         }
 
         void BuildAffiliations()
@@ -150,6 +159,15 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 else if (i == 1) { head.OnMouseClick += MajorSkillsButton_OnMouseClick; column.OnMouseClick += MajorSkillsButton_OnMouseClick; }
                 else if (i == 2) { head.OnMouseClick += MinorSkillsButton_OnMouseClick; column.OnMouseClick += MinorSkillsButton_OnMouseClick; }
                 else { head.OnMouseClick += MiscSkillsButton_OnMouseClick; column.OnMouseClick += MiscSkillsButton_OnMouseClick; }
+
+                // The skills of this heading are written over the column; the wheel moves a list longer than the column
+                int index = i;
+                column.OnMouseScrollUp += sender => ScrollSkills(index, -1);
+                column.OnMouseScrollDown += sender => ScrollSkills(index, 1);
+                skillLists[i] = new Panel();
+                skillLists[i].Position = RetroUI.R(edges[i], 695, 0, 0).position;
+                skillLists[i].Size = RetroUI.R(0, 0, edges[i + 1] - edges[i], 99).size;
+                root.Components.Add(skillLists[i]);
             }
             Line(43, 657, 1030, 2);
             Line(43, 694, 1030, 2);
@@ -314,7 +332,78 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             List<string> names = new List<string>();
             foreach (IGuild guild in guilds)
                 names.Add(guild.GetAffiliation());
-            guildText.Text = string.Join("   \u2022   ", names.ToArray());
+            // Reason: an empty box reads as a fault; the game's own sentence says there are none
+            guildText.Text = names.Count == 0 ? RetroUI.T("retroNoAffiliations") : string.Join("   \u2022   ", names.ToArray());
+            guildText.Color = names.Count == 0 ? RetroUI.Dim : RetroUI.Ivory;
+            skillsStale = true;
+        }
+
+        List<DFCareer.Skills> SkillsOf(int column)
+        {
+            return column == 0 ? playerEntity.GetPrimarySkills() : column == 1 ? playerEntity.GetMajorSkills() :
+                column == 2 ? playerEntity.GetMinorSkills() : playerEntity.GetMiscSkills();
+        }
+
+        void ScrollSkills(int column, int step)
+        {
+            int last = Mathf.Max(0, SkillsOf(column).Count - skillRows);
+            int next = Mathf.Clamp(skillFirst[column] + step, 0, last);
+            if (next == skillFirst[column])
+                return;
+            skillFirst[column] = next;
+            skillsStale = true;
+        }
+
+        public override void Update()
+        {
+            base.Update();
+            // Reason: the wheel arrives while the parts are being walked; the rows are rebuilt here, after that walk
+            if (skillsStale)
+            {
+                skillsStale = false;
+                FillSkills();
+            }
+        }
+
+        // Writes the player's own skills under the four headings: name and rating, taken from the character
+        // being played (a custom class has the skills its maker gave it).
+        void FillSkills()
+        {
+            for (int c = 0; c < 4; c++)
+            {
+                Panel list = skillLists[c];
+                if (list == null)
+                    return;
+                list.Components.Clear();
+                List<DFCareer.Skills> skills = SkillsOf(c);
+                float width = list.Size.x / RetroUI.Unit;
+                if (skills.Count == 0)
+                {
+                    RetroLabel none = new RetroLabel(RetroUI.T("retroNoSkills"), RetroUI.R(8, 0, width - 16, 99), 20, TextAnchor.MiddleCenter);
+                    none.Color = RetroUI.Dim;
+                    none.Heavy = false;
+                    none.Wrap = true;
+                    list.Components.Add(none);
+                    continue;
+                }
+                skillFirst[c] = Mathf.Clamp(skillFirst[c], 0, Mathf.Max(0, skills.Count - skillRows));
+                for (int i = 0; i < skillRows && skillFirst[c] + i < skills.Count; i++)
+                {
+                    DFCareer.Skills skill = skills[skillFirst[c] + i];
+                    Color color = playerEntity.GetSkillRecentlyIncreased(skill) ? RetroUI.Brass : RetroUI.Ivory;
+                    RetroLabel name = new RetroLabel(DaggerfallUnity.Instance.TextProvider.GetSkillName(skill), RetroUI.R(14, 2 + i * 24, width - 80, 24), 21);
+                    name.Color = color;
+                    list.Components.Add(name);
+                    RetroLabel rating = new RetroLabel(playerEntity.Skills.GetLiveSkillValue(skill).ToString(), RetroUI.R(width - 84, 2 + i * 24, 52, 24), 21, TextAnchor.MiddleRight);
+                    rating.Color = color;
+                    list.Components.Add(rating);
+                }
+                // Small arrows at the edge say there is more above or below
+                if (skillFirst[c] > 0)
+                    list.Components.Add(new RetroImage("ArrowUp", RetroUI.R(width - 24, 5, 16, 16)));
+                if (skillFirst[c] + skillRows < skills.Count)
+                    list.Components.Add(new RetroImage("ArrowDown", RetroUI.R(width - 24, 78, 16, 16)));
+            }
         }
 
         static void Gauge(RetroLabel text, RetroMeter bar, int now, int most)

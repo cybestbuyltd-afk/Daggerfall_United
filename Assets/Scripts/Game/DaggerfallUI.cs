@@ -931,8 +931,12 @@ namespace DaggerfallWorkshop.Game
 
             panel.BackgroundTexture = null;
             panel.BackgroundColor = Color.clear;
+            panel.RetroSkin = null;
 
-            if (style == PopupStyle.Parchment)
+            // Reason: every pop-up of the game takes its look here, so this one place gives them all the New Classic frame
+            if (style == PopupStyle.Parchment && RetroUI.Windows)
+                panel.RetroSkin = "Window";
+            else if (style == PopupStyle.Parchment)
             {
                 LoadDaggerfallParchmentTextures();
                 panel.SetBorderTextures(

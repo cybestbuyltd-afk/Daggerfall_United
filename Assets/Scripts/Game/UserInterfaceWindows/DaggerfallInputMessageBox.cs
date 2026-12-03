@@ -153,6 +153,14 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             messagePanel.OnMouseClick += MessagePanel_OnMouseClick;
             NativePanel.Components.Add(messagePanel);
 
+            if (RetroUI.Windows)
+            {
+                // Reason: set after the words were given, so the lines already made are changed too
+                multiLineLabel.UseRetroLook();
+                textBoxLabel.Serif = true;
+                textBoxLabel.TextColor = RetroUI.Ivory;
+            }
+
             multiLineLabel.HorizontalAlignment = HorizontalAlignment.Center;
             if (showAtTopOfScreen)
                 multiLineLabel.VerticalAlignment = VerticalAlignment.Top;

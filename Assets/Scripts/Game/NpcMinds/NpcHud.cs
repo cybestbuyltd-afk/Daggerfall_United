@@ -29,6 +29,12 @@ namespace NpcMinds
             if (string.IsNullOrEmpty(text) || NpcChordSandbox.Active)
                 return;
             // Reason: stored lines carry the clock day ("Day 364: ..."); the player is told "Yesterday: ...".
+            // Reason: a screen with its own message panel wraps the text itself, so it gets the whole message as one.
+            if (NpcPlanTrack.HudDraws != null && NpcPlanTrack.HudDraws())
+            {
+                DaggerfallUI.AddHUDText(NpcDays.Told(text).Replace('\n', ' '), seconds);
+                return;
+            }
             List<string> rows = Wrap(NpcDays.Told(text).Replace('\n', ' '));
             // #region agent log
             if (rows.Count > 1)

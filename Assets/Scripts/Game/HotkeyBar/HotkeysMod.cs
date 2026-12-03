@@ -215,6 +215,14 @@ public partial class HotkeysMod : MonoBehaviour, IHasModSaveData
 		}
 	}
 
+	/// <summary>Uses a quick slot (0 is the first) as its number key would; a click on the bar comes here.</summary>
+	public void UseSlot(int slot)
+	{
+		if (slot < 0 || slot >= MaxHotkeyBarSize || slot > 8)
+			return;
+		HandleInput((KeyCode)(49 + slot), Input.GetKey((KeyCode)304) || Input.GetKey((KeyCode)303));
+	}
+
 	private void HandleInput(KeyCode keyCode, bool leftHandEquip)
 	{
 		HotkeyType? hotkeyType = null;

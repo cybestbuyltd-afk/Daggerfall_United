@@ -118,6 +118,12 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 nextPopDelay = Mathf.Max(nextPopDelay, delayInSeconds);
             // Apply grammar processor before display
             string pgText = GrammarManager.grammarProcessor.ProcessGrammar(text);
+            // Reason: the New Classic HUD shows messages in its own panel; a message is shown once, there only
+            if (RetroMessageLog.Add(pgText))
+            {
+                GameManager.Instance.PlayerEntity.Notebook.AddMessage(pgText);
+                return;
+            }
 			TextLabel label = DaggerfallUI.AddTextLabel(DaggerfallUI.DefaultFont, Vector2.zero, pgText);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.Parent = Parent;

@@ -164,6 +164,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             ParentPanel.Components.Add(interactionModeIcon);
             ParentPanel.Components.Add(flickerController);
             ParentPanel.Components.Add(new RetroQuestTracker());
+            ParentPanel.Components.Add(new RetroMessageLog());
         }
 
         protected override void Setup()
@@ -198,6 +199,9 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         public override void Update()
         {
+            // F12 frees the pointer for the New Classic HUD or takes it back
+            RetroHudInput.Tick();
+
             // Update HUD visibility
             popupText.Enabled = ShowPopupText;
             midScreenTextLabel.Enabled = ShowMidScreenText;
@@ -355,6 +359,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         public override void Draw()
         {
+            // Reason: this window can be the one in front before a game runs (start-up, back at the title); the New
+            // Classic screen shows nothing of play then
+            if (RetroUI.Hud && GameManager.HasInstance && !GameManager.Instance.StateManager.GameInProgress)
+                return;
             if (renderHUD)
                 base.Draw();
         }

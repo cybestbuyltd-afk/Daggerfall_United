@@ -109,6 +109,12 @@ namespace DaggerfallWorkshop.Game.UserInterface
             }
         }
 
+        /// <summary>
+        /// Name of a frame picture of the New Classic set ("Window", "Inset") drawn behind the content in place
+        /// of the border textures; null for none.
+        /// </summary>
+        public string RetroSkin;
+
         public override void Draw()
         {
             if (!Enabled)
@@ -116,8 +122,10 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
             base.Draw();
 
-            // Draw border
-            if (EnableBorder && bordersSet)
+            // Reason: a pop-up of the New Classic look wears that set's frame in place of the parchment
+            if (RetroSkin != null && RetroUI.Enabled)
+                RetroUI.Draw9(Rectangle, RetroUI.Tex(RetroSkin), RetroUI.Pixel(LocalScale.y));
+            else if (EnableBorder && bordersSet)
                 DrawBorder();
 
             // Draw child components

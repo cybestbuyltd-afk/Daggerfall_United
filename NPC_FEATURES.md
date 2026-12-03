@@ -66,6 +66,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - On a monitor the new talk screen turns your view onto the person and tips it down so their head and shoulders stand above the dialogue box, and gives your view back when the talk ends.
 - The classic stone talk window is the one used until you choose otherwise, on the start screen under Built-in add-ons, New Classic UI, Talk window, or in game with F10, Talk window.
 - Topics on the new talk screen holds everything the classic window offers, read from the game as it is now: Tell me about, Where is a place, a person or a thing with their groups such as banks, stores, guilds, temples, taverns and regional, Work, and the polite, normal or blunt tone.
+- The new talk screen has three buttons, Polite, Normal and Blunt, under the place card for the tone you speak in; the one in use is lit and it counts from your next line.
 - A topic picked there is answered by the game's own facts, directions and map marks, and the person says them in their own words.
 - Topics also lists the NPC Minds questions, including giving, selling or showing an item from your pack.
 - With each answer the person's AI offers four short lines you might say next, each about what was just said, shown as the replies on the new talk screen.
@@ -458,6 +459,8 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A waiting plan starts when the other plan is gone.
 - A waiting plan is called off after seven days.
 - The current plan is tracked at the top left of the screen with its time, such as a meeting hour and how long until then.
+- With the New Classic screen the tracked plans are a task list with a header that counts them and a button that folds the list away, each task its own entry between thin lines, and arrows or the wheel to move a list longer than the panel once F12 has freed the pointer.
+- Messages from the people and the town are shown whole in the New Classic message panel above the quick slots, in the order they came.
 - A guide marker on the map shows where the plan goes next.
 - A window at the end of a plan shows what it changed: goal reached or closer, opinions, standing, news, pay and the next wish.
 - The end of a plan is written in your notebook and in the story book.

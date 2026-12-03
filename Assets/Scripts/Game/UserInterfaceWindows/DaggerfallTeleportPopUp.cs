@@ -98,6 +98,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             noButton.OnKeyboardEvent += NoButton_OnKeyboardEvent;
 
             NativePanel.Components.Add(mainPanel);
+            if (RetroUI.DressMenu(mainPanel, yesButton, RetroUI.T("retroMsgYes"), noButton, RetroUI.T("retroMsgNo")))
+            {
+                // Reason: the question was painted into the stone picture; here it is written above the place name
+                mainPanel.Components.Add(new RetroLabel(RetroUI.T("retroTeleportTo"), new Rect(0, 3, mainPanelRect.width, 10), 26f, TextAnchor.MiddleCenter));
+                destinationLabel.Serif = true;
+                destinationLabel.TextColor = RetroUI.Brass;
+            }
         }
 
         #endregion

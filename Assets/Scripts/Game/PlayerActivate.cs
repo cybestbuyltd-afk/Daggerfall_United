@@ -235,6 +235,10 @@ namespace DaggerfallWorkshop.Game
                 return;
             }
 
+            // Reason: with the pointer freed (F12) a click on a part of the New Classic HUD belongs to that part, not to the world
+            if (DaggerfallWorkshop.Game.UserInterface.RetroHudInput.PointerOnHud)
+                return;
+
             // Do nothing further if player has spell ready to cast as activate button is now used to fire spell
             // The exception is a readied touch spell where player can activate doors, etc.
             // Touch spells only fire once a target entity is in range

@@ -152,6 +152,9 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             exitButton.OnKeyboardEvent += ExitButton_OnKeyboardEvent;
 
             NativePanel.Components.Add(mainPanel);
+            if (RetroUI.DressMenu(mainPanel, joinButton, RetroUI.T("retroJoinGuild"), talkButton, RetroUI.T("retroTalk"), serviceButton, serviceLabel.Text,
+                exitButton, RetroUI.T("retroMenuExit")))
+                serviceLabel.Enabled = false;
         }
 
         public override void OnPush()
