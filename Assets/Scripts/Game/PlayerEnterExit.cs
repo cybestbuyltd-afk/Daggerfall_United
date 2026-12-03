@@ -56,6 +56,8 @@ namespace DaggerfallWorkshop.Game
         LevitateMotor levitateMotor;
 
         List<StaticDoor> exteriorDoors = new List<StaticDoor>();
+        // Reason: town pieces that stayed drawn inside a shop. Put back when the player leaves.
+        List<GameObject> sealedStreet = new List<GameObject>();
 
         public GameObject ExteriorParent;
         public GameObject InteriorParent;
@@ -543,7 +545,9 @@ namespace DaggerfallWorkshop.Game
                 world.TeleportToCoordinates(pos.X, pos.Y, StreamingWorld.RepositionMethods.None);
                 dfUnity.ContentReader.GetLocation(summary.RegionIndex, summary.MapIndex, out location);
                 StartBuildingInterior(location, exteriorDoors[0], start);
-                world.suppressWorld = false;
+                // Reason: the street must stay frozen while the shop is open. Turning the world
+                // back on here put the grass and the old wall back under the floor.
+                world.suppressWorld = true;
             }
             else
             {
@@ -672,6 +676,10 @@ namespace DaggerfallWorkshop.Game
             // Ensure we have component references
             if (!ReferenceComponents())
                 return;
+
+            // Reason: a shop left behind from the last entry was still solid. The player could
+            // walk between that old wall and the new windows.
+            ClearInteriorShell();
 
             // Copy owner position to door
             // This ensures the door itself is all we need to reposition interior
@@ -1055,6 +1063,7 @@ namespace DaggerfallWorkshop.Game
         /// </summary>
         public void EnableExteriorParent(bool cleanup = true)
         {
+            OpenStreet();
             if (cleanup)
             {
                 if (dungeon) Destroy(dungeon.gameObject);
@@ -1087,6 +1096,71 @@ namespace DaggerfallWorkshop.Game
             isPlayerInsideDungeon = false;
 
             GameManager.UpdateShadowDistance();
+            SealStreet();
+        }
+
+        /// <summary>
+        /// Drop a shop that is already open so the next one is the only room.
+        /// </summary>
+        void ClearInteriorShell()
+        {
+            if (interior != null)
+            {
+                GameObject old = interior.gameObject;
+                interior = null;
+                DestroyImmediate(old);
+            }
+            if (InteriorParent == null)
+                return;
+            Transform root = InteriorParent.transform;
+            for (int i = root.childCount - 1; i >= 0; i--)
+                DestroyImmediate(root.GetChild(i).gameObject);
+        }
+
+        /// <summary>
+        /// Hide the street that is still being drawn. The shop is built on that same ground.
+        /// </summary>
+        void SealStreet()
+        {
+            // Reason: old windows and grass were still solid inside the shop, so the player
+            // could stand between them and the new windows, and the floor flickered.
+            OpenStreet();
+            GameManager gm = GameManager.Instance;
+            if (gm != null)
+                RememberIfShown(gm.StreamingTarget);
+            Terrain[] terrains = UnityEngine.Object.FindObjectsOfType<Terrain>();
+            for (int i = 0; i < terrains.Length; i++)
+                RememberIfShown(terrains[i].gameObject);
+            DaggerfallLocation[] places = UnityEngine.Object.FindObjectsOfType<DaggerfallLocation>();
+            for (int i = 0; i < places.Length; i++)
+                RememberIfShown(places[i].gameObject);
+            DaggerfallRMBBlock[] blocks = UnityEngine.Object.FindObjectsOfType<DaggerfallRMBBlock>();
+            for (int i = 0; i < blocks.Length; i++)
+                RememberIfShown(blocks[i].gameObject);
+            if (world != null)
+                world.suppressWorld = true;
+        }
+
+        void RememberIfShown(GameObject go)
+        {
+            if (go == null || !go.activeInHierarchy)
+                return;
+            if (InteriorParent != null && (go == InteriorParent || go.transform.IsChildOf(InteriorParent.transform)))
+                return;
+            if (DungeonParent != null && (go == DungeonParent || go.transform.IsChildOf(DungeonParent.transform)))
+                return;
+            go.SetActive(false);
+            sealedStreet.Add(go);
+        }
+
+        void OpenStreet()
+        {
+            for (int i = 0; i < sealedStreet.Count; i++)
+            {
+                if (sealedStreet[i] != null)
+                    sealedStreet[i].SetActive(true);
+            }
+            sealedStreet.Clear();
         }
 
         /// <summary>
@@ -1113,6 +1187,7 @@ namespace DaggerfallWorkshop.Game
             isPlayerInsideDungeon = true;
 
             GameManager.UpdateShadowDistance();
+            SealStreet();
         }
 
         /// <summary>

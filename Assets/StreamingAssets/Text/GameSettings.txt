@@ -121,6 +121,11 @@ addonShieldInfo,                                  A shield on the view when one 
 addonShieldBlurb,                                 On: a shield you are holding is drawn on the view. Size place and what it does while you walk attack or cast are under Shield Widget settings and are read when the game starts. The combat handler that lets a hit move the shield loads with it and does not change the blow. Eye of the Beholder and the first-person arm mod are not in this game so the shield stays on the view. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
 addonShieldSettings,                              Shield Widget settings
 addonShieldSettingsInfo,                          Size place bob and what the shield does while you walk attack or cast.
+addonVariety,                                     Dungeon Variety
+addonVarietyInfo,                                 Dungeon walls that match the kind of place by demifiend000.
+addonVarietyBlurb,                                On: a crypt a mine a prison and the other ordinary dungeons use their own wall pictures. Story dungeons are left as they are. Which kinds are on and the optional surface maps are under Dungeon Variety settings and are read when the game starts. DREAM still paints the pictures this pack does not swap. The dungeon outside stays with Fixed Dungeon Exteriors. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.
+addonVarietySettings,                             Dungeon Variety settings
+addonVarietySettingsInfo,                         Which dungeon kinds get their own walls and whether extra surface maps are used.
 addonDecorator,                                    Decorator
 addonDecoratorInfo,                                Furniture in a home or ship you own by Kaedius.
 addonDecoratorBlurb,                               On: inside a home or ship you own the / key opens placement. Gold cost guild limit and a custom key are under Decorator settings and are read when the game starts. A new object uses the Handpainted or DREAM mesh when that pack is on. Sneak still sneaks and only hides this panel while the panel is open. A second start does not make a second placer. A standalone copy in Mods is ignored. Turning this on or off counts for the game you start next.

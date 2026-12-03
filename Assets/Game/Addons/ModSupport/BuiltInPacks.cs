@@ -12,8 +12,7 @@
 //   TransparentWindows clear glass in windows             [Enhancements] TransparentWindows
 //   TavernsRedone     Taverns Redone                       [Enhancements] TavernsRedone
 //   ViewableSkillProgress  skill progress on the character sheet  [Enhancements] ViewableSkillProgress
-//   WorldOfDaggerfall   locations, biomes and terrain          [Enhancements] WorldOfDaggerfall
-//                       (+ WorldOfDaggerfallBiomes, WorldOfDaggerfallTerrain)
+//   WorldOfDaggerfall   locations, biomes and terrain          [Enhancements] WorldOfDaggerfall (+ biomes, terrain)
 //   WildernessOverhaul  forests, fields, deserts               [Enhancements] WildernessOverhaul
 //   VisualOverhaul      light, shadows and the screen look    [Enhancements] VisualOverhaul
 //   BlockFixes          fixed blocks, locations and models    [Enhancements] BlockFixes
@@ -23,6 +22,7 @@
 //   DetHarvestableCrops DET crops you can pick             [Enhancements] DetHarvestableCrops
 //   FixedDungeonExteriors dungeon outsides that match the place [Enhancements] FixedDungeonExteriors
 //   ShieldWidget        a shield on the view when one is held [Enhancements] ShieldWidget
+//   DungeonVariety      dungeon walls that match the place    [Enhancements] DungeonVariety
 // The packs themselves are other people's work. A missing folder gives nothing.
 using System;
 using System.Collections.Generic;

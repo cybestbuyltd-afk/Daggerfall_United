@@ -39,6 +39,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox addonDetCropsEnabled;
         Checkbox addonExteriorsEnabled;
         Checkbox addonShieldEnabled;
+        Checkbox addonVarietyEnabled;
 
         void BuildDreamPage()
         {
@@ -171,6 +172,15 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             AddLink(GetText("addonShieldSettings"), GetInfo("addonShieldSettings"), "unitedConfigure",
                 () => OpenPackSettings(BuiltInPacks.ShieldFolder));
             AddNote(GetText("addonShieldBlurb"));
+        }
+
+        void BuildDungeonVarietyPage()
+        {
+            addonVarietyEnabled = BeginAddonPage("addonVariety", "sword", DaggerfallUnity.Settings.DungeonVariety);
+            AddPackFiles("packsFiles", BuiltInPacks.VarietyFolder);
+            AddLink(GetText("addonVarietySettings"), GetInfo("addonVarietySettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.VarietyFolder));
+            AddNote(GetText("addonVarietyBlurb"));
         }
 
         void BuildEnhancedSnowPage()
@@ -333,6 +343,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 settings.FixedDungeonExteriors = addonExteriorsEnabled.IsChecked;
             if (addonShieldEnabled != null)
                 settings.ShieldWidget = addonShieldEnabled.IsChecked;
+            if (addonVarietyEnabled != null)
+                settings.DungeonVariety = addonVarietyEnabled.IsChecked;
             if (addonWorldEnabled != null)
             {
                 settings.WorldOfDaggerfall = addonWorldEnabled.IsChecked;

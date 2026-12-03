@@ -396,6 +396,8 @@ namespace DaggerfallWorkshop
         public bool FixedDungeonExteriors { get; set; }
         /// <summary>Load the built-in Shield Widget (StreamingAssets/ShieldWidget); see BuiltInPacks.</summary>
         public bool ShieldWidget { get; set; }
+        /// <summary>Load the built-in Dungeon Variety (StreamingAssets/DungeonVariety); see BuiltInPacks.</summary>
+        public bool DungeonVariety { get; set; }
         /// <summary>Show the repainted townspeople (StreamingAssets/NewPeople) instead of the old pictures; see PeopleSprites.</summary>
         public bool NewTownspeople { get; set; }
         /// <summary>Give the pictures of walking townspeople a rounded body and a soft shadow on the ground; see ReliefSprite.</summary>
@@ -683,6 +685,7 @@ namespace DaggerfallWorkshop
             DetHarvestableCrops = GetBool(sectionEnhancements, "DetHarvestableCrops");
             FixedDungeonExteriors = GetBool(sectionEnhancements, "FixedDungeonExteriors");
             ShieldWidget = GetBool(sectionEnhancements, "ShieldWidget");
+            DungeonVariety = GetBool(sectionEnhancements, "DungeonVariety");
             // Reason: the locations and the biomes refuse to start without Expanded Textures.
             if (WorldOfDaggerfall && !ExpandedTextures)
                 ExpandedTextures = true;
@@ -924,6 +927,7 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "DetHarvestableCrops", DetHarvestableCrops);
             SetBool(sectionEnhancements, "FixedDungeonExteriors", FixedDungeonExteriors);
             SetBool(sectionEnhancements, "ShieldWidget", ShieldWidget);
+            SetBool(sectionEnhancements, "DungeonVariety", DungeonVariety);
             SetBool(sectionEnhancements, "NewTownspeople", NewTownspeople);
             SetBool(sectionEnhancements, "RoundedPeople", RoundedPeople);
             SetBool(sectionEnhancements, "NpcMindsEnabled", NpcMindsEnabled);

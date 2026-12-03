@@ -51,6 +51,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             BuildBlockFixesPage();
             BuildFixedDungeonExteriorsPage();
             BuildShieldWidgetPage();
+            BuildDungeonVarietyPage();
             BuildEnhancedSnowPage();
             BuildDecoratorPage();
             BuildHarvestableCropsPage();
@@ -86,7 +87,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 addonHotkeyBarEnabled, addonHotkeyShow, addonHotkeyPictures,
                 addonEnemiesEnabled, addonEnemiesDreamArt, addonTexturesEnabled, addonTexturesDreamArt,
                 addonGrassEnabled, addonModelsEnabled, addonModelBuildings, addonWindowsEnabled, addonTreesEnabled, addonHdTreesEnabled, addonTavernsEnabled, addonSkillProgressEnabled,
-                addonWorldEnabled, addonWorldBiomes, addonWorldTerrain, addonErodedEnabled, addonWildernessEnabled, addonVisualEnabled, addonBlockFixesEnabled, addonExteriorsEnabled, addonShieldEnabled, addonSnowEnabled, addonDecoratorEnabled, addonCropsEnabled, addonDetCropsEnabled, addonLivingWorldEnabled, addonPeopleEnabled, addonPeopleRounded,
+                addonWorldEnabled, addonWorldBiomes, addonWorldTerrain, addonErodedEnabled, addonWildernessEnabled, addonVisualEnabled, addonBlockFixesEnabled, addonExteriorsEnabled, addonShieldEnabled, addonVarietyEnabled, addonSnowEnabled, addonDecoratorEnabled, addonCropsEnabled, addonDetCropsEnabled, addonLivingWorldEnabled, addonPeopleEnabled, addonPeopleRounded,
                 addonNewClassicEnabled, addonNewClassicHud, addonNewClassicWindows
             };
             foreach (Checkbox box in boxes)

@@ -46,6 +46,9 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 AddNamed(wanted, ShieldFolder, "vanilla combat event handler");
                 AddNamed(wanted, ShieldFolder, "shield widget");
             }
+            // Reason: wall pictures for ordinary dungeons. It does not replace a location file. Exteriors stay last.
+            if (DungeonVarietyWanted())
+                AddNamed(wanted, VarietyFolder, "daggerfall dungeon variety");
             if (FixedDungeonExteriorsWanted())
                 AddNamed(wanted, ExteriorsFolder, "fixed dungeon exteriors");
         }

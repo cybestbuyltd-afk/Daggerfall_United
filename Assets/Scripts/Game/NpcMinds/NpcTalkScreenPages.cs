@@ -174,7 +174,7 @@ namespace NpcMinds
 
         void Submit()
         {
-            if (TalkChatPanel.Locked || NpcBrain.Busy)
+            if (TalkChatPanel.Locked)
                 return;
             string line = typing.Text.Trim();
             if (line.Length == 0)
@@ -182,7 +182,11 @@ namespace NpcMinds
             typing.Text = "";
             if (tall)
                 FillMain();
-            TalkWindowBridge.Say(line);
+            // Reason: a line typed while they are still thinking waits, the same way a spoken line does.
+            if (NpcBrain.Busy)
+                NpcListen.HoldForReply(line);
+            else
+                TalkWindowBridge.Say(line);
         }
 
         void Trade()

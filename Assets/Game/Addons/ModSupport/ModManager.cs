@@ -205,7 +205,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             // Reason: the snow pack's script is not compiled (this game's script compiler rejects it). The core starts the one snowfall.
             DaggerfallWorkshop.Game.Weather.EnhancedSnow.Apply(BuiltInPacks.EnhancedSnowWanted());
             Debug.Log(BuiltInPacks.LivingWorldReport(living));
-            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5}, trees {6}, hdtrees {7}, windows {8}, models {9}, taverns {10}, skills {11}, world {12}, wilderness {13}, visual {14}, fixes {15}, snow {16}, decorator {17}, eroded {18}, crops {19}, detcrops {20}, exteriors {21}, shield {22})", loaded, files.Count,
+            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5}, trees {6}, hdtrees {7}, windows {8}, models {9}, taverns {10}, skills {11}, world {12}, wilderness {13}, visual {14}, fixes {15}, snow {16}, decorator {17}, eroded {18}, crops {19}, detcrops {20}, exteriors {21}, shield {22}, dungeons {23})", loaded, files.Count,
                 !DaggerfallUnity.Settings.DreamGraphics ? "off" : BuiltInPacks.DreamStyleFolder,
                 DaggerfallUnity.Settings.EnemyExpansion ? "on" : "off", DaggerfallUnity.Settings.ExpandedTextures ? "on" : "off",
                 DaggerfallUnity.Settings.RealGrass ? "on" : "off", DaggerfallUnity.Settings.LowPolyTrees ? "on" : "off",
@@ -225,7 +225,8 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 BuiltInPacks.HarvestableCropsWanted() ? "on" : "off",
                 BuiltInPacks.DetCropsWanted() ? "on" : "off",
                 BuiltInPacks.FixedDungeonExteriorsWanted() ? "on" : "off",
-                BuiltInPacks.ShieldWidgetWanted() ? "on" : "off");
+                BuiltInPacks.ShieldWidgetWanted() ? "on" : "off",
+                BuiltInPacks.DungeonVarietyWanted() ? "on" : "off");
         }
 
         /// <summary>
@@ -665,6 +666,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             BuiltInPacks.ExteriorsCopies = 0;
             BuiltInPacks.ShieldCopies = 0;
             BuiltInPacks.ModelsCopies = 0;
+            BuiltInPacks.VarietyCopies = 0;
             var modFiles = Directory.GetFiles(ModDirectory, "*" + MODEXTENSION, SearchOption.AllDirectories);
             var modFileNames = new string[modFiles.Length];
             var loadedModNames = GetAllModFileNames();
@@ -763,6 +765,13 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 if (BuiltInPacks.IsHandpaintedFile(modFilePath))
                 {
                     BuiltInPacks.ModelsCopies++;
+                    continue;
+                }
+
+                // Reason: the original file name. A renamed copy is caught by its GUID after the bundle is read.
+                if (BuiltInPacks.IsVarietyFile(modFilePath))
+                {
+                    BuiltInPacks.VarietyCopies++;
                     continue;
                 }
 
@@ -866,6 +875,14 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                     continue;
                 }
 
+                // Reason: a renamed standalone still carries this GUID. The built-in copy is the one that runs.
+                if (BuiltInPacks.IsVarietyMod(mod.GUID))
+                {
+                    BuiltInPacks.VarietyCopies++;
+                    ab.Unload(true);
+                    continue;
+                }
+
                 mod.LoadPriority = i;
                 int index = GetModIndex(mod.Title);
                 if (index < 0)
@@ -907,6 +924,9 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
 
             if (BuiltInPacks.ModelsCopies > 0)
                 Debug.LogFormat("Handpainted Models: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.ModelsCopies);
+
+            if (BuiltInPacks.VarietyCopies > 0)
+                Debug.LogFormat("Dungeon Variety: {0} standalone copy in Mods was left out. The built-in copy is the one that runs.", BuiltInPacks.VarietyCopies);
 
             if (refresh)
             {

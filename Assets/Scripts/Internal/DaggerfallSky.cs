@@ -364,11 +364,9 @@ namespace DaggerfallWorkshop
             // Set night flag
             IsNight = dfUnity.WorldTime.Now.IsNight;
 
-            // Disable clear night sky for bad weather
-            if (WeatherStyle != DaggerfallWorkshop.WeatherStyle.Normal)
-                showNightSky = false;
-            else
-                showNightSky = true;
+            // Reason: rain and snow at night were drawing the dawn picture, sun and all.
+            // The night picture has no sun. A storm covers the stars in the live sky.
+            showNightSky = true;
 
             // Adjust sky frame by time of day curve
             // Classic Daggerfall does not evenly spread frames across the day

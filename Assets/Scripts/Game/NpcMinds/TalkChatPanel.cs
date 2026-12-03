@@ -228,13 +228,17 @@ namespace NpcMinds
 
         static void Submit()
         {
-            if (!Active || Locked || NpcBrain.Busy)
+            if (!Active || Locked)
                 return;
             string line = chatBox.Text.Trim();
             if (line.Length == 0)
                 return;
             chatBox.Text = "";
-            TalkWindowBridge.Say(line);
+            // Reason: a line typed while they are still thinking waits, the same way a spoken line does.
+            if (NpcBrain.Busy)
+                NpcListen.HoldForReply(line);
+            else
+                TalkWindowBridge.Say(line);
         }
 
         static void OnActionPicked()
@@ -347,13 +351,12 @@ namespace NpcMinds
                 return;
             NpcSession s = NpcSession.Current;
             string name = s != null ? s.Profile.Name : "them";
-            chatBox.ReadOnly = Locked || NpcBrain.Busy;
+            // Reason: thinking used to lock the line, so speech still worked and typing did not.
+            chatBox.ReadOnly = Locked;
             if (Locked)
                 chatBox.Hint = "(" + name + " has ended the conversation. Press GOODBYE.)";
             else if (NpcListen.Status != null)
                 chatBox.Hint = NpcListen.Status;
-            else if (NpcBrain.Busy)
-                chatBox.Hint = name + " is thinking...";
             else
                 chatBox.Hint = "Type to " + name + ", then press Enter or OKAY, or hold " + NpcListen.HoldName + " and speak.";
         }

@@ -295,10 +295,10 @@ namespace DaggerfallWorkshop
                 autoRepositionMethod = RepositionMethods.None;
             }
 
-            // Do not update world position if player is inside dungeon
-            // This can cause player to become desynced from world as dungeon can
-            // actually extend beyond the current map pixel area
-            if (GameManager.Instance.PlayerEnterExit.IsPlayerInsideDungeon)
+            // Do not update world position while the player is indoors.
+            // A dungeon can extend past this map pixel. A shop is built on the street:
+            // walking inside was sliding the grass and the old wall through the room.
+            if (GameManager.Instance.PlayerEnterExit.IsPlayerInside)
                 return;
 
             // Get distance player has moved in world map units and apply to world position

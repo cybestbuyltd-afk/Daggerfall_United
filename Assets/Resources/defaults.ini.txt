@@ -227,6 +227,7 @@ HarvestableCrops=True
 DetHarvestableCrops=True
 FixedDungeonExteriors=True
 ShieldWidget=True
+DungeonVariety=True
 NewTownspeople=True
 RoundedPeople=True
 NpcMindsEnabled=True

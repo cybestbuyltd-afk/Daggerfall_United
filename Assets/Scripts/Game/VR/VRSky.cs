@@ -260,6 +260,11 @@ namespace DaggerfallWorkshop.Game.VR
             // Reason: after noon DaggerfallSky plays the morning's images backwards with east and west swapped
             bool swapped = !sky.IsNight && sky.SkyFrame >= 32;
             ShowImages(sky.skyColors, sky.WestTexture, swapped, sky.IsNight, sky.SkyIndex, sky.DrawColor);
+            // Reason: a rainy night must not keep a sun, and must not show a clear starfield through the storm.
+            bool storm = sky.WeatherStyle != WeatherStyle.Normal;
+            material.SetFloat("_Stars", sky.IsNight && !storm ? 1f : 0f);
+            if (sky.IsNight && storm)
+                material.SetFloat("_CloudCover", 0.92f);
             if (loggedSkyIndex != sky.SkyIndex)
             {
                 // One line per kind of sky (climate, season, weather), so a play session's log shows what was drawn

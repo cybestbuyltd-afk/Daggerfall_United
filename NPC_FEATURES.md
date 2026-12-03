@@ -60,7 +60,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A Skills button in the talk lists every skill that person has learned, the level, and how they came by it.
 - An "AI settings" button opens the settings from the talk window.
 - A "How to talk (help)" page in the talk window explains free talk.
-- The new talk screen keeps the person in clear view and wears the New Classic look of the game's own windows (slate panels in brass frames, serif lettering, the set's buttons and pictures): corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye.
+- The new talk screen keeps the person in clear view and wears the New Classic look of the game's own windows (slate panels in brass frames, serif lettering, the set's buttons and pictures): corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye. The typing line stays open while they are thinking; Enter sends that line when the reply arrives, the same as a spoken line.
 - The chosen reply on the new talk screen lies on a wine-red bar with an arrow and is picked with the pointer, or with Up, Down and Enter.
 - While the new talk screen is in use the old stone window is never drawn, not even for a moment when a talk starts.
 - On a monitor the new talk screen turns your view onto the person and tips it down so their head and shoulders stand above the dialogue box, and gives your view back when the talk ends.

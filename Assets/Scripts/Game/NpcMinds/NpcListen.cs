@@ -187,9 +187,17 @@ namespace NpcMinds
         {
             if (waitingLine == null)
                 return;
-            if (TalkChatPanel.Locked || NpcSession.Current == null || Time.realtimeSinceStartup - waitingSince > WaitingLineSeconds)
+            if (TalkChatPanel.Locked || NpcSession.Current == null)
                 waitingLine = null;
-            else if (canTalk && !NpcBrain.Busy)
+            else if (NpcBrain.Busy)
+            {
+                // Reason: a line typed while they think must still be here when the reply arrives.
+                if (Time.realtimeSinceStartup - waitingSince > WaitingLineSeconds)
+                    waitingSince = Time.realtimeSinceStartup;
+            }
+            else if (Time.realtimeSinceStartup - waitingSince > WaitingLineSeconds)
+                waitingLine = null;
+            else if (canTalk)
             {
                 string line = waitingLine;
                 waitingLine = null;
@@ -296,6 +304,21 @@ namespace NpcMinds
             string town = gps != null && gps.CurrentLocation.Loaded ? gps.CurrentLocation.Name + ", " : "";
             return "Talking to " + who + "in " + town + "Daggerfall: Mages Guild, Fighters Guild, Thieves Guild, " +
                    "Dark Brotherhood, temple, tavern, Wayrest, Sentinel, Iliac Bay.";
+        }
+
+        /// <summary>A line typed while they are still thinking. It is said when the reply arrives.</summary>
+        public static void HoldForReply(string line)
+        {
+            if (string.IsNullOrEmpty(line) || TalkChatPanel.Locked || NpcSession.Current == null)
+                return;
+            line = char.ToUpper(line[0]) + line.Substring(1);
+            if (NpcBrain.Busy)
+            {
+                waitingLine = line;
+                waitingSince = Time.realtimeSinceStartup;
+                return;
+            }
+            TalkWindowBridge.Say(line);
         }
 
         static void Deliver(string line, bool canTalk)

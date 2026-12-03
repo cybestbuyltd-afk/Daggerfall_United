@@ -32,9 +32,10 @@ namespace NpcMinds
             Set(timeLabel, now.MinTimeString() + ", " + now.DayOfMonthWithSuffix + " of " + now.MonthName);
             PlaceCards();
 
-            typing.ReadOnly = TalkChatPanel.Locked || NpcBrain.Busy;
+            // Reason: thinking used to lock the line, so speech still worked and typing did not.
+            typing.ReadOnly = TalkChatPanel.Locked;
             typing.Hint = TalkChatPanel.Locked ? "(The conversation is over.)" : NpcListen.Status != null ? NpcListen.Status :
-                          NpcBrain.Busy ? "They are thinking..." : "Type and press Enter, or hold " + NpcListen.HoldName;
+                          "Type and press Enter, or hold " + NpcListen.HoldName;
 
             string line = Speech(p);
             if (!force && line == shown)

@@ -19,6 +19,7 @@ namespace DaggerfallWorkshop.Game
     /// Changes angle of directional light to simulate sunrise through sunset.
     /// </summary>
     [RequireComponent(typeof(Light))]
+    [DefaultExecutionOrder(-200)]
     public class SunlightManager : MonoBehaviour
     {
         public const float defaultScaleFactor = 1;
@@ -76,35 +77,19 @@ namespace DaggerfallWorkshop.Game
                 IndirectLight.transform.position = LocalPlayer.transform.position;
             }
 
-            // Change to night
-            if (dfUnity.WorldTime.Now.IsNight && myLight.enabled)
+            // Reason: after dusk the sun stayed aimed into the sky, so its disc and rays
+            // were still there at night, rain included. Point it below the horizon and
+            // switch it off before anything else draws it.
+            if (dfUnity.WorldTime.Now.IsNight)
             {
-                myLight.enabled = false;
-                if (OtherLights != null)
-                {
-                    for (int i = 0; i < OtherLights.Length; i++)
-                        OtherLights[i].enabled = false;
-                }
-                if (IndirectLight != null)
-                {
-                    IndirectLight.enabled = false;
-                }
+                myLight.transform.rotation = Quaternion.Euler(220f, Angle, 0f);
+                SetSunShown(false);
+                return;
             }
 
             // Change to day
-            if (!dfUnity.WorldTime.Now.IsNight && !myLight.enabled)
-            {
-                myLight.enabled = true;
-                if (OtherLights != null)
-                {
-                    for (int i = 0; i < OtherLights.Length; i++)
-                        OtherLights[i].enabled = true;
-                }
-                if (IndirectLight != null)
-                {
-                    IndirectLight.enabled = true;
-                }
-            }
+            if (!myLight.enabled)
+                SetSunShown(true);
 
             // Get value 0-1 for dawn through dusk
             float dawn = DaggerfallDateTime.DawnHour * DaggerfallDateTime.MinutesPerHour;
@@ -147,6 +132,30 @@ namespace DaggerfallWorkshop.Game
             }
 
             return true;
+        }
+
+        void SetSunShown(bool on)
+        {
+            myLight.enabled = on;
+            if (!on)
+                myLight.intensity = 0f;
+            if (OtherLights != null)
+            {
+                for (int i = 0; i < OtherLights.Length; i++)
+                {
+                    if (OtherLights[i] == null)
+                        continue;
+                    OtherLights[i].enabled = on;
+                    if (!on)
+                        OtherLights[i].intensity = 0f;
+                }
+            }
+            if (IndirectLight != null)
+            {
+                IndirectLight.enabled = on;
+                if (!on)
+                    IndirectLight.intensity = 0f;
+            }
         }
 
         private void SaveLightIntensity()
