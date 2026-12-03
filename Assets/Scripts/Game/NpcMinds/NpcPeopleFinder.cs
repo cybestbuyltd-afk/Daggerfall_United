@@ -42,6 +42,10 @@ namespace NpcMinds
             // #endregion
             if (!looking)
                 return "";
+            // Reason: "where is Rodoryan" matched another Buckinghouse at a house, while the smith stood in this hall (user, Dec 2).
+            StaticNPC here = NamedHere(playerLine, speaker);
+            if (here != null)
+                return HereLine(here);
             NpcProfile t = ResolveAsked(speaker, playerLine, r != null ? r.Say : null);
             return t != null ? Locate(t) : "";
         }
@@ -66,6 +70,10 @@ namespace NpcMinds
                            (NpcMeaning.Judged && (meant == NpcMeaning.FindPerson || meant == NpcMeaning.AskWay));
             if (!looking)
                 return "";
+            StaticNPC here = NamedHere(playerLine, speaker);
+            if (here != null)
+                return "\n(The truth the game knows: " + HereLine(here) +
+                       " Say exactly that. Do not send the stranger to a house, a House2 or any other building.)";
             NpcProfile t = ResolveAsked(speaker, playerLine, null);
             if (t == null)
                 return "";
@@ -95,6 +103,9 @@ namespace NpcMinds
             Whereabouts w = Where(t);
             if (w.Gone != null)
                 return "(" + t.Name + " " + w.Gone + ".)";
+            // Reason: a home on the record is not where they are when they are standing in this building.
+            if (InThisBuilding(t))
+                return "(" + t.Name + " is right here in this building with you.)";
             if (w.Walker != null)
             {
                 NpcWaypoint.SetPerson(w.Walker.transform, t.Name);
@@ -142,6 +153,59 @@ namespace NpcMinds
             PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
             return w != null && w.Building != 0 && pee != null && pee.IsPlayerInsideBuilding &&
                    pee.BuildingDiscoveryData.buildingKey == w.Building;
+        }
+
+        /// <summary>Someone standing in the loaded building, named in full in the line. The speaker is not a find.</summary>
+        static StaticNPC NamedHere(string playerLine, NpcProfile speaker)
+        {
+            if (string.IsNullOrEmpty(playerLine) || !GameManager.Instance.PlayerEnterExit.IsPlayerInsideBuilding)
+                return null;
+            string l = playerLine.ToLowerInvariant();
+            StaticNPC best = null;
+            int bestLen = 0;
+            foreach (StaticNPC n in ActiveGameObjectDatabase.GetActiveStaticNPCs())
+            {
+                if (n == null || !n.isActiveAndEnabled || string.IsNullOrEmpty(n.DisplayName))
+                    continue;
+                if (speaker != null && n.DisplayName == speaker.Name)
+                    continue;
+                string name = n.DisplayName.ToLowerInvariant();
+                int at = l.IndexOf(name);
+                if (at < 0 || name.Length < 6)
+                    continue;
+                bool edge = (at == 0 || !char.IsLetter(l[at - 1])) &&
+                            (at + name.Length >= l.Length || !char.IsLetter(l[at + name.Length]));
+                if (edge && name.Length > bestLen)
+                {
+                    best = n;
+                    bestLen = name.Length;
+                }
+            }
+            return best;
+        }
+
+        static string HereLine(StaticNPC n)
+        {
+            Office o = NpcOffice.Of(n);
+            string duty = o != null && o.Title.Length > 0 ? o.Title : "no service of this house";
+            string place = GameManager.Instance.PlayerEnterExit.BuildingDiscoveryData.displayName;
+            if (string.IsNullOrEmpty(place))
+                place = "this building";
+            return "(" + n.DisplayName + " is right here in " + place + " with you - " + duty + ".)";
+        }
+
+        /// <summary>True when this person's name is on a static NPC in the building the player is inside.</summary>
+        public static bool InThisBuilding(NpcProfile t)
+        {
+            if (t == null || string.IsNullOrEmpty(t.Name))
+                return false;
+            PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
+            if (pee == null || !pee.IsPlayerInsideBuilding)
+                return false;
+            foreach (StaticNPC n in ActiveGameObjectDatabase.GetActiveStaticNPCs())
+                if (n != null && n.isActiveAndEnabled && n.DisplayName == t.Name)
+                    return true;
+            return false;
         }
 
         /// <summary>True when this person is among the static NPCs or companions in the current interior.</summary>
@@ -206,6 +270,15 @@ namespace NpcMinds
                 case "jailed": w.Gone = "is in jail"; return w;
                 case "away":
                 case "exiled": w.Gone = "is not in town" + (string.IsNullOrEmpty(t.AwayPlace) ? "" : " - " + t.AwayPlace); return w;
+            }
+            if (InThisBuilding(t))
+            {
+                PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
+                w.Building = pee.BuildingDiscoveryData.buildingKey;
+                w.Place = pee.BuildingDiscoveryData.displayName;
+                if (string.IsNullOrEmpty(w.Place))
+                    w.Place = "this building";
+                return w;
             }
             w.Building = WaitingBuilding(t);
             if (w.Building == 0)

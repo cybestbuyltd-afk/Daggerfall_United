@@ -81,6 +81,8 @@ namespace NpcVoices
             return "{\"text\":" + SpeechText.JsonString(text) +
                    ",\"key\":" + SpeechText.JsonString(key ?? "") +
                    ",\"gender\":" + SpeechText.JsonString(gender ?? "") +
+                   ",\"kokoro\":" + SpeechText.JsonString(VoiceHeld.Kokoro ?? "") +
+                   ",\"clip\":" + SpeechText.JsonString(VoiceHeld.Clip ?? "") +
                    ",\"speed\":" + speed.ToString("0.00", inv) +
                    ",\"exaggeration\":" + Expressiveness.ToString("0.00", inv) +
                    ",\"output_file\":\"" + outputFile + "\"}";

@@ -33,6 +33,8 @@ namespace NpcMinds
         public float ContagionRate = 1f;
         public bool AllowCompanions = true;
         public bool AiVanillaAnswers = true;      // the AI speaks the answers of the vanilla topic list too
+        public bool ClassicTalk = true;           // true = the old stone talk window; false = the new screen
+        public bool TalkStyleChosen;              // false until the player picks one; until then the classic window is used
         public bool AllowHostility = true;        // insulted NPCs can call the watch, a defender, fight or rally a mob
         public bool AllowRomance = true;          // flirting, sweethearts, a partner who shares her home, going out together
         public bool NpcsApproach = true;          // townsfolk walk up to the player to ask for help, ask questions or confront them
@@ -116,6 +118,10 @@ namespace NpcMinds
                 settings = new NpcMindsSettings();
                 Save();
             }
+            // Reason: the new screen shipped as the default and was written into existing files; a player who never
+            // picked a window gets the classic one, and a pick (start screen or F10) is kept.
+            if (!settings.TalkStyleChosen)
+                settings.ClassicTalk = true;
             EnsureKeyFile();
         }
 

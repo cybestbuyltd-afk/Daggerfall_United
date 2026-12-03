@@ -240,8 +240,14 @@ namespace NpcMinds
             if (id == healedTownDay)
                 return;
             var t = new TownState { Region = region, Town = town };
+            BuildingDirectory dir = gm.StreamingWorld.GetCurrentBuildingDirectory();
+            // Reason: the children the game places in this town's houses are known before the households are looked at.
+            NpcTownChildren.Register(region, town, dir);
+            NpcTownCensus.Register(region, town, dir);
+            // Reason: households are repaired after the family rows exist, so a couple is not split as strangers.
+            NpcFoundingKin.Link(region, town);
             // Reason: right after a load the building directory can still be empty; retry instead of losing the day.
-            if (Heal(t, NpcProfileStore.AllInTown(region, town), gm.StreamingWorld.GetCurrentBuildingDirectory()) >= 0)
+            if (Heal(t, NpcProfileStore.AllInTown(region, town), dir) >= 0)
                 healedTownDay = id;
         }
 
@@ -301,6 +307,10 @@ namespace NpcMinds
                         break;
                     if (o == owner || o.Occupation == "child" || Related(o, owner, g) || HasLease(ts, o) ||
                         NpcRomance.IsBonded(o) || o.HomeKey != owner.HomeKey)
+                        continue;
+                    // Reason: someone the game itself draws in this house is no stray lodger. Moved out, their
+                    // figure was hidden here and they stood nowhere.
+                    if (NpcTownCensus.Placed(o))
                         continue;
                     int key = empty[0];
                     empty.RemoveAt(0);

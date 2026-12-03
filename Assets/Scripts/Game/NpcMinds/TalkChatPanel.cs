@@ -16,7 +16,8 @@ namespace NpcMinds
         // Layout in the 320x200 talk image. Reason: the tab takes the top row of the topic frame,
         // so the vanilla topic list starts one row lower.
         static readonly Rect TabRect = new Rect(4, 69, 97, 10);
-        static readonly Rect ListRect = new Rect(6, 81, 94, 94);
+        // Reason: one more row than the old list, still above the OKAY button (y 186).
+        static readonly Rect ListRect = new Rect(6, 81, 94, 102);
         static readonly Rect TypeRect = new Rect(123, 8, 124, 38);
         static readonly Rect OkayRect = new Rect(4, 186, 107, 10);
 
@@ -29,10 +30,11 @@ namespace NpcMinds
         public static readonly string[] Actions =
         {
             "About yourself", "Any work for me?", "Heard any rumors?", "What do people say?", "What's the news?",
-            "Show me your goods", "Share a meal", "Tend my wounds", "Travel with me", "Give or sell an item...", "Bio & memories", "AI settings",
+            "Show me your goods", "Share a meal", "Tend my wounds", "Travel with me", "Give or sell an item...", "Bio & memories", "Skills", "AI settings",
             "How to talk (help)",
         };
         public const int ItemsAction = 9;
+        public const int SkillsAction = 11;
 
         // Reason: the left list doubles as the pack: pick an item, then what to do with it; the line sent names the
         // item exactly, so the game's handover and trade checks find it.
@@ -44,6 +46,7 @@ namespace NpcMinds
         static List<string> owed = new List<string>();
         static readonly string[] Choices = { "< Back", "Give it as a gift", "Offer to sell it", "Show it" };
 
+        static readonly List<Button> vanillaSwitches = new List<Button>();
         static DaggerfallTalkWindow injectedInto;
         static Button tab;
         static ListBox actionList;
@@ -66,6 +69,7 @@ namespace NpcMinds
             if (mainPanel == null || topics == null)
                 return false;
             injectedInto = tw;
+            NpcTalkFacts.Ensure(tw, mainPanel);
 
             topics.Position = ListRect.position;
             topics.Size = ListRect.size;
@@ -78,11 +82,15 @@ namespace NpcMinds
                 if (part != null)
                     vanillaParts.Add(part);
             }
+            vanillaSwitches.Clear();
             foreach (string name in VanillaSwitches)
             {
                 Button b = Get<Button>(tw, name);
                 if (b != null)
+                {
+                    vanillaSwitches.Add(b);
                     b.OnMouseClick += (s, p) => SetActive(false);
+                }
             }
 
             tab = DaggerfallUI.AddButton(TabRect, mainPanel);
@@ -102,7 +110,7 @@ namespace NpcMinds
             actionList.RowSpacing = 0;
             // ListBox.Font stays null until the first AddItem, which then falls back to the default font.
             int glyph = Mathf.Max(1, DaggerfallUI.DefaultFont.GlyphHeight);
-            actionList.RowsDisplayed = Mathf.Max(9, (int)(ListRect.height / glyph));
+            actionList.RowsDisplayed = Mathf.Max(Actions.Length, (int)(ListRect.height / glyph));
             actionList.ShadowPosition = DaggerfallUI.DaggerfallDefaultShadowPos;
             FillActions();
             // #region agent log
@@ -147,9 +155,12 @@ namespace NpcMinds
 
         static void ShowParts(bool ai)
         {
+            bool child = ChildNow();
             foreach (BaseScreenComponent part in vanillaParts)
-                part.Enabled = !ai;
-            actionList.Enabled = ai;
+                part.Enabled = !ai && !child;
+            foreach (Button b in vanillaSwitches)
+                b.Enabled = !child;
+            actionList.Enabled = ai && !child;
             chatBox.Enabled = ai;
             okayOverlay.Enabled = ai;
             tab.Label.TextColor = ai ? TabTextActive : TabText;
@@ -160,7 +171,13 @@ namespace NpcMinds
         /// <summary>Called every frame while the talk window is open.</summary>
         public static void Tick(DaggerfallTalkWindow tw)
         {
-            if (!Active || injectedInto != tw)
+            if (injectedInto != tw)
+                return;
+            NpcTalkFacts.Refresh();
+            // Reason: a child has no adult topic list. Free speech is the whole menu, and it stays open.
+            if (ChildNow() && !Active && NpcSession.Current != null)
+                SetActive(true);
+            if (!Active)
                 return;
             OwnName(tw);
             RefreshHint();
@@ -242,6 +259,12 @@ namespace NpcMinds
                 return;
             }
             TalkWindowBridge.RunAction(index);
+        }
+
+        static bool ChildNow()
+        {
+            NpcSession s = NpcSession.Current;
+            return s != null && s.Profile != null && NpcLifeStage.IsChild(s.Profile);
         }
 
         static void FillActions()

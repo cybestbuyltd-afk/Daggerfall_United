@@ -89,7 +89,7 @@ namespace NpcMinds
             // Reason: F-bonds-ties-rich — gratitude stronger to helper; TiesRich keeps rich dims.
             NpcTiesRich.Shift(p, helper, 12, 10, 0, 0, 0, 0, "fed me");
             NpcTiesRich.Shift(helper, p, 4, 3, 0, 0, 0, 0, "I fed them");
-            NpcTraits.Shape(p, "loyalty", 1, "");
+            NpcTraits.Helped(p);
             NpcTraits.Shape(helper, "generosity", 1, "");
             NpcFeelings.Feel(p, 3, 0, 0, 0, 0, helper.Name + " fed me");
             Log("fed", helper, p, what);
@@ -265,7 +265,7 @@ namespace NpcMinds
             NpcTiesRich.Shift(b, a, -10, -12, -5, 20, 0, 0, "they bullied me");
             NpcTiesRich.Shift(a, b, -3, -5, 0, 5, 0, 0, "I bullied them");
             NpcFeelings.Feel(b, 0, 6, 12, 4, 0, a.Name + " bullied me");
-            NpcTraits.Shape(b, "caution", 1, "Keep away from " + a.Name + " - they prey on the weak.");
+            NpcTraits.Wronged(b, 1, "Keep away from " + a.Name + " - they prey on the weak.");
             NpcTraits.Shape(a, "empathy", -1, "");
             Log("bullied", a, b, took + " gold");
         }

@@ -18,6 +18,16 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox addonTexturesEnabled;
         Checkbox addonTexturesDreamArt;
         Checkbox addonGrassEnabled;
+        Checkbox addonTreesEnabled;
+        Checkbox addonHdTreesEnabled;
+        Checkbox addonTavernsEnabled;
+        Checkbox addonModelsEnabled;
+        Checkbox addonModelBuildings;
+        Checkbox addonWindowsEnabled;
+        Checkbox addonSkillProgressEnabled;
+        Checkbox addonWorldEnabled;
+        Checkbox addonWorldBiomes;
+        Checkbox addonWorldTerrain;
 
         void BuildDreamPage()
         {
@@ -58,6 +68,64 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             AddLink(GetText("grassSettings"), GetInfo("grassSettings"), "unitedConfigure",
                 () => OpenPackSettings(BuiltInPacks.GrassFolder));
             AddNote(GetText("addonGrassBlurb"));
+        }
+
+        void BuildLowPolyTreesPage()
+        {
+            addonTreesEnabled = BeginAddonPage("addonTrees", "grass", DaggerfallUnity.Settings.LowPolyTrees);
+            AddPackFiles("packsFiles", BuiltInPacks.TreesFolder);
+            AddNote(GetText("addonTreesBlurb"));
+        }
+
+        void BuildHdTreesPage()
+        {
+            addonHdTreesEnabled = BeginAddonPage("addonHdTrees", "grass", DaggerfallUnity.Settings.Simple3dTreesHD);
+            AddPackFiles("packsFiles", BuiltInPacks.HdTreesFolder);
+            AddNote(GetText("addonHdTreesBlurb"));
+        }
+
+        void BuildModelsPage()
+        {
+            SettingsManager settings = DaggerfallUnity.Settings;
+            addonModelsEnabled = BeginAddonPage("addonModels", "torch", settings.HandpaintedModels);
+            addonModelBuildings = AddCheckbox("modelBuildings", settings.HandpaintedBuildings);
+            AddPackFiles("packsFiles", BuiltInPacks.ModelsFolder);
+            AddNote(GetText("addonModelsBlurb"));
+        }
+
+        void BuildWindowsPage()
+        {
+            addonWindowsEnabled = BeginAddonPage("addonWindows", "shield", DaggerfallUnity.Settings.TransparentWindows);
+            AddPackFiles("packsFiles", BuiltInPacks.WindowsFolder);
+            AddLink(GetText("windowsSettings"), GetInfo("windowsSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.WindowsFolder));
+            AddNote(GetText("addonWindowsBlurb"));
+        }
+
+        void BuildTavernsPage()
+        {
+            addonTavernsEnabled = BeginAddonPage("addonTaverns", "door", DaggerfallUnity.Settings.TavernsRedone);
+            AddPackFiles("packsFiles", BuiltInPacks.TavernsFolder);
+            AddNote(GetText("addonTavernsBlurb"));
+        }
+
+        void BuildWorldPage()
+        {
+            SettingsManager settings = DaggerfallUnity.Settings;
+            addonWorldEnabled = BeginAddonPage("addonWorld", "horn", settings.WorldOfDaggerfall);
+            addonWorldBiomes = AddCheckbox("worldBiomes", settings.WorldOfDaggerfallBiomes);
+            addonWorldTerrain = AddCheckbox("worldTerrain", settings.WorldOfDaggerfallTerrain);
+            AddPackFiles("packsFiles", BuiltInPacks.WorldFolder);
+            AddNote(GetText("addonWorldBlurb"));
+        }
+
+        void BuildSkillProgressPage()
+        {
+            addonSkillProgressEnabled = BeginAddonPage("addonSkillProgress", "scroll", DaggerfallUnity.Settings.ViewableSkillProgress);
+            AddPackFiles("packsFiles", BuiltInPacks.SkillProgressFolder);
+            AddLink(GetText("skillProgressSettings"), GetInfo("skillProgressSettings"), "unitedConfigure",
+                () => OpenPackSettings(BuiltInPacks.SkillProgressFolder));
+            AddNote(GetText("addonSkillProgressBlurb"));
         }
 
         /// <summary>A line that tells whether the files of a pack folder are there ("14 found" / "Not installed").</summary>
@@ -125,6 +193,34 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
             if (addonGrassEnabled != null)
                 settings.RealGrass = addonGrassEnabled.IsChecked;
+            if (addonTreesEnabled != null)
+                settings.LowPolyTrees = addonTreesEnabled.IsChecked;
+            if (addonHdTreesEnabled != null)
+                settings.Simple3dTreesHD = addonHdTreesEnabled.IsChecked;
+            if (addonTavernsEnabled != null)
+                settings.TavernsRedone = addonTavernsEnabled.IsChecked;
+            if (addonModelsEnabled != null)
+            {
+                settings.HandpaintedModels = addonModelsEnabled.IsChecked;
+                settings.HandpaintedBuildings = addonModelBuildings.IsChecked;
+            }
+            if (addonWindowsEnabled != null)
+                settings.TransparentWindows = addonWindowsEnabled.IsChecked;
+            if (addonSkillProgressEnabled != null)
+                settings.ViewableSkillProgress = addonSkillProgressEnabled.IsChecked;
+            if (addonWorldEnabled != null)
+            {
+                settings.WorldOfDaggerfall = addonWorldEnabled.IsChecked;
+                settings.WorldOfDaggerfallBiomes = addonWorldBiomes.IsChecked;
+                settings.WorldOfDaggerfallTerrain = addonWorldTerrain.IsChecked;
+                // Reason: locations and biomes are peers of Expanded Textures. Leaving textures off makes them refuse to load.
+                if (settings.WorldOfDaggerfall && !settings.ExpandedTextures)
+                {
+                    settings.ExpandedTextures = true;
+                    if (addonTexturesEnabled != null)
+                        addonTexturesEnabled.IsChecked = true;
+                }
+            }
             ApplyPackSettings();
         }
 

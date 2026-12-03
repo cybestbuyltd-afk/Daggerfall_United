@@ -43,6 +43,7 @@ namespace NpcMinds
         {
             NpcMindsSettings s = NpcMindsConfig.Settings;
             NpcMeaning.Begin(r, playerLine);
+            NpcChildMind.Strip(p, r); // Reason: a child gives no quest, no goods and no gold, even if the reply asks for one.
             if (!string.IsNullOrEmpty(playerLine))
                 NpcProfileStore.AddChat(p, "Player", playerLine);
             string deal = NpcHeld.OnSaid(p, playerLine);
@@ -52,7 +53,7 @@ namespace NpcMinds
             NpcShop.Correct(p, r);
             // Reason: before the reply is stored, so a sale or handover that never happened is never remembered.
             handed = Join(handed, NpcShop.Settle(p, r, playerLine));
-            NpcProfileStore.AddChat(p, p.Name, r.Say);
+            NpcReward.BeforeChat(p, r, playerLine);
             handed = Join(handed, NpcRemedy.Apply(p, r, playerLine));
             // Reason: T3.02 - AI mood text must not overwrite feelings; Mood word is derived from Joy/Anger/Fear/….
             NpcFeelings.SyncMoodWord(p);
@@ -74,14 +75,14 @@ namespace NpcMinds
             NpcLife.ApplyHelp(p, r);
             if (r.FromAi && !p.BioFromAi && !string.IsNullOrEmpty(r.Bio))
             {
-                p.Bio = NpcProfileStore.Clip(r.Bio, 400);
+                p.Bio = NpcProfileStore.Clip(NpcKinFacts.CleanBio(p, r.Bio), 400); // Reason: an AI-written story may not add a family the records do not hold.
                 if (!string.IsNullOrEmpty(r.Personality)) p.Personality = NpcProfileStore.Clip(r.Personality, 80);
-                if (!string.IsNullOrEmpty(r.Goal)) p.Goal = NpcProfileStore.Clip(r.Goal, 120);
-                if (!string.IsNullOrEmpty(r.Secret)) p.Secret = NpcProfileStore.Clip(r.Secret, 120);
+                if (!string.IsNullOrEmpty(r.Goal)) p.Goal = NpcProfileStore.Clip(NpcKinFacts.CleanOne(p, r.Goal, p.Goal), 120);
+                if (!string.IsNullOrEmpty(r.Secret)) p.Secret = NpcProfileStore.Clip(NpcKinFacts.CleanOne(p, r.Secret, p.Secret), 120);
                 p.BioFromAi = true;
             }
             ApplySocial(p, r);
-            ApplyBelief(p, r);
+            NpcBeliefApply.Apply(p, r);
             TownTalk.Record(p, r);
             NpcPlanTalk.OnSaid(p, playerLine, r.Say);
             // Reason: after a threat or repeated abuse the NPC reacts and stops helping (no quests, trade or gifts).
@@ -253,7 +254,7 @@ namespace NpcMinds
                     if (extra.Length == 0 && r.Action == NpcReactions.CallGuards && (r.TownAlarm || NpcAlarm.ForTown(p, r)) && !NpcAlarm.ToPerson(p, r, playerLine) && (NpcAlarm.Threat() != null || !replan)) { extra = NpcAlarm.Raise(p, here, playerLine + " " + r.Say); replan = false; }
                     break;
             }
-            extra = Join(extra, answered);
+            extra = Join(NpcReward.Hold(p, r), Join(extra, answered));
             if (replan)
                 extra = Join(extra, NpcPlanner.Request(p, here, r, playerLine, offer));
             else if (r.Plan != null)
@@ -275,7 +276,7 @@ namespace NpcMinds
         static string Done(string line)
         {
             string paid = NpcMeaning.End();
-            return Join(line, paid);
+            return NpcSelfCorrect.Seen(Join(line, paid)); // Reason: a handover the game had to stop is taken back by the person next.
         }
 
         static string Join(string a, string b)
@@ -405,6 +406,7 @@ namespace NpcMinds
             GameManager.Instance.PlayerEntity.GoldPieces += amount;
             p.Gold -= amount;
             p.GoldGiven += amount;
+            NpcOwnWordKeep.Gave(p, "gold");
             return "(" + p.Name + " gives you " + amount + " gold.)" + NpcDebt.Lent(p, amount);
         }
 
@@ -445,7 +447,7 @@ namespace NpcMinds
         static string GiveItem(NpcProfile p)
         {
             // Reason: same trust gate as gold gifts so a model cannot hand out loot freely.
-            if (!NpcMindsConfig.Settings.AllowGifts || p.Disposition <= 50)
+            if (!NpcOwnWordDeed.Owes(p) && (!NpcMindsConfig.Settings.AllowGifts || p.Disposition <= 50)) // Reason: a promised thing is owed, not a favour.
                 return "";
             string item = NpcGoods.GiveOne(p);
             if (item == null)
@@ -462,24 +464,6 @@ namespace NpcMinds
             if (problem.Length > 0)
                 return "(" + problem + ")";
             return "(" + p.Name + " will travel with you for " + NpcCompanion.TravelDays + " days.)";
-        }
-
-        static void ApplyBelief(NpcProfile p, NpcReply r)
-        {
-            if (string.IsNullOrEmpty(r.BeliefAbout) || string.IsNullOrEmpty(r.BeliefClaim) || r.BeliefChange == 0)
-                return;
-            string about = NpcProfileStore.Clip(r.BeliefAbout, 40);
-            string claim = System.Text.RegularExpressions.Regex.Replace(NpcProfileStore.Clip(r.BeliefClaim, 20), "[^a-z ]", "").Trim();
-            about = about.Replace("|", "");
-            if (claim.Length == 0 || about.Length == 0 || about == p.Name)
-                return;
-            // Reason: words shift a belief gradually; one sentence should not convict or clear anyone.
-            int shift = NpcDailyCap.Take(p, "belief", Mathf.Clamp(r.BeliefChange, -25, 25), NpcDailyCap.BeliefPerDay, false);
-            if (shift != 0)
-            {
-                SocietyDrama.AdjustBelief(p, claim, about, shift);
-                NpcProfileStore.AddMemory(p, SocietyDrama.SwayedBy + about + (shift > 0 ? " is" : " is not") + " a " + claim + ".");
-            }
         }
 
         /// <summary>Said aloud when an outing or meeting cannot happen, so words and deeds never disagree in silence.</summary>

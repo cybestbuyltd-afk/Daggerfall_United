@@ -66,6 +66,39 @@ namespace NpcMinds
               .Append("picked by vague trust - say the townsfolk vote, and name sitting councillors when listed.\n");
         }
 
+        /// <summary>Test help: a made-up theft is dropped, a worry and a plain sentence stay. What it writes is put back.</summary>
+        public static string TestDrop(NpcProfile p)
+        {
+            if (p == null)
+                return "nobody";
+            var memories = new List<string>(p.Memories);
+            var records = new List<MemoryRecord>(p.MemoryRecords);
+            LifeState l = NpcSimStore.Life(p);
+            int slips = l.Slips, day = l.SlipDay;
+            var lessons = new List<string>(l.Lessons);
+            // Reason: "stole" is not a death the old check already drops, and the sentence names nobody, so only the
+            // check that now runs on every sentence can cut it. A worry is a feeling and must stay.
+            var r = new NpcReply { Say = "I worry about the winter. The rats stole the grain last week. The ale is fine.", FromAi = true };
+            try
+            {
+                Apply(p, r);
+                bool dropped = r.Say.IndexOf("stole") < 0 && r.Say.IndexOf("worry") >= 0 && r.Say.IndexOf("ale") >= 0;
+                return (dropped ? "dropped" : "KEPT") + " -> " + r.Say;
+            }
+            finally
+            {
+                p.Memories.Clear();
+                p.Memories.AddRange(memories);
+                p.MemoryRecords.Clear();
+                p.MemoryRecords.AddRange(records);
+                l.Slips = slips;
+                l.SlipDay = day;
+                l.Lessons.Clear();
+                l.Lessons.AddRange(lessons);
+                NpcSelfCorrect.Forget(p);
+            }
+        }
+
         /// <summary>Checks the reply before anyone reads it: false claims are cut, real ones made real. Returns a line for the player, or empty.</summary>
         public static string Apply(NpcProfile p, NpcReply r)
         {
@@ -163,6 +196,9 @@ namespace NpcMinds
                     NpcHandover.Dbg("H9", "unknown name cut", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"sentence\":" + NpcHandover.Q(s) + "}");
                 // #endregion
                 cutLast = !(real != null && Keep(p, r, real));
+                // Reason: a false sentence is not only dropped - they are told, and take it back if it was already spoken.
+                if (cutLast && spoken)
+                    NpcSelfCorrect.Cut(p, real ?? s);
                 if (!cutLast)
                     kept.Add(real.Trim());
             }
@@ -190,6 +226,9 @@ namespace NpcMinds
             bool inDungeon = InDungeon.IsMatch(s) || NpcWorldPlaces.ByName(s) != null;
             if (NoSuchCreature.IsMatch(s) && (Seen.IsMatch(s) || inDungeon))
                 return false;
+            string sightBefore = r.Sight ?? "";
+            string tripBefore = r.Trip ?? "";
+            int leadsBefore = leads.Count, foesBefore = foeLeads.Count;
             MobileTypes type; string label; int count;
             if (NpcSightings.Creature(s, out type, out label, out count))
             {
@@ -243,6 +282,11 @@ namespace NpcMinds
             if (!kept)
                 NpcHandover.Dbg("H16", "unrecorded event cut", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"sentence\":" + NpcHandover.Q(s) + "}");
             // #endregion
+            // Reason: a sighting, a trip or a treasure lead this sentence just made real is true from now. Anything else
+            // a fact-shaped sentence claims (a death, a theft, a creature, a trouble) has to already be in the world.
+            bool made = (r.Sight ?? "") != sightBefore || (r.Trip ?? "") != tripBefore || leads.Count != leadsBefore || foeLeads.Count != foesBefore;
+            if (kept && !made)
+                kept = NpcTruthStrict.Keep(p, s, talkSoFar);
             // Reason: what is said of someone is true, so they know it too - but only once the record check passed,
             // or a made-up death would be laundered into their memories (and then found there as "proof").
             if (kept && about != null)
@@ -257,7 +301,7 @@ namespace NpcMinds
         static readonly Regex HelpPlea = new Regex(
             @"\b(i\s+need\s+(your\s+|some\s+)?help|need\s+someone\s+to|(could|would|will|can)\s+you\s+(please\s+)?(help|find|deal\s+with|get\s+rid|rid\s+me|recover|bring\s+back)|please\s+help|help\s+me)\b",
             RegexOptions.IgnoreCase);
-        static readonly Regex NotFact = new Regex(
+        internal static readonly Regex NotFact = new Regex(
             @"\b(never|not|no\s+one|nobody|none|hope|hoping|if|would|might|may|afraid|fear\w*|worr\w*|could|perhaps|maybe|rumou?r\w*|they\s+say|unless)\b|n't\b",
             RegexOptions.IgnoreCase);
 

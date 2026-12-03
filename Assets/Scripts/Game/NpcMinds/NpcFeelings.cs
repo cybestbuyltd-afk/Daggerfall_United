@@ -38,6 +38,8 @@ namespace NpcMinds
                 p.FearWhy = NpcProfileStore.Clip(why, 100);
             if (anger >= 8 && !string.IsNullOrEmpty(why))
                 p.AngerWhy = NpcProfileStore.Clip(why, 100);
+            if (sadness >= 8 && !string.IsNullOrEmpty(why))
+                p.SadWhy = NpcProfileStore.Clip(why, 100);   // Reason: item 4 - a sorrow is spoken of with its own cause.
         }
 
         /// <summary>Feelings from a reply, plus the plain human reaction to threats and insults.</summary>

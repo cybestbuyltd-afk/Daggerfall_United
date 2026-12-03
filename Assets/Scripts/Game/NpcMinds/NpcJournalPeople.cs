@@ -98,7 +98,7 @@ namespace NpcMinds
             JSection s = e.Section("Promises", "What was promised between you, and whether it was kept.");
             foreach (NpcPromise pr in p.Promises)
                 s.Add(NpcJournalText.WhenShort(pr.Day), (pr.By == "player" ? "You promised: " : "They promised: ") + pr.Text +
-                    (pr.Done ? "  -  settled" : pr.DueDay > 0 ? "  -  due " + NpcDays.Spoken(pr.DueDay) : "  -  open"), NpcJournalData.IdOf("day", pr.Day.ToString()));
+                    (pr.Done ? "  -  " + (string.IsNullOrEmpty(pr.Outcome) ? "settled" : pr.Outcome) : pr.DueDay > 0 ? "  -  due " + NpcDays.Spoken(pr.DueDay) : "  -  open"), NpcJournalData.IdOf("day", pr.Day.ToString()));
         }
 
         static void Talks(JEntry e, NpcProfile p, string first)

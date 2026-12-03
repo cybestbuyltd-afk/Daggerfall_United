@@ -6,7 +6,7 @@ using DaggerfallWorkshop.Game.Questing;
 namespace NpcMinds
 {
     // Reason: Days sits before History so the book reads from what is open, through what happened, to what is over.
-    public enum JCat { Overview, Quests, Plans, Leads, People, City, Events, Days, History }
+    public enum JCat { Overview, Quests, Plans, Leads, People, City, Events, Days, History, Townsfolk }
 
     public enum JStatus { Active, Urgent, Waiting, Reported, Confirmed, Disputed, Done, Failed, Cancelled, Info }
 
@@ -69,6 +69,7 @@ namespace NpcMinds
         public string Attention = "";                     // why it needs the player now ("" = it does not)
         public string Search = "";                        // lower-case text the search box matches
         public string Town = "";                          // the town it belongs to, for the town filter ("" = none)
+        public string Group = "";                         // a heading the chapter list keeps this row under ("" = none)
         public int Topic = -1;                            // NpcJournalTopics index of an event (-1 = none)
         public int Minute = -1;                           // minute of the day it happened (-1 = not recorded)
         public int Times = 1;                             // how often the record holds this very line that day (older worlds repeat some)
@@ -169,6 +170,7 @@ namespace NpcMinds
                 case JCat.City: return "No town you know keeps a council yet. Spend some days in a town to see how it is run.";
                 case JCat.Events: return "Nothing happened in the last few days in the towns you know. Choose All for older events.";
                 case JCat.Days: return "Nothing has been recorded yet. Every day you play gets a page here.";
+                case JCat.Townsfolk: return "You are not in a town. This page lists everyone living in the town you are standing in.";
                 default: return "Nothing here yet.";
             }
         }
@@ -176,7 +178,7 @@ namespace NpcMinds
 
     public static class NpcJournalText
     {
-        public static readonly string[] CatNames = { "Overview", "Quests", "Plans & Errands", "Dungeon Leads", "People", "City & Council", "Events & Reports", "Day by Day", "History" };
+        public static readonly string[] CatNames = { "Overview", "Quests", "Plans & Errands", "Dungeon Leads", "People", "City & Council", "Events & Reports", "Day by Day", "History", "Townsfolk" };
 
         public static readonly string[] CatBlurbs =
         {
@@ -189,6 +191,7 @@ namespace NpcMinds
             "Every single happening in the towns you know.",
             "Each day of your journey: all that happened, hour by hour.",
             "Finished, failed and abandoned entries.",
+            "Everyone living in the town you are in, families together.",
         };
 
         /// <summary>Filter names per category: the same three modes, named for what they hold.</summary>
@@ -201,6 +204,7 @@ namespace NpcMinds
                 case JCat.Events: return new[] { "Recent", "Older", "All" };
                 case JCat.Days: return new[] { "All days", "Days you acted", "With a chapter" };
                 case JCat.History: return new[] { "All", "Completed", "Failed & cancelled" };
+                case JCat.Townsfolk: return new[] { "Everyone", "Children", "Grown" };
                 default: return new[] { "Active", "Completed", "All" };
             }
         }

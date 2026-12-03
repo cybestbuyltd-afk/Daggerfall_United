@@ -39,15 +39,36 @@ namespace NpcMinds
                 err => Debug.LogWarning("NPC Minds ambition: " + err)));
         }
 
+        const string HouseValue = "feed my household well", KinValue = "honour my trade and kin";
+        const string FarmValue = "a full barn and a good harvest", FishValue = "a good catch and a sound boat";
+
+        /// <summary>What a person with no kin on record holds dear: their own strongest side, else good work.</summary>
+        static string OwnValue(LifeState l)
+        {
+            if (l.Honesty >= 62) return "an honest name and honest work";
+            if (l.Curiosity >= 62) return "learning how things are made and done";
+            if (l.Sociability >= 62) return "good company and a good name among neighbours";
+            if (l.Generosity >= 62) return "being of use to my neighbours";
+            if (l.Patience >= 62) return "a quiet life and work done properly";
+            return "good work done well";
+        }
+
         /// <summary>Reason: T3.07 - fill lasting value/fear/aim once from who they are.</summary>
         public static void SeedDrive(NpcProfile p, LifeState l)
         {
             // Reason: L15 - no value, fear or aim in life is made up for the player's council record.
             if (p == null || l == null || NpcPlayerCouncil.IsPlayerKey(p.Key))
                 return;
+            // Reason: "feed my household well" and "honour my trade and kin" were what nearly everybody valued, also
+            // people with no household and no kin on record - the talk then had them all providing for a family.
+            // A value that names a household or kin is kept only by a person the records give one.
+            string job = (p.Occupation ?? "").ToLowerInvariant();
+            // Nor does somebody who left the field or the boat for another trade still live for the harvest or the catch.
+            if ((l.DriveValue == HouseValue && NpcKinFacts.Dependents(p) == 0) || (l.DriveValue == KinValue && !NpcKinFacts.HasKin(p)) ||
+                (l.DriveValue == FarmValue && job != "farmer") || (l.DriveValue == FishValue && job != "fisher"))
+                l.DriveValue = "";
             if (!string.IsNullOrEmpty(l.DriveAim) && !string.IsNullOrEmpty(l.DriveValue) && !string.IsNullOrEmpty(l.DriveFear))
                 return;
-            string job = (p.Occupation ?? "").ToLowerInvariant();
             string per = (p.Personality ?? "").ToLowerInvariant();
             if (string.IsNullOrEmpty(l.DriveValue))
             {
@@ -58,9 +79,9 @@ namespace NpcMinds
                 else if (job == "merchant" || job == "banker" || per.Contains("greedy"))
                     l.DriveValue = "build wealth and standing";
                 else if (job == "farmer" || job == "fisher")
-                    l.DriveValue = "feed my household well";
+                    l.DriveValue = NpcKinFacts.Dependents(p) > 0 ? HouseValue : job == "farmer" ? FarmValue : FishValue;
                 else
-                    l.DriveValue = "honour my trade and kin";
+                    l.DriveValue = NpcKinFacts.HasKin(p) ? KinValue : OwnValue(l);
             }
             if (string.IsNullOrEmpty(l.DriveFear))
             {

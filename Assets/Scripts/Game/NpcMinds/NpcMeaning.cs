@@ -19,6 +19,7 @@ namespace NpcMinds
         public int GivesGold;            // gold the NPC really hands the player now
         public int TakesGold;            // gold the player really pays the NPC now
         public string GetsItem = "";     // item the player really hands the NPC now
+        public string OffersItem = "";   // what the player says or acts as if they hand over now, carried or not (the AI's reading)
         public int Price;                // gold the NPC asks for an offer (not paid yet)
         public bool Refuses;             // the NPC turns down what the player hands them (you_accept = no)
 
@@ -49,11 +50,12 @@ namespace NpcMinds
               .Append("price = gold you ASK for something (an offer, not paid yet). Only what truly moves in this very moment: ")
               .Append("npc_hands_item / npc_hands_gold = what YOU hand the PLAYER now (only things you have); ")
               .Append("player_hands_gold / player_hands_item = what the PLAYER hands YOU now. you_accept = yes when you take what they hand you, no when you turn it down (\"keep it\", \"not enough\", \"I can't take that\"), \"\" when they hand nothing. ")
+              .Append("player_offers_item = the thing the PLAYER says or acts as if they hand you in THIS line, right now (\"here, take my sword\", \"I brought the herbs\"), written even when the game says they carry no such thing; \"\" when they only talk ABOUT giving or bringing - who was to bring it, what you or they promised, what was given before, what they will fetch later. ")
               .Append("A price, a promise or a plan moves nothing: leave these empty or 0.\n");
         }
 
         /// <summary>The JSON skeleton entry for the reply format.</summary>
-        public const string Skeleton = "\"meaning\":{\"player\":\"chat\",\"answer\":\"\",\"deal\":\"\",\"deal_by\":\"\",\"price\":0,\"npc_hands_item\":\"\",\"npc_hands_gold\":0,\"player_hands_gold\":0,\"player_hands_item\":\"\",\"you_accept\":\"\"}";
+        public const string Skeleton = "\"meaning\":{\"player\":\"chat\",\"answer\":\"\",\"deal\":\"\",\"deal_by\":\"\",\"price\":0,\"npc_hands_item\":\"\",\"npc_hands_gold\":0,\"player_hands_gold\":0,\"player_hands_item\":\"\",\"player_offers_item\":\"\",\"you_accept\":\"\"}";
 
         public static NpcMeaning Read(Dictionary<string, fsData> d)
         {
@@ -73,6 +75,7 @@ namespace NpcMinds
                 GivesGold = UnityEngine.Mathf.Max(0, Int(d, "npc_hands_gold")),
                 TakesGold = UnityEngine.Mathf.Max(0, Int(d, "player_hands_gold")),
                 GetsItem = Str(d, "player_hands_item"),
+                OffersItem = Str(d, "player_offers_item"),
                 Price = UnityEngine.Mathf.Max(0, Int(d, "price")),
                 Refuses = Str(d, "you_accept").ToLowerInvariant().StartsWith("no"),
             };
@@ -93,7 +96,10 @@ namespace NpcMinds
                 m.TakesGold = m.GivesGold;
                 m.GivesGold = 0;
             }
-            if ((m.Player == Pay || m.Player == Give) && m.GetsItem.Length == 0 && m.GivesItem.Length > 0)
+            // Reason: "I came for the clover you promised me" came back as give with npc_hands_item Clover - the PERSON hands it.
+            // Moved to the player's side, it made her answer "there is nothing in your hands". The sides are swapped only
+            // when the AI also read the player as offering something (player_offers_item).
+            if ((m.Player == Pay || m.Player == Give) && m.GetsItem.Length == 0 && m.GivesItem.Length > 0 && m.OffersItem.Length > 0)
             {
                 m.GetsItem = m.GivesItem;
                 m.GivesItem = "";
@@ -125,6 +131,7 @@ namespace NpcMinds
         // ---- The reply being acted on. Reason: deep helpers (shop, handover, remedy...) get only the profile and the
         // player's line; they ask here what the AI judged instead of reading words themselves.
         static NpcMeaning current = None;
+        public static string LastSeen = ""; // test help: how the last reply was judged
         static readonly System.Text.RegularExpressions.Regex SpokenSum = new System.Text.RegularExpressions.Regex(
             @"\b(\d+)\s*(gold|coins?|septims?)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         static readonly System.Text.RegularExpressions.Regex HandsNow = new System.Text.RegularExpressions.Regex(
@@ -169,6 +176,7 @@ namespace NpcMinds
         public static void Begin(NpcReply r)
         {
             current = r != null && r.Meaning != null ? r.Meaning : None;
+            LastSeen = current.Known ? current.Player + " gets[" + current.GetsItem + "] offers[" + current.OffersItem + "] gives[" + current.GivesItem + "]" : "not judged";
             // Reason: "Lend me 20 gold" answered "I can spare 10 gold. Take this" came back as player_hands_gold 20 -
             // the sum the player asked for, put on the wrong side - and nothing moved though the NPC said they handed it.
             if (current.Known && current.TakesGold > 0 && current.GivesGold == 0 && (current.Player == Request || current.Player == Chat || current.Player == Info || current.Player == AskWay || current.Player == FindPerson))
@@ -290,15 +298,25 @@ namespace NpcMinds
             DaggerfallWorkshop.Game.Entity.PlayerEntity pe = DaggerfallWorkshop.Game.GameManager.Instance.PlayerEntity;
             if (p == null || pe == null)
                 return "";
-            int amount = UnityEngine.Mathf.Min(current.TakesGold, pe.GoldPieces);
             // #region agent log
-            NpcHandover.Dbg("H56", "tip", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"asked\":" + current.TakesGold + ",\"paid\":" + amount + "}");
+            NpcHandover.Dbg("H56", "tip", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"asked\":" + current.TakesGold + ",\"has\":" + pe.GoldPieces + "}");
             // #endregion
+            return HandGold(p, current.TakesGold);
+        }
+
+        /// <summary>Gold really changes hands, player to person: both purses, their memory and the record of the deed.</summary>
+        public static string HandGold(NpcProfile p, int asked)
+        {
+            DaggerfallWorkshop.Game.Entity.PlayerEntity pe = DaggerfallWorkshop.Game.GameManager.Instance.PlayerEntity;
+            if (p == null || pe == null)
+                return "";
+            int amount = UnityEngine.Mathf.Min(asked, pe.GoldPieces);
             if (amount <= 0)
                 return "(You have no gold to give.)";
             pe.GoldPieces -= amount;
             p.Gold += amount;
             NpcProfileStore.AddMemory(p, "The stranger gave me " + amount + " gold.");
+            NpcTreatment.GaveGold(p, amount);
             return "(You give " + p.Name + " " + amount + " gold.)";
         }
 

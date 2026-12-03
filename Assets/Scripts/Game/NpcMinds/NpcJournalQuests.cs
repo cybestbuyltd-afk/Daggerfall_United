@@ -298,8 +298,11 @@ namespace NpcMinds
                     {
                         e.Open = false;
                         e.Status = JStatus.Info;
-                        e.StatusText = "Settled";
-                        e.Description = "This promise was settled. The record does not say whether it was kept.";
+                        e.StatusText = pr.Outcome == NpcOwnWordKeep.Kept ? "Kept" : pr.Outcome == NpcOwnWordKeep.Broken ? "Broken" : pr.Outcome == NpcOwnWordKeep.Lapsed ? "Lapsed" : "Settled";
+                        e.Description = pr.Outcome == NpcOwnWordKeep.Kept ? p.Name + " kept this promise." :
+                                        pr.Outcome == NpcOwnWordKeep.Broken ? p.Name + " did not keep this promise." :
+                                        pr.Outcome == NpcOwnWordKeep.Lapsed ? "This promise lapsed: it was called off, or nobody came back for it." :
+                                        "This promise was settled. The record does not say whether it was kept.";
                         e.Summary = e.Description;
                         all.Add(e);
                         continue;

@@ -34,7 +34,15 @@ namespace NpcMinds
                 NpcEconomy.Doing(l, "asleep", why);
                 return;
             }
+            if (NpcTownClean.OnDuty(p) && hour >= 8 && hour < 16)
+            {
+                l.Activity = NpcRoutine.Work;
+                l.Place = "the streets";
+                NpcEconomy.Doing(l, "taking the dead off the streets", "the town sent them to clear the bodies");
+                return;
+            }
             Festival fest = NpcFestivals.Today(p.Region, p.Town);
+            string fair = NpcTownFair.Today(p.Region, p.Town);
             switch (where)
             {
                 case NpcRoutine.Work:
@@ -48,8 +56,15 @@ namespace NpcMinds
                     NpcEconomy.Doing(l, "at the temple", "they serve there");
                     break;
                 case NpcRoutine.Festival:
-                    NpcEconomy.Doing(l, "out celebrating " + (fest != null ? fest.Name : "the holiday"), fest != null ? fest.Why : "it is a holiday");
+                {
+                    string stall = NpcTownFair.StallOf(p);
+                    if (stall.Length > 0)
+                        NpcEconomy.Doing(l, "selling their wares at " + stall, "the council opened the square to sellers");
+                    else
+                        NpcEconomy.Doing(l, "out celebrating " + (fair != null ? fair : fest != null ? fest.Name : "the holiday"),
+                            fest != null ? fest.Why : "the town is gathered for it");
                     break;
+                }
                 default:
                     if (NpcRoutine.KeptInAt(p, NpcRoutine.Usual(p, hour), hour))
                     {
@@ -59,6 +74,9 @@ namespace NpcMinds
                             : "they were warned to stay close to home after dark";
                         NpcEconomy.Doing(l, "keeping indoors", whyIn);
                     }
+                    else if (hour >= 8 && hour < 18 && l.Energy >= 25 && NpcTownCensus.KeepsHouse(p))
+                        // Reason: what the record says they do is what the player sees: they are in their house.
+                        NpcEconomy.Doing(l, "at home, about their own work", "they have no shop or hall to go to");
                     else
                         NpcEconomy.Doing(l, l.Energy < 25 ? "resting at home" : "at home", l.Energy < 25 ? "they are tired" : "their work is done");
                     break;
@@ -100,7 +118,9 @@ namespace NpcMinds
             string a = l.Activity ?? "";
             if (a == NpcRoutine.Work)
             {
-                if ((l.Doing ?? "").StartsWith("building "))
+                if ((l.Doing ?? "").StartsWith("taking the dead"))
+                return "square";
+            if ((l.Doing ?? "").StartsWith("building "))
                     return "site";
                 if (p.WorkKey != 0)
                     return "work";

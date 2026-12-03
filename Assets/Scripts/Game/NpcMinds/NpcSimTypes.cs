@@ -65,6 +65,13 @@ namespace NpcMinds
         public int LastThinkDay = -1;           // last day they thought their skills over (NpcSkillThink)
         public string WantSkill = "";           // a skill they have set their mind on learning
         public string BulliedBy = "";           // who last shook them down while they could not defend themself
+        // Reason: fixes.md item 4 - how readily they trust people (0..100, -1 = not set yet); what happens to them moves it.
+        public int Trust = -1;
+        // Reason: item 4 - what the player really did to or for them, "day|kind|weight|what" (NpcTreatment).
+        public List<string> Treated = new List<string>();
+        // Reason: self-knowledge - "day|courage,caution,...,trust,reliable" as they were when first followed (NpcSelfKnow).
+        public string Was = "";
+        public int Slips, SlipDay = -1;         // times they said they handed over what they had not, and the last day (NpcSelfCorrect)
     }
 
     /// <summary>T4.07 - a lasting agreement between two parties (delivery, purchase, rent, escort).</summary>
@@ -211,6 +218,11 @@ namespace NpcMinds
         public int NextCaseId = 1;
         // Reason: T5.10 - pending gatherings "kind|day|place|guestNames;...|hostKey".
         public List<string> Gatherings = new List<string>();
+        // Reason: bodies still in the streets, "day|who", and the two people sent to clear them.
+        public List<string> Bodies = new List<string>();
+        public string Cleaners = "";
+        // Reason: fairs the council voted for, "day|name|open" until held, then "day|name|held|sellers".
+        public List<string> Fairs = new List<string>();
         // Reason: T5.11 - petitions "goal|need|raised|day|giver:amt;..."
         public List<string> Petitions = new List<string>();
         // Reason: T5.12 - infrastructure "kind|condition|lastFixDay" (well|bridge|road|gate).

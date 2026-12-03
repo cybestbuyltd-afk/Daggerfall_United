@@ -104,6 +104,10 @@ namespace NpcMinds
                 NpcHandover.Dbg("H130", "vow plans", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"vow\":" + NpcHandover.Q(Vow(r.Say)) + "}");
                 // #endregion
             }
+            // Reason: "Okay, I will do it. Give me the task." plus "I'll be counting on you... come back and let me know"
+            // was judged as no deal, so nothing was written and the journal stayed empty.
+            if (!want && NpcPlayerTask.Asked(line, r.Say ?? ""))
+                want = true;
             return want;
         }
 
@@ -271,6 +275,10 @@ namespace NpcMinds
                     return "(" + p.Name + " knows how to do this - they have done it before.) " + started;
                 }
             }
+            // Reason: the player already took the task. It is written now, so leaving the talk cannot lose it while the planner is still thinking.
+            string begun = "";
+            if (NpcPlayerTask.Asked(playerLine, r.Say ?? ""))
+                begun = NpcPlayerTask.Begin(p, here, playerLine, r.Say);
             var messages = new List<string[]>
             {
                 new[] { "system", Prompt(p, r, playerLine) },
@@ -284,7 +292,7 @@ namespace NpcMinds
                     Debug.LogWarning("NPC Minds planner: " + err);
                     Finish(p, here, null, fallback ?? NpcHabitMatch.Fallback(p, words), hint, words, offer);
                 }));
-            return "(" + p.Name + " thinks it through...)";
+            return (begun.Length > 0 ? begun + " " : "") + "(" + p.Name + " thinks it through...)";
         }
 
         public static void Reset()
@@ -340,6 +348,13 @@ namespace NpcMinds
                 plan = VowPlan(p) ?? plan;
             else
                 vowKey = null;
+            // Reason: the planner is told that a vague offer is not a plan, so "come back and let me know" came back with no steps.
+            if ((plan == null || !NpcPlanDeeds.Real(plan)) && NpcPlan.Of(p.Key) == null)
+            {
+                ActivePlan job = NpcPlayerTask.Make(p, words);
+                if (job != null)
+                    plan = job;
+            }
             // #region agent log
             NpcHandover.Dbg("H98", "planner result", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"null\":" + NpcHandover.B(plan == null) + ",\"steps\":" + NpcHandover.Q(plan != null ? NpcPlan.Steps(plan) : "") +
                 ",\"real\":" + NpcHandover.B(plan != null && NpcPlanDeeds.Real(plan)) + "}");
@@ -449,6 +464,8 @@ namespace NpcMinds
             sb.Append("How to read it:\n")
               .Append("- Only a deed both clearly agreed to is a plan. Questions, directions (\"I can show you the way\" - the map is already marked), small talk, jokes, ")
               .Append("insults, trades and vague offers are NOT: then reply {\"goal\":\"\",\"steps\":[]}. Never add a goal or step nobody spoke of (no herbs, fighters or errands unless said).\n")
+              .Append("- When the player takes the task (\"I will do it\", \"give me the task\") and ").Append(p.Name)
+              .Append(" accepts (counting on you, come back and tell me): that IS a plan. One go step to the real place named in the talk, then a report. Do not answer with empty steps.\n")
               .Append("- Players type fast: read typos generously (infomr = inform, fight guld = the Fighters Guild, taverb = tavern, fine me = find me, tod = today).\n")
               .Append("- When the player tells ").Append(p.Name).Append(" to go / go and do something, ").Append(p.Name)
               .Append(" does it ALONE: an errand (text = what they do there; count + who only when they are to bring people back, else count 0). A go step means the PLAYER walks there.\n")

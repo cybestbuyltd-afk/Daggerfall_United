@@ -266,7 +266,7 @@ namespace NpcMinds
                 if (robbed)
                 {
                     l.AvoidTown = where;
-                    NpcTraits.Shape(p, "caution", 4, "the road to " + where + " is not safe - go another way");
+                    NpcTraits.Wronged(p, 4, "the road to " + where + " is not safe - go another way");
                     NpcFeelings.Feel(p, 0, 10, 25, 20, 0, "I was robbed on the road");
                     // Reason: T6.03 - lost goods enrich the living band at the destination (or home) road.
                     int lost = Mathf.Max(1, load.Count - sold) * SellEach;

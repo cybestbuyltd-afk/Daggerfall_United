@@ -204,6 +204,8 @@ namespace NpcMinds
 
         void Finish()
         {
+            // Reason: closing the window leaves this person where they stand until the player leaves the building.
+            WorldPresence.TalkEnded();
             if (rotated && Target.Mobile != null)
                 Target.Mobile.transform.rotation = originalRotation;
 

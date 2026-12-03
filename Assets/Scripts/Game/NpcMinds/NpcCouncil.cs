@@ -198,6 +198,8 @@ namespace NpcMinds
                 return;
             if (NpcPublicWorks.Propose(t, ts, folk, by, day))
                 return;
+            if (NpcTownFair.Propose(t, ts, by, day))
+                return;
             int people = Mathf.Max(1, folk.Count), idle = folk.FindAll(p => SocietySim.CanAct(p) && NpcSimStore.Life(p).IdleDays > 0).Count;
             // Reason: tax rise only when purse is short and folk went unpaid (not every lean day).
             if (ts.Purse < 15 * people && idle * 4 >= people && ts.TaxPercent < 15 && !Recently(ts, "tax", day, 20))
@@ -338,6 +340,7 @@ namespace NpcMinds
             switch (m.Kind)
             {
                 case "festival": // Reason: F-festival-trust — TiesRich tips beyond Why-name alone.
+                case "fair":
                     raw = NpcCouncilLean.Festival(c, m, ts);
                     break;
                 case "guards": // Reason: F-guards-trust — TiesRich tips beyond caution/mem alone.
@@ -388,6 +391,9 @@ namespace NpcMinds
             {
                 case "festival":
                     NpcFestivals.Found(t, ts, m);
+                    break;
+                case "fair":
+                    NpcTownFair.Found(t, ts, m);
                     break;
                 case "works":
                     NpcPublicWorks.Start(t, ts, m);

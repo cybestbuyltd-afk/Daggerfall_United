@@ -15,11 +15,11 @@ namespace NpcMinds
 
         // Row indices (kept as constants so labels and handlers stay in sync)
         // Reason: CLEAN MEMORY sits at the top; lower rows are only reachable by scrolling the list.
-        const int RowForget = 1, RowAi = 2, RowProvider = 3, RowModel = 4, RowKeyStatus = 5, RowPaste = 6, RowType = 7,
-                  RowLength = 8, RowQuests = 9, RowGifts = 10, RowGiftMax = 11, RowRumors = 12, RowLife = 13,
-                  RowSociety = 14, RowDeaths = 15, RowCompanions = 16, RowVanilla = 17, RowHostility = 18, RowRomance = 19,
-                  RowApproach = 20, RowChatter = 21, RowStories = 22, RowStrict = 23, RowAbandon = 24, RowDismiss = 25, RowCustomUrl = 26,
-                  RowTest = 27, RowReload = 28, RowFiles = 29, RowClose = 30;
+        const int RowForget = 1, RowAi = 2, RowStyle = 3, RowProvider = 4, RowModel = 5, RowKeyStatus = 6, RowPaste = 7, RowType = 8,
+                  RowLength = 9, RowQuests = 10, RowGifts = 11, RowGiftMax = 12, RowRumors = 13, RowLife = 14,
+                  RowSociety = 15, RowDeaths = 16, RowCompanions = 17, RowVanilla = 18, RowHostility = 19, RowRomance = 20,
+                  RowApproach = 21, RowChatter = 22, RowStories = 23, RowStrict = 24, RowAbandon = 25, RowDismiss = 26, RowCustomUrl = 27,
+                  RowTest = 28, RowReload = 29, RowFiles = 30, RowClose = 31;
 
         public NpcMindsSettingsWindow(IUserInterfaceManager uiManager)
             : base(uiManager, null)
@@ -34,6 +34,7 @@ namespace NpcMinds
             listBox.AddItem(s.AiEnabled && !NpcMindsConfig.HasKey ? "-- SET UP: copy key > Paste key --" : "-- NPC Minds settings (scroll for more) --");
             listBox.AddItem(">> CLEAN MEMORY: NPCs forget everything <<");
             listBox.AddItem("AI replies: " + OnOff(s.AiEnabled));
+            listBox.AddItem("Talk window: " + (s.ClassicTalk ? "Classic" : "New"));
             listBox.AddItem("Provider: " + s.Provider);
             listBox.AddItem("Model: " + NpcProfileStore.Clip(s.Model, 22));
             listBox.AddItem("Key: " + NpcMindsConfig.MaskedKey());
@@ -74,6 +75,12 @@ namespace NpcMinds
             switch (index)
             {
                 case RowAi: s.AiEnabled = !s.AiEnabled; SaveAndRefresh(); break;
+                case RowStyle:
+                    s.ClassicTalk = !s.ClassicTalk;
+                    s.TalkStyleChosen = true;
+                    NpcHud.Say(s.ClassicTalk ? "Classic talk window." : "New talk window. Topics still opens the old list.");
+                    SaveAndRefresh();
+                    break;
                 case RowProvider: NpcMindsConfig.NextProvider(); Refresh(); break;
                 case RowModel:
                     NpcModelPicker.Open(uiManager, this,

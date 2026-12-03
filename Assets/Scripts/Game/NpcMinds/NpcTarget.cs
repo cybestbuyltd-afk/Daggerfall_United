@@ -178,6 +178,24 @@ namespace NpcMinds
             t.Key = StreetKeyOf(t.Region, t.Town, t.Name, npc.PersonFaceRecordId, npc.PersonOutfitVariant, t.Gender);
             t.BuildingType = "";
             t.IsProtected = npc.IsGuard;
+            // Reason: a fighter clicked as this person must open their life, not a new street key.
+            NpcFighterWho tagged = npc.GetComponent<NpcFighterWho>();
+            if (tagged != null && !string.IsNullOrEmpty(tagged.Key))
+            {
+                NpcProfile known = NpcProfileStore.FindByKey(tagged.Key);
+                if (known != null)
+                {
+                    t.Key = known.Key;
+                    t.Name = known.Name;
+                    t.Town = known.Town;
+                    t.Region = known.Region;
+                    t.Race = known.Race;
+                    t.Gender = known.Gender;
+                    t.Role = string.IsNullOrEmpty(known.Role) ? "Townsperson" : known.Role;
+                    t.IsGuard = false;
+                    return t;
+                }
+            }
             // Reason: the walking body of a partner or outing companion keeps their own profile wherever they are.
             NpcProfile own = NpcPartnerBody.ProfileOf(npc);
             if (own != null)

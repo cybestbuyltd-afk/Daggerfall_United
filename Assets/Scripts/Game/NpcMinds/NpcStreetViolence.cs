@@ -101,6 +101,7 @@ namespace NpcMinds
             string killer = by == gm.PlayerEntityBehaviour || (by == null && d <= PlayerKillRange) ? "the stranger" : by != null ? Who(by) : "someone unseen";
             string text = Cap(Who(b)) + " was killed in the streets of " + town + " by " + killer + ".";
             Note(t, text, true, death.transform.position);
+            NpcTownClean.Note(t, Cap(Who(b)));
         }
 
         /// <summary>False when the same two sides (either way round) were already noted fighting in the fresh window.</summary>

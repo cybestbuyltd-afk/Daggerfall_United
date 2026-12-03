@@ -93,6 +93,7 @@ namespace NpcMinds
             GameManager.Instance.PlayerEntity.GoldPieces += amount;
             p.Gold -= amount;
             p.GoldGiven += amount;
+            NpcOwnWordKeep.Gave(p, "gold");
             if (NpcMeaning.Judged)
                 NpcMeaning.Now.GivesGold = 0;
             NpcProfileStore.AddMemory(p, "I paid the stranger " + amount + " gold, as we agreed.");

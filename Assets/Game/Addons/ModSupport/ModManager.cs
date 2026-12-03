@@ -196,10 +196,17 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 mods.Add(mod);
                 loaded++;
             }
-            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5})", loaded, files.Count,
+            Debug.LogFormat("ModManager - built-in packs loaded: {0} of {1} (DREAM {2}, enemies {3}, textures {4}, grass {5}, trees {6}, hdtrees {7}, windows {8}, models {9}, taverns {10}, skills {11}, world {12})", loaded, files.Count,
                 !DaggerfallUnity.Settings.DreamGraphics ? "off" : BuiltInPacks.DreamStyleFolder,
                 DaggerfallUnity.Settings.EnemyExpansion ? "on" : "off", DaggerfallUnity.Settings.ExpandedTextures ? "on" : "off",
-                DaggerfallUnity.Settings.RealGrass ? "on" : "off");
+                DaggerfallUnity.Settings.RealGrass ? "on" : "off", DaggerfallUnity.Settings.LowPolyTrees ? "on" : "off",
+                DaggerfallUnity.Settings.Simple3dTreesHD ? "on" : "off",
+                DaggerfallUnity.Settings.TransparentWindows ? "on" : "off",
+                !DaggerfallUnity.Settings.HandpaintedModels ? "off" : DaggerfallUnity.Settings.HandpaintedBuildings ? "on+buildings" : "on",
+                DaggerfallUnity.Settings.TavernsRedone ? "on" : "off",
+                DaggerfallUnity.Settings.ViewableSkillProgress ? "on" : "off",
+                !DaggerfallUnity.Settings.WorldOfDaggerfall ? "off" :
+                    "on" + (DaggerfallUnity.Settings.WorldOfDaggerfallBiomes ? "+biomes" : "") + (DaggerfallUnity.Settings.WorldOfDaggerfallTerrain ? "+terrain" : ""));
         }
 
         /// <summary>

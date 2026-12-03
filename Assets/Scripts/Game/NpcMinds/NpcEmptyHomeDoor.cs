@@ -56,6 +56,38 @@ namespace NpcMinds
             return false;
         }
 
+        /// <summary>
+        /// True when people of this town live here, every one of them is out, and nobody is visiting.
+        /// A house the simulation does not claim still has the people the game put in it, so it is not empty.
+        /// </summary>
+        public static bool ClaimedOut(int buildingKey)
+        {
+            if (buildingKey == 0 || !NpcSiteDoors.IsResidence(buildingKey))
+                return false;
+            PlayerGPS gps = GameManager.Instance != null ? GameManager.Instance.PlayerGPS : null;
+            if (gps == null || !gps.CurrentLocation.Loaded)
+                return false;
+            List<NpcProfile> folk = NpcProfileStore.AllInTown(gps.CurrentRegionName, gps.CurrentLocation.Name);
+            if (folk == null)
+                return false;
+            bool claimed = false;
+            for (int i = 0; i < folk.Count; i++)
+            {
+                NpcProfile p = folk[i];
+                if (p == null || p.Status == "dead" || p.Status == "exiled")
+                    continue;
+                // Reason: a visitor is standing in the room. The door must not say the house is empty.
+                if (WorldPresence.Visiting(p, buildingKey))
+                    return false;
+                if (!NpcSiteDoors.LivesHere(p, buildingKey))
+                    continue;
+                claimed = true;
+                if (NpcFamilyLife.OughtToBeHome(p))
+                    return false;
+            }
+            return claimed;
+        }
+
         /// <summary>House label for hover / prompts in the town the player is in: site name, household, or the game's name.</summary>
         public static string OwnerLabel(int buildingKey)
         {
@@ -121,8 +153,7 @@ namespace NpcMinds
             string label = OwnerLabel(door.buildingKey);
             if (string.IsNullOrEmpty(label))
                 return;
-            if (!AnyoneHome(door.buildingKey))
-                label = label + " (no one home)";
+            label = label + DoorNote(door.buildingKey);
             if (act.CurrentMode == PlayerActivateModes.Info &&
                 (label != lastHover || Time.realtimeSinceStartup - lastHoverAt > 1.2f))
             {
@@ -247,7 +278,9 @@ namespace NpcMinds
             if (buildingSummary.BuildingType < DFLocation.BuildingTypes.House1 ||
                 buildingSummary.BuildingType > DFLocation.BuildingTypes.House6)
                 return;
-            if (!AnyoneHome(buildingSummary.buildingKey))
+            // Reason: locking every house the schedule calls empty also locked houses the game still
+            // staffs. The break-in question then appeared while a person was standing inside.
+            if (ClaimedOut(buildingSummary.buildingKey))
                 __result = false;
         }
 
@@ -259,7 +292,7 @@ namespace NpcMinds
                 ? TextManager.Instance.GetLocalizedText("lockedExteriorDoor") : null;
             if (string.IsNullOrEmpty(locked) || text != locked)
                 return true;
-            if (aimKey == 0 || aimOwner == null || AnyoneHome(aimKey))
+            if (aimKey == 0 || aimOwner == null || !ClaimedOut(aimKey))
                 return true;
             if (!NpcSiteDoors.IsResidence(aimKey))
                 return true;
@@ -276,6 +309,9 @@ namespace NpcMinds
                 return null;
             if (AnyoneHome(summary.buildingKey))
                 return DaggerfallUnity.Instance.WorldTime.Now.IsDay ? true : (bool?)false;
+            // Reason: no simulated household means the game's own people are home. Leave the door to the clock.
+            if (!ClaimedOut(summary.buildingKey))
+                return null;
             return false;
         }
 
@@ -286,14 +322,45 @@ namespace NpcMinds
             string label = OwnerLabel(buildingKey);
             if (string.IsNullOrEmpty(label) || label == "this house")
                 return null;
-            if (!AnyoneHome(buildingKey))
-                return label + " (no one home)";
-            return label;
+            return label + DoorNote(buildingKey);
+        }
+
+        /// <summary>What the door adds after the house name. Empty when someone will be there to meet.
+        /// "no one home" means a household is recorded here and every one of them is out, with no visitor.
+        /// "they will not answer" means a resident is home and refuses.</summary>
+        public static string DoorNote(int buildingKey)
+        {
+            if (AnyoneHome(buildingKey))
+                return NoneWillAnswer(buildingKey) ? " (they will not answer)" : "";
+            return ClaimedOut(buildingKey) ? " (no one home)" : "";
+        }
+
+        static bool NoneWillAnswer(int buildingKey)
+        {
+            PlayerGPS gps = GameManager.Instance != null ? GameManager.Instance.PlayerGPS : null;
+            if (gps == null || !gps.CurrentLocation.Loaded)
+                return false;
+            List<NpcProfile> folk = NpcProfileStore.AllInTown(gps.CurrentRegionName, gps.CurrentLocation.Name);
+            if (folk == null)
+                return false;
+            bool any = false;
+            for (int i = 0; i < folk.Count; i++)
+            {
+                NpcProfile p = folk[i];
+                if (p == null || p.Status == "dead" || p.Status == "exiled")
+                    continue;
+                if (!NpcSiteDoors.LivesHere(p, buildingKey) || !NpcFamilyLife.OughtToBeHome(p))
+                    continue;
+                any = true;
+                if (!NpcProfileStore.Refuses(p))
+                    return false;
+            }
+            return any;
         }
 
         static bool TryLockedActivate(int buildingKey, Transform doorOwner, StaticDoor door)
         {
-            if (!NpcSiteDoors.IsResidence(buildingKey) || AnyoneHome(buildingKey))
+            if (!ClaimedOut(buildingKey))
                 return false;
             return ShowBreakIn(buildingKey, doorOwner, door);
         }

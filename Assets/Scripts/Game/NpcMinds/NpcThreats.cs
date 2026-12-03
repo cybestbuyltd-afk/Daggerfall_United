@@ -132,7 +132,7 @@ namespace NpcMinds
                 return Mathf.Clamp(r.DispositionChange, -35, -25);
             if (r.Hostility == VileInsult)
                 return Mathf.Clamp(r.DispositionChange, -15, -8);
-            return Mathf.Clamp(r.DispositionChange, -10, 10);
+            return NpcSelfCorrect.Dispute(Mathf.Clamp(r.DispositionChange, -10, 10)); // Reason: who said what is no insult.
         }
 
         /// <summary>
@@ -151,6 +151,7 @@ namespace NpcMinds
                 r.EndConversation = true;
                 RefuseFor(p, ThreatRefuseMinutes);
                 NpcProfileStore.AddMemory(p, "The stranger threatened my life. I will not speak with them.");
+                NpcTreatment.Note(p, NpcTreatment.Threat, -25, "threatened your life");
                 string line = NpcReactions.Plan(p, ForcedReaction(p, r.Action), true);
                 return line.Length > 0 ? line : "(" + p.Name + " backs away from you and will not say another word.)";
             }
@@ -159,6 +160,7 @@ namespace NpcMinds
                 r.EndConversation = true;
                 RefuseFor(p, InsultRefuseMinutes);
                 NpcProfileStore.AddMemory(p, "The stranger kept insulting me, so I walked away.");
+                NpcTreatment.Note(p, NpcTreatment.Insult, -10, "insulted you until you walked away");
                 string line = NpcReactions.IsHostile(r.Action) ? NpcReactions.Plan(p, r.Action) : "";
                 return line.Length > 0 ? line : "(" + p.Name + " has heard enough and turns away from you.)";
             }

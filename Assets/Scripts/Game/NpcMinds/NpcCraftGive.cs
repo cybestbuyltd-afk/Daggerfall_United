@@ -65,6 +65,7 @@ namespace NpcMinds
                 return "";
             p.Goods.RemoveAt(at);
             GameManager.Instance.PlayerEntity.Items.AddItem(item);
+            NpcOwnWordKeep.Gave(p, name);
             p.Memories.Remove(made);
             NpcProfileStore.AddMemory(p, NpcCraft.MadePrefix + name + " from the stranger's things and gave it to them.");
             NpcProfileStore.AddChat(p, "Game note", p.Name + " really handed the stranger the " + name + ".");

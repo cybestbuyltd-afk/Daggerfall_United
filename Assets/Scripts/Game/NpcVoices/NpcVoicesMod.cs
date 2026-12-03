@@ -32,7 +32,8 @@ namespace NpcVoices
                     VoicePlayer.Volume = settings.GetInt("Voices", "Volume") / 100f;
                     VoicePlayer.Speed = settings.GetInt("Voices", "Speed") / 100f;
                     VoicePlayer.AutoDownload = settings.GetBool("Setup", "AutoDownload");
-                    VoicePlayer.Engine = Mathf.Clamp(settings.GetInt("Engine", "Voice"), VoiceEngines.PiperChoice, VoiceEngines.ChatterboxChoice);
+                    VoicePlayer.Engine = Mathf.Clamp(settings.GetInt("Engine", "Voice"), VoiceEngines.PiperChoice, VoiceEngines.OpenRouterChoice);
+                    VoicePlayer.CloudStreet = settings.GetBool("Engine", "CloudStreet");
                     NeuralEngine.Expressiveness = settings.GetInt("Engine", "Expressiveness") / 100f;
                 };
                 mod.LoadSettings();
@@ -41,7 +42,7 @@ namespace NpcVoices
             mod.MessageReceiver = OnMessage;
             mod.IsReady = true;
             Debug.Log("NPC Voices ready. Voice folder: " + PiperEngine.Home + (PiperEngine.IsInstalled ? "" : " (Piper not installed yet)") +
-                      ", engine choice " + VoicePlayer.Engine);
+                      ", engine choice " + VoicePlayer.Engine + ", cloud street talk " + (VoicePlayer.CloudStreet ? "on" : "off"));
         }
 
         static void OnMessage(string message, object data, DFModMessageCallback callBack)
@@ -52,8 +53,14 @@ namespace NpcVoices
                 case "Speak":
                     Dictionary<string, object> args = data as Dictionary<string, object>;
                     if (player != null && args != null)
-                        player.Speak(Get<string>(args, "text", ""), Get<string>(args, "key", ""), Get<string>(args, "gender", ""),
-                                     SourceOf(args), Get(args, "interrupt", true), Get(args, "chatter", false));
+                    {
+                        string held = player.Speak(Get<string>(args, "text", ""), Get<string>(args, "key", ""), Get<string>(args, "gender", ""),
+                                     SourceOf(args), Get(args, "interrupt", true), Get(args, "chatter", false),
+                                     Get(args, "age", -1), Get(args, "child", false), Get<string>(args, "feeling", ""),
+                                     Get<string>(args, "voice", ""));
+                        if (callBack != null)
+                            callBack(message, held);
+                    }
                     break;
                 case "Stop":
                     if (player != null)

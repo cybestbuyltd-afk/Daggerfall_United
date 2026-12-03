@@ -2,6 +2,7 @@
 // structure. The controls are the same ones as before the redesign; only how they are shown changed.
 using UnityEngine;
 using DaggerfallWorkshop.Game.UserInterface;
+using DaggerfallWorkshop.Game.Utility;
 
 namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 {
@@ -111,6 +112,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 QualitySettings.SetQualityLevel(qualityLevel.ScrollIndex);
             }
             Application.runInBackground = DaggerfallUnity.Settings.RunInBackground = runInBackground.IsChecked;
+            DaggerfallUnity.Settings.Upscaler = upscaler.ScrollIndex;
+            GraphicsUpscale.Apply();
             DaggerfallUnity.Settings.MainFilterMode = mainFilterMode.ScrollIndex;
             DaggerfallUnity.Settings.GUIFilterMode = guiFilterMode.ScrollIndex;
             DaggerfallUnity.Settings.VideoFilterMode = videoFilterMode.ScrollIndex;

@@ -57,8 +57,22 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - One-click lines ask common things, such as "About yourself", "Any work for me", "Heard any rumors", "What do people say" and "What's the news".
 - One-click actions do common things: Show me your goods, Share a meal, Tend my wounds, Travel with me and Give or sell an item.
 - A "Bio & memories" button opens the page about the person.
+- A Skills button in the talk lists every skill that person has learned, the level, and how they came by it.
 - An "AI settings" button opens the settings from the talk window.
 - A "How to talk (help)" page in the talk window explains free talk.
+- The new talk screen keeps the person in clear view and is drawn like an old role-playing game: gold-framed corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye.
+- The chosen reply on the new talk screen lies on a wine-red bar with an arrow and is picked with the pointer, or with Up, Down and Enter.
+- While the new talk screen is in use the old stone window is never drawn, not even for a moment when a talk starts.
+- On a monitor the new talk screen turns your view onto the person and tips it down so their head and shoulders stand above the dialogue box, and gives your view back when the talk ends.
+- The classic stone talk window is the one used until you choose otherwise, on the start screen under Built-in add-ons, NPC Minds, Talk window, or in game with F10, Talk window.
+- Topics on the new talk screen holds everything the classic window offers, read from the game as it is now: Tell me about, Where is a place, a person or a thing with their groups such as banks, stores, guilds, temples, taverns and regional, Work, and the polite, normal or blunt tone.
+- A topic picked there is answered by the game's own facts, directions and map marks, and the person says them in their own words.
+- Topics also lists the NPC Minds questions, including giving, selling or showing an item from your pack.
+- With each answer the person's AI offers four short lines you might say next, each about what was just said, shown as the replies on the new talk screen.
+- A child's answer loses only the sentences that state a life the records do not give them, and the rest of what they said stays.
+- A person's goods with prices, the question before buying, the skill page, the bio and the talk help open inside the box of the new talk screen, not in a separate old window.
+- The classic talk window shows the person's trade, mood and relationship to you under their portrait.
+- F10, Talk window, switches between that screen and the classic stone window.
 - Replies use real names, places and times.
 - Typing mistakes in your line are read kindly.
 - People use your name once you have told it.
@@ -72,6 +86,27 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A person who is hostile can be asked a second time.
 - The lines of a hostile person notice your purse and whether your weapon is drawn.
 - Every greeting comes from the opinion the person has of you.
+- Talking about who was to bring or give something, or denying that you promised it, is not read as you handing it over, so nobody answers "your hands are empty" to it.
+- Whether you are handing something over is decided by how the person's own mind read your line, and only what is really in your pack ever changes hands.
+- When somebody says they will bring, fetch, make or pay something for you later, that is written down as their own promise, and they are reminded it is their task and not yours.
+- A person's own promise to you is kept only when the thing really reaches you or their plan for it ends well, and it then makes them more reliable in the eyes of the town.
+- A person who meets you again and still has not done what they promised has broken their word: they remember it, learn from it, become less reliable, own it when it comes up, and promise more carefully afterwards.
+- A promise nobody came back for, or whose plan you called off, simply lapses and nobody is blamed.
+- The journal shows whether a settled promise was kept, broken or lapsed.
+- Somebody who promised to bring you a plant or herbs goes and gathers it the next day, keeps it ready for you, and hands it over when you come for it.
+- A thing that was promised to you is handed over as owed, even by somebody who would not give you a gift.
+- A reward you were promised appears on a trade list, marked in gold letters, and you take it yourself only after the task really happened; saying you did it does not finish the task or pay you.
+- Clicking a townsperson who is out in a fighter's body talks to that person, and names them, instead of saying you see a warrior.
+- A person asked what they have learned, how they have changed or what they are good at answers from their real record of skills, lessons, dropped habits and promises kept and broken.
+- The talk page of a person shows how their nature has moved since you first met them.
+- A person who said they handed you something the game had to stop takes it back in their own words in their next line.
+- A sentence about a death, a theft, a creature, a trip, treasure, a trouble or a place the record does not back is removed, and is not said again.
+- A person the game already draws inside a tavern, shop or house is not given a second walking body there.
+- A person who twice claimed to hand over what they did not have learns to say so only with the thing in hand.
+- A person told they got something wrong checks their promises and memories, owns the mistake or calmly states the record, and never blames you for it.
+- A dispute about who said or promised what does not lower what a person thinks of you.
+- A promise that was kept is treated as finished and is not offered or handed over a second time.
+- A person remembers how they opened their last four talks with you and does not begin the next one with the same story, news or words.
 - Quest people keep the greeting of the game so quest text is never lost.
 - The random "rejected" greeting of the game no longer blocks a talk.
 - People refuse to help only when their opinion of you is below -40 or you threatened them.
@@ -88,7 +123,19 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - People know your guild ranks.
 - Sharp-eyed people may spot the curse of a vampire.
 - People know your real record of quests done, quests failed and foes slain.
-- People know the date, the time, the season, the weather and the holidays.
+- People know the date, the time, the season and the holidays.
+- People know the weather only as they can perceive it: seen in the street, heard as rain or storm indoors, and otherwise they say they would have to look outside.
+- Indoors, people know what kind of building they stand in and whether it is their own home, their workplace or neither.
+- Indoors, people know the furniture and things that really stand in sight of the two of you, taken from the game's own layout of that building.
+- People who live or work in a building also know what stands in its other rooms; a visitor does not.
+- People name only things the game's own object list has a name for; a thing without a name is left out, never guessed.
+- People tell apart who is in the room with you and who is elsewhere in the building.
+- Indoors, people know where the real door to the street is: how many steps, on which side of you, on which floor and whether it is in sight.
+- Asked for the way out, a person points to that real door.
+- In the street, people know the nearest buildings whose doors are in sight, by their real names.
+- People keep apart what they see now, what they remember, what they heard and what they do not know.
+- A person indoors does not describe what happens in the street or the market right now as if they watched it.
+- Asked to describe the place, a person glad to help names several real things, a person on their guard asks why you want to know, and a person at work answers in a few words and turns back to it.
 - People know your crimes and your kills.
 - People know the quests in your journal.
 - People know what happens in their town.
@@ -109,9 +156,22 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - Every person has a personality.
 - Every person has a life goal.
 - Every person has ten numeric character traits that real events slowly change.
+- Every grown person has a trust of their own, starting from who they are and moved by what really happens to them.
+- What you really do to a person is kept on their own record: a gift, help, a kept word, a fight beside them, a deal, a broken word, a lie, blackmail, a crime they saw, a threat or an insult.
+- The game decides what a grown person does with your words from their traits, their regard and those deeds: help, answer plainly, answer briefly, ask why, refuse, change the subject, disagree, sidestep, hear you out, or end the talk.
+- A harmless question is never met with "why do you ask", and only someone with a real grudge turns it away.
+- One talk lasts a limited number of exchanges, from their patience and how they stand toward you, and the game ends it when that runs out.
+- A worry about home, food, money, health or kin is raised only when the records hold it, and a sorrow only with the cause recorded for that sadness.
+- The death of a relative is a sorrow for the kin who remain and changes how they take a harmless question, and a neighbour who was nothing to the dead is not given it.
 - Every person has values, fears and aims.
 - A weekly aim can turn into a plan the person makes alone.
 - Every person forms a view of themselves from their own deeds.
+- A person without a family to keep starts from a view of themselves that comes from their own strongest trait or their trade.
+- A person sees themselves as provider for a house or protector of kin only when the records give them a spouse, a child or kin.
+- A person values a household or kin only when the records give them one.
+- A person with no spouse, child or kin on record never says they work for, feed or protect a family or household.
+- A life story, goal or secret never names a family the records do not hold, also when the AI writes it.
+- A person does not announce how they see themselves unless asked what kind of person they are.
 - Every person has an opinion of you from -100 to 100.
 - Every person has a mood.
 - People remember every conversation with you.
@@ -249,6 +309,9 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A sweetheart or partner can also be kidnapped while you are in another town.
 - You can break up with a partner.
 - The "Romance and going out" setting turns all of this on or off.
+- A grown person of a house who has no shop, hall or employer to go to is at home in the day, asleep there at night, and out only on a feast or fair day.
+- The council can vote to hold a fair for a real holiday or a market day, and on that day the square is decorated, people gather, and those who have wares sell them.
+- When someone is killed in the streets, two townspeople are sent the next day to take the body to the temple.
 - Townsfolk court each other and marry.
 - A widow or widower mourns and may later love again.
 - A partner who hears you court someone else becomes jealous.
@@ -283,10 +346,14 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A child whose built home does not stand yet stays indoors until it does.
 - A baby's day says the cradle at every hour and never says play.
 - Up to six children at play are shown near you at a time.
-- The children the game itself placed in houses leave the house for the same play hours.
+- The children the game itself placed in the houses of a town are townspeople from your first visit, before you speak to any of them.
+- Such a child has the name and the picture the game gave them, and is the child of the adults in that same house, or of a couple in the town when that building has no adult.
+- The children the game itself placed in houses, taverns and temples leave the building for the same play hours.
 - In the evening the children are indoors again.
 - You can talk to a child like to anyone else, and the talk window shows the child's own name.
-- A child answers as a child of their age.
+- A child's talk menu is only free speech: no work, no goods, no meal, no healing, no journey and no gift.
+- A child answers as a child of their age, in a sentence or two, and a stranger gets one short line before the child goes back to playing.
+- A child asked about mother or father says the names on the record, and a child with no parent on record does not invent one, a stall or a life alone.
 - Parents and children know how old the children are and speak of it.
 - Children are never tried, exiled, hurt or killed.
 - At 16 a child comes of age.
@@ -348,6 +415,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 ### Plans
 
 - A second AI request turns what you agreed in a talk into a real plan with steps.
+- Saying you will do it, and being told to come back with what you find, writes that task at the place they named: it shows on the HUD and under J, Plans, as soon as they say it.
 - The planner reads your typing mistakes kindly.
 - Plans use only real places and real people.
 - Saying only "Follow me" makes the person walk with you without a plan.
@@ -444,6 +512,21 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A healer in a plague town asks you for a cure as a real quest.
 - The "NPCs give jobs (real quests)" setting turns jobs on or off.
 - The "Rumours" setting lets people tell you rumours that are saved in your notebook.
+- A guild officer knows their post from the game's own data: which one service they give, which guild they serve and who the other officers in the hall are.
+- A guild officer knows whether you are a member, your rank, and whether you qualify to join.
+- Ask a guild's quest giver for work in talk and the game's own quest offer opens over the talk, to accept or refuse.
+- A guild's quest giver never makes up a task of their own; the only work they give is the guild's real contract.
+- Ask an officer to join their guild in talk and the game's own joining opens, with no test or errand, and his words do not send you to someone else.
+- Someone in a building is told who else is standing there and what service each one gives, and does not send you to a house for a person who is in the room.
+- Anyone you talk to knows which guilds you have joined. A member of that guild also knows your rank, your reputation and how many of its tasks you have finished.
+- When a trainer, smith or other officer opens their service, their words do not say they cannot do it.
+- Ask a trainer, a guild smith or another officer for their service in talk and the game's own page for it opens.
+- A quest giver knows the real task you carry from them, including the foe, the place and the time, in the words the game used when they gave it.
+- Report back on a task in talk and the quest itself settles it, as a click on the giver does.
+- A person who has a part in one of your running quests knows which quest it is.
+- A banker, a repair smith, an innkeeper and a witch can open the bank, the repair bench, room renting and the coven's task or summoning from talk.
+- A named great person, such as a king or a queen, is told who they are and what court they belong to.
+- The name plate in talk shows an officer's post instead of a made-up trade.
 
 ### Enemies who come back
 
@@ -730,7 +813,8 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A walk up to a built house uses the nearest door, the same door the map mark uses.
 - A house that is still being built is not yet anyone's home.
 - Waking beside a partner happens in that town of that region, not in another town of the same name.
-- A house door says no one is home only when nobody who lives there is in, and the person you are talking to is still in the room when the talk closes.
+- A house door asks about breaking in only when a household is recorded there, everyone who lives there is out, and nobody is visiting; a house the town simulation does not claim keeps the people already inside it.
+- The person you are talking to is still in the room after you close the talk, and stays until you leave the building.
 - A built house belongs to the family it was built for and is never handed out as an empty house.
 - Beds are counted house by house, so a built house and the house its plan came from do not fill each other.
 - Somebody wrongly recorded in another family's built house moves to kin, to a free house or onto the street, and remembers it.
@@ -1077,8 +1161,14 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - The "-npclife" run checks that two families on one copied plan are two households, that a house still being built is not lived in, that a walk uses the nearest of two doors, and that a night at home is in that region.
 - The "-npclife" run checks, inside a house, that the door agrees with who is home and that a person being talked to stays in the room.
 - The last line of the "-npclife" result says so when a part could not be run, instead of calling it a pass.
+- The launch option "-npctalk" walks into real buildings, asks three people "Describe the area.", "I'm looking for the way out." and what they work for, and reads every AI answer against the room's real things, the real door and the family on record.
+- The launch option "-npcnature" asks residents the same questions, hands one of them gold, commits a crime before another's eyes, holds a talk past one person's patience, and checks that a death in the family weighs only on the kin.
+- The "-npctalk" run checks for the whole town that nobody without kin on record is given a family self-image, a household value or a family goal.
 - Launch options can load a save by number or continue the last save.
 - The launch option "-vrmode None" starts the game in flat desktop mode.
+- A painted townsperson wears one of twenty-one heads of their outfit, taken from the face they were given, and the portrait in a talk is that same head.
+- When a talk has no painted portrait and the replacement face is only the parchment card, a blank, or black, the classic face is shown, including when you talk to the same person again.
+- A painted townsperson's walk alternates a step and a feet-together pose, and the person stays the same height when they turn.
 
 ## NPC Voices
 
@@ -1127,7 +1217,9 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 
 ### A voice for each person
 
-- The same person has the same voice in every session.
+- The voice a person is given the first time they speak is kept for the rest of that game.
+- Several people may share one voice.
+- A child's higher pitch and an adult's mood change how the line is said, not which voice is used.
 - Men get male voices and women get female voices.
 - A person who is neither gets a voice from the whole list.
 - Each person has a small pitch shift so two people with one voice sound a little different.
@@ -1136,7 +1228,16 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 
 ### Voice engines
 
-- All voice engines run on your computer and need no internet after the download.
+- Piper, Kokoro and Chatterbox run on your computer and need no internet after the download.
+- An adult's voice follows what they feel: anger, fear, sadness or joy changes the pace, the pitch and, on Chatterbox, how much feeling is in the delivery.
+- A child is spoken in a higher, lighter voice, and a little faster, on every free engine.
+- The Voice setting has an optional OpenRouter choice that uses the NPC Minds key and Google's cheap Gemini Flash Lite voice, with a delivery note for the feeling and for a child's voice.
+- That cloud voice speaks the whole reply in order, sentence by sentence while the rest is still being written, and keeps a piece it has already spoken so it is not paid for twice; street talk stays on the free engine unless you turn it on.
+- The silence around each spoken cloud piece is cut off, so the sentences of one answer follow each other like speech.
+- A cloud voice piece that fails no longer keeps the lines after it silent, and each failed cloud call is written to the log.
+- The Cloud Street setting lets the OpenRouter voice also speak the talk you overhear in the street, one line at a time, each line paid for.
+- After the cloud voice refuses or fails a line, the free voice speaks for the next minute, and a cloud line that arrives after speech was stopped is not played.
+- If the key is missing or the cheap voice does not answer, the free engine speaks instead and the game says so once.
 - Piper is the default engine, is light and has 109 British voices.
 - Piper uses the copy shipped with the game, or a downloaded copy when that is missing.
 - Another Piper voice file placed in the voices folder is used when the usual one is missing.
@@ -1193,6 +1294,8 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A silent recording gives a message that names the microphone and says how to fix it.
 - The voice of the person stops when you start to speak.
 - Your spoken line starts with a capital letter.
+- A shout, a raised voice or a quiet voice is heard from the microphone, and a laugh written in the words is heard too.
+- A joke can make the person laugh, sarcasm is answered as mockery, and anger or a shout is answered as that.
 - A line you speak while the person still answers waits up to 20 seconds and is then said.
 - The chat box takes no typing while the voice key is held.
 - Alt+Tab does not start listening.
@@ -1226,7 +1329,9 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 ### The book and its chapters
 
 - The book shows a list on the left page and an entry on the right page.
-- Nine ribbons open the parts of the book: Contents, Quests, Plans, Leads, People, City, Events, Days and History.
+- Ten ribbons open the parts of the book: Contents, Quests, Plans, Leads, People, City, Events, Days, History and Townsfolk.
+- Townsfolk lists everyone the game places in the town you are standing in, in the houses, the street, the guilds, the taverns and the shops, children included, with each real family kept together, and opening a person shows that person's family and work.
+- Asking the same thing again is felt: a short-tempered person grows irritated and may end the talk, a patient one answers the same truth again, and neither reads a biography aloud or turns the question into a sale.
 - Each ribbon has an icon and a count.
 - The ribbon of the open chapter glows and sticks out.
 - Each chapter has a full name and a short line that says what it holds.
@@ -1539,3 +1644,4 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 
 - A launch option opens the journal by itself and steps through every chapter, entry page, link and search for checking.
 - A second launch option does the same in a small window to check the one-page book.
+- A launch option walks into the Fighters Guild, joins, takes a real contract through talk and asks the trainer for training, for checking.

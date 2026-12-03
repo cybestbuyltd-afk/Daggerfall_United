@@ -49,27 +49,35 @@
         },
         {
             "Name": "Engine",
-            "Description": "Which free offline voice speaks. Kokoro and Chatterbox download the first time you pick them; Piper speaks until they are ready.",
+            "Description": "Piper, Kokoro and Chatterbox are free and offline. OpenRouter is optional and cheap, and uses the NPC Minds key. Street talk stays free unless Cloud Street is on.",
             "IsAdvanced": false,
             "Keys": [
                 {
                     "Options": [
                         "Piper (light, 109 voices)",
                         "Kokoro (natural, CPU, 400 MB)",
-                        "Chatterbox (emotional, GPU, 6 GB)"
+                        "Chatterbox (emotional, GPU, 6 GB)",
+                        "OpenRouter (cheap, uses your NPC Minds key)"
                     ],
                     "Value": 0,
                     "Name": "Voice",
-                    "Description": "Piper: lightest, best for VR. Kokoro: more natural, about 1 GB RAM. Chatterbox: expressive, needs an NVIDIA card and 2-4 GB RAM and video memory (desktop play)",
+                    "Description": "Piper stays the free default. OpenRouter speaks the person you are talking to, with Gemini Flash Lite (a fraction of a cent a line, and the same line is not paid for twice). Street talk stays on Piper unless Cloud Street is on.",
                     "$version": "v1",
                     "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.MultipleChoiceKey"
+                },
+                {
+                    "Value": false,
+                    "Name": "CloudStreet",
+                    "Description": "With the OpenRouter voice chosen, talk you overhear in the street is spoken by it too. Every overheard line is paid for. Off = street talk stays on the free voice.",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
                 },
                 {
                     "Min": 25,
                     "Max": 150,
                     "Value": 50,
                     "Name": "Expressiveness",
-                    "Description": "Chatterbox only: how much feeling is in the voice (50 = natural, higher = more theatrical)",
+                    "Description": "Chatterbox base. The person's own anger, fear, sadness or joy raises it. 50 is natural.",
                     "$version": "v1",
                     "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
                 }

@@ -33,6 +33,14 @@ namespace NpcMinds
         /// <summary>The people the game's layout places in a building of a town, or null when it is no building of the layout.</summary>
         public static DFBlock.RmbBlockPeopleRecord[] PeopleOf(string region, string townName, int building, out DFLocation location)
         {
+            DFBlock.RmbBlockData inside;
+            return InteriorOf(region, townName, building, out inside, out location) ? inside.BlockPeopleRecords : null;
+        }
+
+        /// <summary>Everything the game's layout puts inside a building of a town: its furniture, things and people.</summary>
+        public static bool InteriorOf(string region, string townName, int building, out DFBlock.RmbBlockData inside, out DFLocation location)
+        {
+            inside = new DFBlock.RmbBlockData();
             string town = region + "|" + townName;
             DFBlock[] blocks;
             if (!towns.TryGetValue(town, out blocks))
@@ -42,7 +50,7 @@ namespace NpcMinds
                 if (gps.CurrentLocation.Loaded && gps.CurrentRegionName == region && gps.CurrentLocation.Name == townName)
                     location = gps.CurrentLocation;
                 else if (!DaggerfallUnity.Instance.ContentReader.GetLocation(region, townName, out location))
-                    return null;
+                    return false;
                 // Reason: the parameter is declared 'in'; see NpcSiteModel.BlockName for the two compilers.
 #if DFU_CORE_NPC
                 blocks = RMBLayout.GetLocationBuildingData(location);
@@ -54,15 +62,16 @@ namespace NpcMinds
             }
             location = new DFLocation();
             if (blocks == null || !places.TryGetValue(town, out location))
-                return null;
+                return false;
             int layoutX, layoutY, index;
             BuildingDirectory.ReverseBuildingKey(building, out layoutX, out layoutY, out index);
             int width = location.Exterior.ExteriorData.Width;
             int at = layoutY * width + layoutX;
             if (layoutX < 0 || layoutX >= width || at < 0 || at >= blocks.Length || blocks[at].RmbBlock.SubRecords == null ||
                 index < 0 || index >= blocks[at].RmbBlock.SubRecords.Length)
-                return null;
-            return blocks[at].RmbBlock.SubRecords[index].Interior.BlockPeopleRecords;
+                return false;
+            inside = blocks[at].RmbBlock.SubRecords[index].Interior;
+            return true;
         }
 
         /// <summary>The standing picture the game draws this person with in their building, when they are one of its own.</summary>

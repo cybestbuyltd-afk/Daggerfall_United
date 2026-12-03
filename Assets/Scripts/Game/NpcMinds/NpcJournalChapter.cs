@@ -167,6 +167,8 @@ namespace NpcMinds
             }
             if (cat == JCat.City && Town.Length == 0)
                 return e.Town.Length > 0 ? e.Town : "Elsewhere";
+            if (cat == JCat.Townsfolk)
+                return e.Group ?? "";
             return "";
         }
 
@@ -303,7 +305,7 @@ namespace NpcMinds
                 string topic = e.Topic >= 0 ? NpcJournalTopics.Names[e.Topic] : "";
                 return Join(Join(Join(hour, where), topic), e.Times > 1 ? "\u00D7" + e.Times : "");
             }
-            if (e.Cat == JCat.Days)
+            if (e.Cat == JCat.Days || e.Cat == JCat.Townsfolk)
                 return e.Summary;
             // Reason: the city's matters stand under their town's heading - the row need not name the town again.
             if (e.Cat == JCat.City && !showCat && Town.Length == 0)

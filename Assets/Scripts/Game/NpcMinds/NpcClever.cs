@@ -25,7 +25,7 @@ namespace NpcMinds
             @"\b(do\s+you\s+know\s+me|know\s+who\s+i\s+am|remember\s+me|have\s+we\s+met)\b",
             RegexOptions.IgnoreCase);
         static readonly Regex AskSelf = new Regex(
-            @"\b(tell\s+me\s+about\s+(your(self)?|you)|who\s+are\s+you|what\s+do\s+you\s+do)\b",
+            @"\b(tell\s+me\s+about\s+(yourself|you\b|your\s+(life|story|past|work|trade|day))|who\s+are\s+you|what\s+do\s+you\s+do)\b",
             RegexOptions.IgnoreCase);
         static readonly Regex ClaimMan = new Regex(
             @"\b(i\s+am\s+(a\s+)?(man|male)|i'?m\s+(a\s+)?(man|male)|i\s+am\s+no\s+woman)\b",
@@ -51,8 +51,12 @@ namespace NpcMinds
             string before = r.Say ?? "";
             bool known = KnowsPlayer(p);
             bool askKnow = kind == NpcBrain.KindTalk && AskKnow.IsMatch(line);
-            bool askSelf = kind == NpcBrain.KindSelf || (kind == NpcBrain.KindTalk && AskSelf.IsMatch(line));
+            // Reason: somebody who chose to refuse or to end the talk may say "I told you already" or "I do not know
+            // you" - it is not a hollow line to be swapped for their life story.
+            bool holds = kind == NpcBrain.KindTalk && NpcStance.Withholding(p);
+            bool askSelf = kind == NpcBrain.KindSelf || (kind == NpcBrain.KindTalk && !holds && AskSelf.IsMatch(line));
             string name = PlayerName();
+            bool brush = BrushOff.IsMatch(r.Say ?? "") && !holds;
 
             if (askKnow && known)
                 r.Say = KnownAdmit(p, name);
@@ -66,10 +70,10 @@ namespace NpcMinds
                      (string.IsNullOrEmpty(r.Say) || DenyKnow.IsMatch(r.Say) || StrangerWord.IsMatch(r.Say)))
                 r.Say = kind == NpcBrain.KindGreet ? KnownGreet(p, name) : ScrubStranger(r.Say, name);
 
-            if (askSelf && (string.IsNullOrEmpty(r.Say) || BrushOff.IsMatch(r.Say) || DenyKnow.IsMatch(r.Say)))
+            if (askSelf && (string.IsNullOrEmpty(r.Say) || brush || DenyKnow.IsMatch(r.Say)))
                 r.Say = SelfLine(p);
-            else if (!askKnow && BrushOff.IsMatch(r.Say ?? "") &&
-                     (askSelf || kind == NpcBrain.KindSelf || kind == NpcBrain.KindTalk || kind == NpcBrain.KindGreet))
+            else if (!askKnow && brush &&
+                     (askSelf || kind == NpcBrain.KindSelf || kind == NpcBrain.KindGreet))
                 r.Say = askSelf || kind == NpcBrain.KindSelf ? SelfLine(p) : ScrubStranger(SelfLine(p), name);
 
             if (known && !string.IsNullOrEmpty(r.Say) && StrangerWord.IsMatch(r.Say))
@@ -85,6 +89,14 @@ namespace NpcMinds
                     r.Say = "I am a man - " + FirstName(p) + ", " + Role(p) + WorkBit(p) + ".";
             }
 
+            // Reason: a repeated ordinary question was being replaced with the biography, read in the third person.
+            if (!askSelf && BioRead(p, r.Say))
+            {
+                string prev = LastOwn(p);
+                r.Say = string.IsNullOrEmpty(prev) ? "I have nothing further to tell you." : prev;
+            }
+            r.Say = NpcChildMind.Clamp(p, r.Say);
+            NpcStance.Enforce(p, kind, r); // Reason: a talk the person chose to end is ended by the game (item 4).
             if (r.Say != before)
                 NpcHandover.Dbg("H196", "clever fix", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"kind\":" + NpcHandover.Q(kind) +
                     ",\"known\":" + NpcHandover.B(known) + ",\"before\":" + NpcHandover.Q(NpcProfileStore.Clip(before, 120)) +
@@ -144,6 +156,26 @@ namespace NpcMinds
             string who = string.IsNullOrEmpty(player) ? "you" : player;
             string times = p.TimesMet > 0 ? " We have spoken " + p.TimesMet + " time" + (p.TimesMet == 1 ? "" : "s") + " before." : "";
             return "Yes, I know you, " + who + "." + times + " I would not pretend otherwise.";
+        }
+
+        /// <summary>True when the reply is the biography read aloud rather than something the person would say.</summary>
+        static bool BioRead(NpcProfile p, string say)
+        {
+            if (p == null || string.IsNullOrEmpty(p.Bio) || p.Bio.Length < 24 || string.IsNullOrEmpty(say))
+                return false;
+            string slice = p.Bio.Substring(0, System.Math.Min(40, p.Bio.Length));
+            return say.IndexOf(slice, System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   say.StartsWith(p.Name + " is ", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        static string LastOwn(NpcProfile p)
+        {
+            if (p == null || p.Chat == null)
+                return "";
+            for (int i = p.Chat.Count - 1; i >= 0; i--)
+                if (p.Chat[i].StartsWith(p.Name + ": "))
+                    return p.Chat[i].Substring(p.Name.Length + 2);
+            return "";
         }
 
         static string SelfLine(NpcProfile p)

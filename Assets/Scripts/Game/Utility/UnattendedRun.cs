@@ -22,8 +22,8 @@ namespace DaggerfallWorkshop.Game.Utility
         // Every switch that starts a test which runs by itself and quits.
         static readonly string[] switches =
         {
-            "-npcskills", "-npcsoak", "-npclife", "-npcchord", "-npcnewgame", "-npcproof1", "-npcproof2", "-npcproof3",
-            "-npcjournal", "-npcjournalsmall", "-uishot", "-hotkeyshot", "-packcheck", "-worldshot",
+            "-npcskills", "-npcsoak", "-npclife", "-npcchord", "-npctalk", "-npcnature", "-npcnewgame", "-npcproof1", "-npcproof2", "-npcproof3",
+            "-npcjournal", "-npcjournalsmall", "-uishot", "-hotkeyshot", "-packcheck", "-worldshot", "-walkershot", "-talkshot", "-tavernshot", "-guildshot",
         };
 
         static readonly List<string> own = new List<string>();

@@ -38,6 +38,14 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             BuildEnemyExpansionPage();
             BuildExpandedTexturesPage();
             BuildRealGrassPage();
+            BuildModelsPage();
+            BuildWindowsPage();
+            BuildLowPolyTreesPage();
+            BuildHdTreesPage();
+            BuildTavernsPage();
+            BuildSkillProgressPage();
+            BuildWorldPage();
+            BuildPeoplePage();
             WatchAdditionals();
         }
 
@@ -61,11 +69,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             Checkbox[] boxes =
             {
                 addonCustomClassLibraryEnabled, addonStatRollHelperEnabled, addonDreamEnabled, addonVrEnabled,
-                addonVrShowBody, addonVrWeaponCollision, addonVrBodyCollision, addonNpcMindsEnabled, addonNpcVoicesEnabled,
+                addonVrShowBody, addonVrWeaponCollision, addonVrBodyCollision, addonNpcMindsEnabled, addonClassicTalk, addonNpcVoicesEnabled,
                 addonLiveSkyEnabled, addonLiveSkyLand,
                 addonHotkeyBarEnabled, addonHotkeyShow, addonHotkeyPictures,
                 addonEnemiesEnabled, addonEnemiesDreamArt, addonTexturesEnabled, addonTexturesDreamArt,
-                addonGrassEnabled
+                addonGrassEnabled, addonModelsEnabled, addonModelBuildings, addonWindowsEnabled, addonTreesEnabled, addonHdTreesEnabled, addonTavernsEnabled, addonSkillProgressEnabled,
+                addonWorldEnabled, addonWorldBiomes, addonWorldTerrain, addonPeopleEnabled, addonPeopleRounded
             };
             foreach (Checkbox box in boxes)
             {
@@ -123,6 +132,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             addonVrBodyCollision = AddCheckbox("vrBodyCollision", vr.BodyCollision);
             int scale = Mathf.RoundToInt(Mathf.Clamp(vr.RenderScale, 0.5f, 2f) * 100f);
             addonVrRenderScale = AddSlider("vrRenderScale", 50, 200, scale, 5);
+            UnitedPage addon = page;
+            vrListPage = addon;
+            BuildVrPages();
+            page = addon;
+            LinkVrSummary();
+            AddLink(GetText("vrAllSettings"), GetText("vrAllSettingsInfo"), "unitedConfigure", () => shell.Show(vrFirstPage));
             AddNote(GetText("addonVirtualRealityBlurb"));
         }
 
@@ -145,6 +160,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             // Reason: before the VR block, whose Save() also writes the sky's distant-land choice
             SaveLiveSkySettings();
             SaveHotkeyBarSettings();
+            SavePeopleSettings();
 
             if (addonVrEnabled != null)
             {

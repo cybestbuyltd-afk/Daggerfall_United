@@ -90,6 +90,8 @@ namespace NpcMinds
             e.Fact("Road", string.IsNullOrEmpty(t.Blocked) ? "Open" : "Blocked - " + t.Blocked);
             if (!string.IsNullOrEmpty(t.Wanted)) e.Fact("Wanted", t.Wanted.Split('|')[0]);
             if (t.Festivals.Count > 0) e.Fact("Festivals", string.Join(", ", t.Festivals.ConvertAll(f => f.Name).ToArray()));
+            if (t.Fairs != null && t.Fairs.Count > 0) e.Fact("Fairs", t.Fairs.Count + " voted, the latest kept on the town record");
+            if (!string.IsNullOrEmpty(t.Cleaners)) e.Fact("Street crew", "Two townspeople are sent when a body is left in the streets");
             NpcJournalData.Link("town", t.Region + "|" + t.Town, e.Id);
             TownSim town = t;
             e.More = x => FillCouncil(x, town);

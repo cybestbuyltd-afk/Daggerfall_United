@@ -18,7 +18,7 @@ namespace NpcMinds
             l.Thefts++;
             TownSim ts = NpcSimStore.Town(t.Region, t.Town);
             NpcSimStore.Remember(ts, "crime", text, caught ? thief.Name : "");
-            NpcTraits.Shape(victim, "caution", 3, "lock the door and watch my purse");
+            NpcTraits.Wronged(victim, 3, "lock the door and watch my purse");
             NpcTraits.Shape(victim, "generosity", -1, null);
             if (caught)
                 NpcTraits.Shape(thief, "caution", 4, "the watch has sharp eyes");

@@ -42,6 +42,7 @@ namespace NpcMinds
             p.GoalProgress = Mathf.Clamp(p.GoalProgress + help, 0, NpcDailyCap.GoalTalkCeiling);
             p.Disposition = Mathf.Clamp(p.Disposition + HelpOpinion, -100, 100);
             NpcProfileStore.AddMemory(p, "The stranger helped me toward my dream: " + NpcWords.First(p.Goal) + ".");
+            NpcTreatment.Note(p, NpcTreatment.Helped, 8, "helped you toward your dream");
             NpcFeelings.Feel(p, 15, 0, 0, 0, 0, "the stranger helped me with my dream");
             if (p.GoalProgress >= 100)
                 Achieve(p, NpcWorldStore.Town(p.Region, p.Town), true);
@@ -335,6 +336,11 @@ namespace NpcMinds
         }
 
         /// <summary>The holiday kept on this day in the region (Daggerfall's own calendar), or null.</summary>
+        public static string HolidayName(int day, string regionName)
+        {
+            return HolidayOn(day, regionName);
+        }
+
         static string HolidayOn(int day, string regionName)
         {
             try

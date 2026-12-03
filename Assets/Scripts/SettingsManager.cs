@@ -169,6 +169,9 @@ namespace DaggerfallWorkshop
         public int ShadowResolutionMode { get; set; }
         public int MainFilterMode { get; set; }
         public int QualityLevel { get; set; }
+        // 0 off, 1 sharpen at full resolution, 2-4 FidelityFX Super Resolution (quality, balanced, performance).
+        // Reason: NVIDIA DLSS 4.5 needs DirectX 12 and a newer Unity; this game is Unity 2019.4 on DirectX 11.
+        public int Upscaler { get; set; }
         public bool DungeonLightShadows { get; set; }
         public bool InteriorLightShadows { get; set; }
         public bool ExteriorLightShadows { get; set; }
@@ -351,6 +354,30 @@ namespace DaggerfallWorkshop
         public bool ExpandedTexturesDreamArt { get; set; }
         /// <summary>Load the built-in Real Grass (StreamingAssets/RealGrass); see BuiltInPacks.</summary>
         public bool RealGrass { get; set; }
+        /// <summary>Load the built-in Low Poly Trees (StreamingAssets/LowPolyTrees); see BuiltInPacks.</summary>
+        public bool LowPolyTrees { get; set; }
+        /// <summary>Load the built-in Simple 3D Trees HD (StreamingAssets/Simple3dTreesHD); see BuiltInPacks.</summary>
+        public bool Simple3dTreesHD { get; set; }
+        /// <summary>Load the built-in Taverns Redone (StreamingAssets/TavernsRedone); see BuiltInPacks.</summary>
+        public bool TavernsRedone { get; set; }
+        /// <summary>Load the built-in Handpainted Models (StreamingAssets/HandpaintedModels); see BuiltInPacks.</summary>
+        public bool HandpaintedModels { get; set; }
+        /// <summary>Also load the buildings part of Handpainted Models. Off by default: it hitches outdoors while DREAM is on.</summary>
+        public bool HandpaintedBuildings { get; set; }
+        /// <summary>Load the built-in Transparent Windows (StreamingAssets/TransparentWindows); see BuiltInPacks.</summary>
+        public bool TransparentWindows { get; set; }
+        /// <summary>Load the built-in Viewable Skill Progress (StreamingAssets/ViewableSkillProgress); see BuiltInPacks.</summary>
+        public bool ViewableSkillProgress { get; set; }
+        /// <summary>Load World of Daggerfall locations and Location Loader (StreamingAssets/WorldOfDaggerfall); see BuiltInPacks.</summary>
+        public bool WorldOfDaggerfall { get; set; }
+        /// <summary>Also load World of Daggerfall biomes. Needs Expanded Textures, which is turned on with it.</summary>
+        public bool WorldOfDaggerfallBiomes { get; set; }
+        /// <summary>Also load World of Daggerfall terrain (mountains, hills, rivers, dunes).</summary>
+        public bool WorldOfDaggerfallTerrain { get; set; }
+        /// <summary>Show the repainted townspeople (StreamingAssets/NewPeople) instead of the old pictures; see PeopleSprites.</summary>
+        public bool NewTownspeople { get; set; }
+        /// <summary>Give the pictures of walking townspeople a rounded body and a soft shadow on the ground; see ReliefSprite.</summary>
+        public bool RoundedPeople { get; set; }
         /// <summary>Run the built-in NPC Minds (AI conversation and the living town); see CoreMods.</summary>
         public bool NpcMindsEnabled { get; set; }
         /// <summary>Run the built-in NPC Voices (people speak out loud); see CoreMods.</summary>
@@ -447,6 +474,7 @@ namespace DaggerfallWorkshop
             MainFilterMode = GetInt(sectionVideo, "MainFilterMode", 0, 2);
             ShadowResolutionMode = GetInt(sectionVideo, "ShadowResolutionMode", 0, 3);
             QualityLevel = GetInt(sectionVideo, "QualityLevel", 0, 5);
+            Upscaler = GetInt(sectionVideo, "Upscaler", 0, 4);
             DungeonLightShadows = GetBool(sectionVideo, "DungeonLightShadows");
             InteriorLightShadows = GetBool(sectionVideo, "InteriorLightShadows");
             ExteriorLightShadows = GetBool(sectionVideo, "ExteriorLightShadows");
@@ -605,6 +633,21 @@ namespace DaggerfallWorkshop
             ExpandedTextures = GetBool(sectionEnhancements, "ExpandedTextures");
             ExpandedTexturesDreamArt = GetBool(sectionEnhancements, "ExpandedTexturesDreamArt");
             RealGrass = GetBool(sectionEnhancements, "RealGrass");
+            LowPolyTrees = GetBool(sectionEnhancements, "LowPolyTrees");
+            Simple3dTreesHD = GetBool(sectionEnhancements, "Simple3dTreesHD");
+            TavernsRedone = GetBool(sectionEnhancements, "TavernsRedone");
+            HandpaintedModels = GetBool(sectionEnhancements, "HandpaintedModels");
+            HandpaintedBuildings = GetBool(sectionEnhancements, "HandpaintedBuildings");
+            TransparentWindows = GetBool(sectionEnhancements, "TransparentWindows");
+            ViewableSkillProgress = GetBool(sectionEnhancements, "ViewableSkillProgress");
+            WorldOfDaggerfall = GetBool(sectionEnhancements, "WorldOfDaggerfall");
+            WorldOfDaggerfallBiomes = GetBool(sectionEnhancements, "WorldOfDaggerfallBiomes");
+            WorldOfDaggerfallTerrain = GetBool(sectionEnhancements, "WorldOfDaggerfallTerrain");
+            // Reason: the locations and the biomes refuse to start without Expanded Textures.
+            if (WorldOfDaggerfall && !ExpandedTextures)
+                ExpandedTextures = true;
+            NewTownspeople = GetBool(sectionEnhancements, "NewTownspeople");
+            RoundedPeople = GetBool(sectionEnhancements, "RoundedPeople");
             NpcMindsEnabled = GetBool(sectionEnhancements, "NpcMindsEnabled");
             NpcVoicesEnabled = GetBool(sectionEnhancements, "NpcVoicesEnabled");
             LiveSky = GetBool(sectionEnhancements, "LiveSky");
@@ -662,6 +705,7 @@ namespace DaggerfallWorkshop
             SetInt(sectionVideo, "MainFilterMode", MainFilterMode);
             SetInt(sectionVideo, "ShadowResolutionMode", ShadowResolutionMode);
             SetInt(sectionVideo, "QualityLevel", QualityLevel);
+            SetInt(sectionVideo, "Upscaler", Upscaler);
             SetBool(sectionVideo, "DungeonLightShadows", DungeonLightShadows);
             SetBool(sectionVideo, "InteriorLightShadows", InteriorLightShadows);
             SetBool(sectionVideo, "ExteriorLightShadows", ExteriorLightShadows);
@@ -815,6 +859,18 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "ExpandedTextures", ExpandedTextures);
             SetBool(sectionEnhancements, "ExpandedTexturesDreamArt", ExpandedTexturesDreamArt);
             SetBool(sectionEnhancements, "RealGrass", RealGrass);
+            SetBool(sectionEnhancements, "LowPolyTrees", LowPolyTrees);
+            SetBool(sectionEnhancements, "Simple3dTreesHD", Simple3dTreesHD);
+            SetBool(sectionEnhancements, "TavernsRedone", TavernsRedone);
+            SetBool(sectionEnhancements, "HandpaintedModels", HandpaintedModels);
+            SetBool(sectionEnhancements, "HandpaintedBuildings", HandpaintedBuildings);
+            SetBool(sectionEnhancements, "TransparentWindows", TransparentWindows);
+            SetBool(sectionEnhancements, "ViewableSkillProgress", ViewableSkillProgress);
+            SetBool(sectionEnhancements, "WorldOfDaggerfall", WorldOfDaggerfall);
+            SetBool(sectionEnhancements, "WorldOfDaggerfallBiomes", WorldOfDaggerfallBiomes);
+            SetBool(sectionEnhancements, "WorldOfDaggerfallTerrain", WorldOfDaggerfallTerrain);
+            SetBool(sectionEnhancements, "NewTownspeople", NewTownspeople);
+            SetBool(sectionEnhancements, "RoundedPeople", RoundedPeople);
             SetBool(sectionEnhancements, "NpcMindsEnabled", NpcMindsEnabled);
             SetBool(sectionEnhancements, "NpcVoicesEnabled", NpcVoicesEnabled);
             SetBool(sectionEnhancements, "LiveSky", LiveSky);

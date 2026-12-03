@@ -241,7 +241,8 @@ namespace NpcMinds
 
         public static void Icon(Rect r, JCat cat, Color tint)
         {
-            int i = (int)cat;
+            // Reason: Townsfolk has no picture of its own; the People icon is the one of a person.
+            int i = cat == JCat.Townsfolk ? (int)JCat.People : (int)cat;
             if (icons == null || i < 0 || i >= icons.Length)
                 return;
             Color old = GUI.color;

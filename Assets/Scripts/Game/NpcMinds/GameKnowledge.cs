@@ -12,12 +12,18 @@ namespace NpcMinds
 {
     public static class GameKnowledge
     {
+        /// <summary>The date, the hour and the season - what everybody knows, indoors or out.</summary>
+        public static string Clock()
+        {
+            DaggerfallDateTime now = DaggerfallUnity.Instance.WorldTime.Now;
+            return "Today is " + now.DateString() + ", " + now.MinTimeString() + " (" + (now.IsNight ? "night" : "day") + ", " + now.SeasonName + ").";
+        }
+
+        /// <summary>The moment as seen out of doors: the clock and the weather overhead.</summary>
         public static string Moment()
         {
             var sb = new StringBuilder();
-            DaggerfallDateTime now = DaggerfallUnity.Instance.WorldTime.Now;
-            sb.Append("Today is ").Append(now.DateString()).Append(", ").Append(now.MinTimeString())
-              .Append(" (").Append(now.IsNight ? "night" : "day").Append(", ").Append(now.SeasonName).Append(").");
+            sb.Append(Clock());
             WeatherManager weather = GameManager.Instance.WeatherManager;
             if (weather != null)
             {

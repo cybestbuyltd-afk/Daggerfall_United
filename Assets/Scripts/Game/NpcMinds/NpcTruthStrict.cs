@@ -28,6 +28,9 @@ namespace NpcMinds
             bool seen = NpcTruth.Seen.IsMatch(s);
             if (NpcTruth.NoSuchCreature.IsMatch(s) && (seen || inDungeon))
                 return Cut(p, "no such creature", s);
+            // Reason: "I hope", "if", "never" state no fact. Cutting them threw away a true caution.
+            if (NpcTruth.NotFact.IsMatch(s))
+                return true;
             MobileTypes type; string label; int count;
             if (NpcSightings.Creature(s, out type, out label, out count) && (seen || inDungeon) && !InRecord(p, Stem(LastWord(label))))
                 return Cut(p, "creature nobody saw", s);
@@ -124,7 +127,8 @@ namespace NpcMinds
                 // #endregion
                 return true;
             }
-            return p.Memories.Exists(m => !NpcTruth.IsToldMemory(m) && m.ToLowerInvariant().Contains(word));
+            // Reason: a quest giver naming the foe and the house of the game's own task they gave states a fact.
+            return NpcOfficeQuests.Backs(p, word) || p.Memories.Exists(m => !NpcTruth.IsToldMemory(m) && m.ToLowerInvariant().Contains(word));
         }
 
         /// <summary>The person's own life (memories, goal, secret, bio) or the town's record of them holds this trouble.</summary>

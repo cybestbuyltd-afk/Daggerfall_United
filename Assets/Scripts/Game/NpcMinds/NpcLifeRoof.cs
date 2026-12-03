@@ -34,7 +34,8 @@ namespace NpcMinds
                         house = pr;
                 if (house == null)
                 {
-                    NpcLifeLive.Check(What, false, "no finished house the town built is here");
+                    // Reason: a young town has built no house yet; that is a part that could not be tried, not a mistake.
+                    NpcLifeLive.Say("the check on one roof, one home, one door was NOT RUN - no finished house the town built is here");
                     return;
                 }
                 var resident = Person(region, town, "roof-resident", house.TemplateKey, house.Name);

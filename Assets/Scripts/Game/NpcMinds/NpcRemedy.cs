@@ -175,6 +175,7 @@ namespace NpcMinds
             pe.GoldPieces -= cost;
             p.Gold += cost;
             pe.Items.AddItem(potion);
+            NpcOwnWordKeep.Gave(p, potion.LongName + " potion salve remedy");
             NpcDailyCap.Spend("potion|" + p.Key, 1);
             NpcProfileStore.AddMemory(p, "I made the stranger a healing potion and gave it to them" + (owed ? " for the herbs they brought" + (cost > 0 ? " and " + cost + " gold." : ".") : cost > 0 ? " for " + cost + " gold." : "."));
             NpcProfileStore.AddChat(p, "Game note", p.Name + " really gave the stranger " + potion.LongName + ".");

@@ -12,29 +12,14 @@ namespace NpcMinds
 {
     public static class NpcHandover
     {
-        // Reason: players type casually and misspell ("here a big diamond for you", "did you recived it"), so a clear
-        // handover phrase is enough, and a looser giving word counts when the line also names a thing.
-        static readonly Regex Hands = new Regex(
-            @"\b(here'?s?\s+(is|are|it|a|an|the|my|your|some|you\s+go)|take\s+(it|this|these|them)|(a|my|as\s+a|your)\s+(gift|present)|gift(ed)?\s+(you|it|this|for)|i\s+(have\s+)?(brought|found|give|gave|hand(ed)?)\b|giving\s+you|hand(ing)?\s+(it|this|you|over))\b",
-            RegexOptions.IgnoreCase);
-        // Reason: "forget the herbs ... I will wait here" was taken as handing herbs over; "here" alone is a place.
-        static readonly Regex Giving = new Regex(@"((^|[.!?;:]\s*)here\b|\bhere(?:'s|\s+(?:is|are|you\s+go|it\s+is|they\s+are))\b|\b(take|gift\w*|present|give|gave|giving|brought|bring|hand\w*|accept|yours|for\s+you)\b)", RegexOptions.IgnoreCase);
-        static readonly Regex Thing = new Regex(
+        public static readonly Regex Thing = new Regex(
             @"\b(diamond|ruby|emerald|sapphire|amber|jade|pearl|gem|jewel\w*|ring|amulet|necklace|bracelet|torc|mark|cloak|robe|sword|dagger|axe|mace|bow|staff|shield|helm\w*|armou?r|cuirass|boots|gauntlets|potion|herb\w*|berr\w*|flower|root|book|letter|scroll|map|key|relic|artifact|artefact|treasure|trinket|ingredient|skull|bone|tooth|heart|claw|item|thing)s?\b",
             RegexOptions.IgnoreCase);
-        // Reason: "give me my mace back", "sell it to me", "I need to take it back" ask FOR an item - never a handover.
-        static readonly Regex AsksBack = new Regex(
-            @"\b(back|return|sell|buy|purchase|give\s+me|hand\s+me|pass\s+me|can\s+i\s+(have|get)|let\s+me\s+have|i\s+(want|need)\s+(it|my|the))\b", RegexOptions.IgnoreCase);
-        // Reason: "I can go and find one", "do you need me to get it" offer to fetch something later - nothing is handed over.
-        static readonly Regex WillFetch = new Regex(
-            @"\b(i\s+(can|could|will|shall|am\s+going\s+to)|i'?ll|let\s+me|(want|need|like)\s+me\s+to)\s+(go\s+(and\s+)?|come\s+and\s+)?(find|get|fetch|bring|buy|look|search|gather)\b", RegexOptions.IgnoreCase);
         // Reason: "you gave me the potion?", "did you make it for me" are about the NPC giving - the player hands nothing.
         public static readonly Regex NpcGives = new Regex(
             @"\b(you|she|he)\s+(gave|give|given|handed|hand|made|brewed|sold)\s+(me|it\s+to\s+me)\b|\b(did|have|has|will|would|can|could)\s+(you|she|he)\s+(give|gave|given|hand\w*|ma[dk]e|brew\w*|sell|sold)\b",
             RegexOptions.IgnoreCase);
-        static readonly Regex HereTake = new Regex(@"\b(here|take)\b", RegexOptions.IgnoreCase);
         static readonly Regex Thanks = new Regex(@"\b(thank|grateful|generous|generosity|appreciate|kindness|splendid find|what a (fine|remarkable|splendid|wonderful))\w*", RegexOptions.IgnoreCase);
-        static readonly Regex Money = new Regex(@"\b(\d+\s*)?(gold|coins?|septims?|drakes?)\b", RegexOptions.IgnoreCase);
         static readonly Regex AsksIfTaken = new Regex(
             @"\b(did|do|have)\s+you\s+(take|took|get|got|have|like|keep|re[cs]i?e?i?v\w*)\b|\bre[cs]i?e?i?v\w*\b|\b(got|have|has)\s+it\b", RegexOptions.IgnoreCase);
         static readonly Regex Received = new Regex(
@@ -62,6 +47,10 @@ namespace NpcMinds
             return p != null && appliedKey == p.Key;
         }
         static int turnWorth;
+        // Reason: set with each player line - true when the line is a plain handover phrase, not just a giving word near a thing.
+        static bool claimClear;
+        // Reason: set by Judge - the AI itself read this turn's line as a handover.
+        static string meantKey;
 
         /// <summary>Prompt line (and the real handover) for a line where the player hands something over. Empty if none.</summary>
         public static string Truth(NpcProfile p, string playerLine)
@@ -80,9 +69,7 @@ namespace NpcMinds
                 sessionItem = null;
             }
             // Reason: money is not an item in the pack; paying in gold is handled by the economy step, not here.
-            bool hands = (Hands.IsMatch(playerLine) || (Giving.IsMatch(playerLine) && Thing.IsMatch(playerLine))) &&
-                         !Money.IsMatch(playerLine) && !AsksBack.IsMatch(playerLine) && !WillFetch.IsMatch(playerLine) &&
-                         !NpcGives.IsMatch(playerLine) && !(playerLine.Trim().EndsWith("?") && !HereTake.IsMatch(playerLine));
+            bool hands = NpcHandoverWords.IsHandover(playerLine, out claimClear);
             bool asks = !hands && AsksIfTaken.IsMatch(playerLine);
             // #region agent log
             Dbg("H1", "truth entry", "{\"line\":" + Q(playerLine) + ",\"hands\":" + B(hands) + ",\"asks\":" + B(asks) + "}");
@@ -108,8 +95,10 @@ namespace NpcMinds
                 claimKey = p.Key;
             if (hands)
                 return "\n(The truth the game knows: " + (string.IsNullOrEmpty(named) ? "the stranger named nothing they carry" : "the stranger carries no " + named) +
-                       ". If they mean to hand you something now, NOTHING can change hands - you receive nothing. Then do not thank them, " +
-                       "do not pay or promise a reward, do not say you took it, leave meaning.gets_item empty; say so plainly in your own words. " +
+                       ". Judge their line yourself: if they only talk ABOUT giving or bringing (who was to bring it, what was promised, what comes later), " +
+                       "this note does not matter - leave meaning.player_offers_item empty and answer what they said. " +
+                       "If they do mean to hand you something now, write it in meaning.player_offers_item; NOTHING can change hands - you receive nothing. Then do not thank them, " +
+                       "do not pay or promise a reward, do not say you took it, leave meaning.player_hands_item empty; say so plainly in your own words. " +
                        "Words alone keep no promise. " + NpcBrain.GameTag + ")";
             // Reason: "nothing in this talk" next to real earlier gifts made the NPC deny herbs the player really brought.
             List<string> got = ReallyGot(p);
@@ -157,6 +146,13 @@ namespace NpcMinds
             return got;
         }
 
+        /// <summary>The thing the AI read the player as handing over this turn, or "".</summary>
+        static string Meant()
+        {
+            NpcMeaning m = NpcMeaning.Now;
+            return m.GetsItem.Length > 0 ? m.GetsItem : m.OffersItem;
+        }
+
         public static void Unstage()
         {
             stagedKey = null;
@@ -175,9 +171,9 @@ namespace NpcMinds
             Dbg("H12", "handover staged", "{\"npc\":" + Q(p.Name) + ",\"item\":" + Q(stagedName) + ",\"worth\":" + stagedWorth + "}");
             // #endregion
             return "\n(The truth the game knows: the stranger really carries " + stagedName + " (worth about " + stagedWorth +
-                   " gold), the thing they name. If they really hand it to you now, set meaning.gets_item to \"" + stagedName +
+                   " gold), the thing they name. If they really hand it to you now, set meaning.player_hands_item to \"" + stagedName +
                    "\" - the game then moves it into your hands and it is yours. If you reward it, pay it now: action \"gift\" with gift_gold " +
-                   "and meaning.gives_gold. Never name gold you do not give. " + NpcBrain.GameTag + ")";
+                   "and meaning.npc_hands_gold. Never name gold you do not give. " + NpcBrain.GameTag + ")";
         }
 
         /// <summary>
@@ -189,14 +185,24 @@ namespace NpcMinds
             NpcMeaning m = NpcMeaning.Now;
             bool fetched = NpcPlanFetch.HandledNow(p);
             string named = null;
-            var item = m.GetsItem.Length > 0 && !fetched ? Find(m.GetsItem, out named) : null;
+            string want = m.GetsItem.Length > 0 ? m.GetsItem : m.Refuses ? "" : m.OffersItem; // Reason: a thing offered and turned down stays with the player.
+            var item = want.Length > 0 && !fetched ? Find(want, out named) : null;
             // Reason: gold given is the economy step's, not a handover of an item.
-            bool offered = m.GetsItem.Length > 0 || (m.Player == NpcMeaning.Give && m.TakesGold == 0);
-            // Reason: "here are the herbs" with none in the pack was flagged before the reply; a judgment naming no item
-            // ("offer", gets_item "") must not wipe that flag, or the NPC's "these herbs will make a fine potion" stands.
-            bool claimed = claimKey == p.Key;
+            // Reason: whether a handover is MEANT is the AI's reading of the line (player_offers_item, a handed item, or
+            // "give"), not a guess from words - "you said you're gonna bring the herbs, not me" holds giving words and
+            // a thing and hands over nothing. What really moves is still decided by the pack (Find) alone.
+            // Reason: "give" on a turn in which the PERSON hands something over is their giving, not the player's.
+            bool offered = m.GetsItem.Length > 0 || m.OffersItem.Length > 0 ||
+                           (m.Player == NpcMeaning.Give && m.TakesGold == 0 && m.GivesItem.Length == 0 && m.GivesGold == 0);
+            // Reason: the word flag from before the reply stands only for a plain phrase ("here, take my herbs") that the
+            // AI did not read as plain talk - a judgment of chat or a question clears it.
+            bool talkOnly = m.Player == NpcMeaning.Chat || m.Player == NpcMeaning.Info || m.Player == NpcMeaning.AskWay || m.Player == NpcMeaning.FindPerson;
+            bool claimed = claimKey == p.Key && claimClear && !talkOnly;
+            meantKey = offered ? p.Key : null;
             handoverKey = offered || claimed ? p.Key : null;
-            claimKey = (offered || claimed) && item == null && !fetched ? p.Key : null;
+            // Reason: a carried thing the person turned down is no empty-handed claim.
+            bool keeps = item == null && m.Refuses && m.OffersItem.Length > 0 && FindCarried(m.OffersItem) != null;
+            claimKey = (offered || claimed) && item == null && !keeps && !fetched ? p.Key : null;
             // #region agent log
             Dbg("H47", "handover judged", "{\"npc\":" + Q(p.Name) + ",\"player\":" + Q(m.Player) + ",\"getsItem\":" + Q(m.GetsItem) +
                 ",\"found\":" + Q(item != null ? item.LongName : null) + ",\"staged\":" + Q(stagedName) + ",\"fetched\":" + B(fetched) + "}");
@@ -231,6 +237,7 @@ namespace NpcMinds
             turnItem = sessionItem = name;
             turnWorth = worth;
             NpcProfileStore.AddMemory(p, "The stranger really gave me " + name + ".");
+            NpcTreatment.Note(p, NpcTreatment.Gift, Mathf.Min(18, 4 + worth / 10), "gave you " + name);
             NpcLongMemory.KeptByDeed(p, name);
             NpcNotes.Add("Handed over", p.Name, "You gave " + name + " to " + p.Name + ".");
             // #region agent log
@@ -331,7 +338,7 @@ namespace NpcMinds
             appliedKey = handoverKey == p.Key ? p.Key : null;
             handoverKey = null;
             string note = gave ? "(You hand " + turnItem + " to " + p.Name + ".)" :
-                          judged && claimKey == p.Key && NpcMeaning.Now.GetsItem.Length > 0 ? "(Nothing changed hands - you carry no " + NpcMeaning.Now.GetsItem + " to give.)" : "";
+                          judged && claimKey == p.Key && Meant().Length > 0 ? "(Nothing changed hands - you carry no " + Meant() + " to give.)" : "";
             // #region agent log
             Dbg("H2", "reply fields", "{\"npc\":" + Q(p.Name) + ",\"gave\":" + B(gave) + ",\"memory\":" + Q(r.Memory) + ",\"promiseDone\":" + Q(r.PromiseDone) +
                 ",\"kept\":" + B(r.PromiseKept) + ",\"action\":" + Q(r.Action) + ",\"giftGold\":" + r.GiftGold + ",\"goalHelp\":" + r.GoalHelp +
@@ -357,13 +364,19 @@ namespace NpcMinds
                     bool denies = Regex.IsMatch(r.Say, @"\b(not|never|didn'?t|did\s+not|no)\s+(\w+\s+){0,3}(receiv\w*|gift|sword|anything|nothing|hands?)\b|\bnothing\s+in\s+my\s+hands?\b|\bjust\s+words\b", RegexOptions.IgnoreCase);
                     // Reason: a known empty-handed claim is corrected whatever words the NPC accepts it with
                     // ("good, I'll prepare it straight away" has no thanks or receipt words).
-                    if (!denies && (claimKey == p.Key || Received.IsMatch(r.Say) || Thanks.IsMatch(r.Say)))
+                    // Reason: only a plain "here, take my ..." with nothing in the pack is answered by the game itself. A line that
+                    // merely holds a giving word and a thing ("you said you would bring the herbs") is corrected only when
+                    // the person really speaks as if they had received something.
+                    // Reason: with an AI judgment the game answers itself only when the AI too read the line as a handover;
+                    // without one (AI off, field missing) the plain phrase is the fallback.
+                    bool plainClaim = claimKey == p.Key && (judged ? meantKey == p.Key : claimClear);
+                    if (!denies && (plainClaim || Received.IsMatch(r.Say) || Thanks.IsMatch(r.Say)))
                     {
                         note = "(Nothing changed hands - you gave " + p.Name + " nothing. To hand over an item, say: \"here, take my <item name>\", or pick \"Give or sell an item...\".)";
                         NpcProfileStore.AddMemory(p, "The stranger claimed to give me something, but I got nothing at all.");
                         // Reason: her accepting words went into the talk history, so the next reply half-believed the lie
                         // ("I never received anything... I thank you for the herbs you brought"). She says what she sees instead.
-                        if (claimKey == p.Key)
+                        if (plainClaim)
                         {
                             r.Say = EmptyHands[Mathf.Abs(p.Key.GetHashCode()) % EmptyHands.Length];
                             p.Disposition = Mathf.Max(-100, p.Disposition - 2);
@@ -436,7 +449,7 @@ namespace NpcMinds
 
         public static void Reset()
         {
-            turnKey = turnItem = sessionKey = sessionItem = claimKey = handoverKey = appliedKey = stagedKey = stagedName = null;
+            turnKey = turnItem = sessionKey = sessionItem = claimKey = handoverKey = appliedKey = stagedKey = stagedName = meantKey = null;
             stagedItem = null;
         }
 

@@ -121,6 +121,12 @@ namespace NpcMinds
             return GoodsByJob.TryGetValue(job ?? "", out k) ? k : "";
         }
 
+        /// <summary>"You make and sell X. " for a trade that has goods of its own, "" for one that has none (a guild member, a guard).</summary>
+        public static string MakesLine(NpcProfile p)
+        {
+            return string.IsNullOrEmpty(JobKinds(p.Occupation)) ? "" : "You make and sell " + SocietySim.GoodsWord(p) + ". ";
+        }
+
         /// <summary>First goods kind on hand, or empty.</summary>
         public static string FirstKind(NpcProfile p)
         {

@@ -104,7 +104,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         HorizontalSlider interactionModeIcon;
         Checkbox showQuestJournalClocksAsCountdown;
         Checkbox inventoryInfoPanel;
-        Checkbox enhancedItemLists;
+        Checkbox enhancedItemLists;  
         Checkbox enableModernConversationStyleInTalkWindow;
         HorizontalSlider iconsPositioningScheme;
         HorizontalSlider helmAndShieldMaterialDisplay;
@@ -140,6 +140,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox fullscreen;
         Checkbox runInBackground;
         HorizontalSlider qualityLevel;
+        HorizontalSlider upscaler;
         HorizontalSlider mainFilterMode;
         HorizontalSlider guiFilterMode;
         HorizontalSlider videoFilterMode;
@@ -299,6 +300,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         /// </summary>
         private void CloseButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
+            // Reason: Configure opens the VR list in this same window; Back returns to Virtual Reality instead of leaving
+            if (shell.Current != null && shell.Current.Group == groupVr && vrListPage != null)
+            {
+                shell.Show(vrListPage);
+                return;
+            }
             SaveSettings();
             UnityEngine.Object.Destroy(gameObject);
             DaggerfallUI.UIManager.PopWindow();
@@ -326,7 +333,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             applyScreenChanges = true;
         }
 
-        private void MusicVolume_OnScroll()
+         private void MusicVolume_OnScroll()
         {
             DaggerfallUnity.Settings.MusicVolume = musicVolume.GetValue() / 100f;
         }
@@ -336,7 +343,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             DaggerfallUnity.Settings.SoundVolume = soundVolume.GetValue() / 100f;
             if (!dfAudioSource)
                 return;
-            dfAudioSource.AudioSource.volume = 1.0f * DaggerfallUnity.Settings.SoundVolume;
+                dfAudioSource.AudioSource.volume = 1.0f * DaggerfallUnity.Settings.SoundVolume;
             // Reason: a sample at the new volume, but not one per step while the number is held down
             if (Time.realtimeSinceStartup >= nextVolumeSound)
             {

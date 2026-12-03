@@ -43,6 +43,7 @@ namespace NpcMinds
             NpcLooks.Hook();
             NpcSiteLabels.Hook();
             NpcEmptyHomeDoor.Hook();
+            NpcFighterTalk.Hook();
             DaggerfallWorkshop.Game.Serialization.SaveLoadManager.OnStartLoad += saveData =>
             {
                 ResetSession();
@@ -100,6 +101,7 @@ namespace NpcMinds
             NpcPlanErrand.Clear();
             NpcWaypoint.Clear();
             NpcPlanner.Reset();
+            NpcPlayerTask.Reset();
             NpcSurroundings.Reset();
             NpcRescue.Clear();
             NpcStreetViolence.Reset();
@@ -113,7 +115,7 @@ namespace NpcMinds
             NpcSightings.Reset();
             NpcLeads.Reset();
             NpcCaptives.Reset();
-            NpcHandover.Reset();
+            NpcHandover.Reset(); NpcSelfCorrect.Reset();
             NpcShop.Reset();
             NpcPlanFetch.Reset();
             NpcPlanOffer.Reset();
@@ -160,15 +162,27 @@ namespace NpcMinds
                 journalRegistered = inGame ? 2 : 1;
                 NpcJournalWindow.Register();
             }
-            if (GameManager.Instance.PlayerEntity == null || !inGame)
+            if (GameManager.Instance.PlayerEntity == null)
                 return;
             // Reason: while a save loads, the clock and place are still the old ones; acting now would end outings and dates.
             if (DaggerfallWorkshop.Game.Serialization.SaveLoadManager.Instance != null &&
                 DaggerfallWorkshop.Game.Serialization.SaveLoadManager.Instance.LoadInProgress)
                 return;
+            // Reason: J is read before the day's work, and while the HUD is up even if the state machine is still on UI.
+            // A slow tick used to swallow the key, and a stuck window hid the journal after a talk.
+            var topNow = DaggerfallUI.UIManager.TopWindow;
+            if ((topNow == null || topNow is DaggerfallHUD) && Input.GetKeyDown(NpcMindsConfig.ParseKey(s.JournalKey, KeyCode.J)))
+            {
+                NpcTownJournal.Open();
+                return;
+            }
+            if (!inGame)
+                return;
             // #region agent log
             NpcTestWarp.Tick();
             // #endregion
+            NpcReward.CheckOnce();
+            NpcPlayerTask.CatchUp();
             if (cleanRequested)
             {
                 cleanRequested = false;
@@ -230,8 +244,6 @@ namespace NpcMinds
                 OpenTalkWithFaced(s.TalkKey);
             else if (NpcListen.KeyDown)
                 OpenTalkWithFaced(NpcModSettings.VoiceKey.ToString());
-            else if (Input.GetKeyDown(NpcMindsConfig.ParseKey(s.JournalKey, KeyCode.J)))
-                NpcTownJournal.Open();
         }
 
         static System.Action[] ticks;

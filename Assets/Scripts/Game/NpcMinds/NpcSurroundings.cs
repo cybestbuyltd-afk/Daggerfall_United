@@ -131,6 +131,8 @@ namespace NpcMinds
             List<Foe> foes = Scan(out allies);
             sb.Append("WHAT YOU SEE AROUND YOU RIGHT NOW (real - you stand next to the player and see it too):\n");
             sb.Append("- ").Append(Place(gm)).Append('\n');
+            // Reason: the room's real things and the real way out, so a description of the place is never made up.
+            NpcPerception.Describe(sb, p);
 
             bool attacked = false;
             for (int i = 0; i < foes.Count && i < MaxFoesShown; i++)
@@ -171,6 +173,8 @@ namespace NpcMinds
             if (attacked)
                 sb.Append("This is happening in front of you: never say you see nothing or ask who. React at once and briefly, as fits who you are. ")
                   .Append("See the action options for helping.\n");
+            // Reason: what is seen now is kept apart from what is remembered, heard, or not known at all.
+            NpcPerception.Rules(sb, p);
         }
 
         /// <summary>
@@ -248,6 +252,7 @@ namespace NpcMinds
         static void Room(StringBuilder sb, NpcProfile p, Vector3 at)
         {
             var names = new List<string>();
+            var unseen = new List<string>();
             int others = 0;
             foreach (StaticNPC n in DaggerfallWorkshop.ActiveGameObjectDatabase.GetActiveStaticNPCs())
             {
@@ -256,13 +261,23 @@ namespace NpcMinds
                 string name = NpcBody.NameOf(n);
                 if (string.IsNullOrEmpty(name) || name == p.Name)
                     continue;
-                if (names.Count < 6 && !names.Contains(name))
+                // Reason: somebody on another floor or behind a wall is in the building, not in the room.
+                if (!NpcPerception.InSight(n.transform.position))
+                {
+                    if (unseen.Count < 6 && !unseen.Contains(name))
+                        unseen.Add(name);
+                }
+                else if (names.Count < 6 && !names.Contains(name))
                     names.Add(name);
                 else
                     others++;
             }
             if (names.Count > 0)
                 sb.Append("- Also here in the room: ").Append(string.Join(", ", names.ToArray())).Append(others > 0 ? " and " + others + " more" : "").Append(".\n");
+            bool lives;
+            if (unseen.Count > 0 && NpcPerception.Belongs(p, GameManager.Instance.PlayerEnterExit.BuildingDiscoveryData.buildingKey, out lives))
+                sb.Append("- Elsewhere in this building, not in sight from here (you know they are in because you belong here): ")
+                  .Append(string.Join(", ", unseen.ToArray())).Append(".\n");
         }
 
         // Reason: "I don't know whose house this is" while HomeOf named the owner - cut for every residence, every town.
@@ -346,7 +361,7 @@ namespace NpcMinds
         }
 
         /// <summary>Where it stands as seen from the player: in front, behind, left or right.</summary>
-        static string Side(Transform player, Vector3 pos)
+        internal static string Side(Transform player, Vector3 pos)
         {
             Vector3 to = pos - player.position;
             Vector3 fwd = player.forward;

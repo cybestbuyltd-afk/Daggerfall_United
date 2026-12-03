@@ -44,7 +44,7 @@ namespace NpcMinds
         /// <summary>
         /// Sends one chat completion. messages: list of {role, content}. Runs as a coroutine on the mod object.
         /// </summary>
-        public static System.Collections.IEnumerator Send(List<string[]> messages, Action<string> onReply, Action<string> onError, bool background = false)
+        public static System.Collections.IEnumerator Send(List<string[]> messages, Action<string> onReply, Action<string> onError, bool background = false, Action<string> onPartial = null)
         {
             NpcMindsSettings s = NpcMindsConfig.Settings;
             int epoch = Epoch;
@@ -54,14 +54,18 @@ namespace NpcMinds
                     yield return null;
             if (epoch != Epoch)
                 yield break;
-            string body = BuildBody(s, NpcRealWorld.WithWorld(messages));
             string key = NpcMindsConfig.ApiKey;
+            bool wantStream = onPartial != null;
 
             for (int attempt = 0; ; attempt++)
             {
+                // Reason: a server that rejects streaming is asked once more the ordinary way
+                bool stream = wantStream && attempt == 0;
+                string body = BuildBody(s, NpcRealWorld.WithWorld(messages), stream);
                 var req = new UnityEngine.Networking.UnityWebRequest(NpcMindsConfig.Endpoint(), "POST");
                 req.uploadHandler = new UnityEngine.Networking.UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
-                req.downloadHandler = new UnityEngine.Networking.DownloadHandlerBuffer();
+                StreamBody incoming = stream ? new StreamBody() : null;
+                req.downloadHandler = incoming != null ? (UnityEngine.Networking.DownloadHandler)incoming : new UnityEngine.Networking.DownloadHandlerBuffer();
                 req.timeout = Mathf.Clamp(s.TimeoutSeconds, 5, 120);
                 req.SetRequestHeader("Content-Type", "application/json");
                 if (!string.IsNullOrEmpty(key))
@@ -73,9 +77,18 @@ namespace NpcMinds
                     req.SetRequestHeader("X-Title", "Daggerfall Unity - NPC Minds");
                 }
 
-                yield return req.SendWebRequest();
+                UnityEngine.Networking.UnityWebRequestAsyncOperation op = req.SendWebRequest();
+                int seen = 0;
+                while (!op.isDone)
+                {
+                    if (incoming != null && epoch == Epoch)
+                        seen = ReportPartial(incoming.Raw(), seen, onPartial, false);
+                    yield return null;
+                }
 
-                string text = req.downloadHandler != null ? req.downloadHandler.text : "";
+                string text = incoming != null ? incoming.Raw() : (req.downloadHandler != null ? req.downloadHandler.text : "");
+                if (incoming != null && epoch == Epoch)
+                    ReportPartial(text, seen, onPartial, true);
                 long code = req.responseCode;
                 bool netError = req.isNetworkError;
                 string netMessage = req.error;
@@ -91,16 +104,20 @@ namespace NpcMinds
                 }
 
                 // Reason: one retry with a short back-off rides out a rate limit or a hiccup on the provider's side.
-                if (attempt == 0 && !netError && (code == 429 || code >= 500))
+                if (attempt == 0 && !netError && (code == 400 && stream || code == 429 || code >= 500))
                 {
                     // #region agent log
                     NpcHandover.Dbg("H12", "retry after HTTP error", "{\"code\":" + code + "}");
                     // #endregion
-                    float until = Time.realtimeSinceStartup + 2.5f;
-                    while (Time.realtimeSinceStartup < until && epoch == Epoch)
-                        yield return null;
-                    if (epoch != Epoch)
-                        yield break;
+                    // Reason: a rejected stream is asked again at once; a rate limit still waits
+                    if (code != 400)
+                    {
+                        float until = Time.realtimeSinceStartup + 2.5f;
+                        while (Time.realtimeSinceStartup < until && epoch == Epoch)
+                            yield return null;
+                        if (epoch != Epoch)
+                            yield break;
+                    }
                     continue;
                 }
 
@@ -115,7 +132,9 @@ namespace NpcMinds
                     yield break;
                 }
 
-                string content = ExtractContent(text);
+                string content = incoming != null ? StreamedContent(text, true) : null;
+                if (string.IsNullOrEmpty(content))
+                    content = ExtractContent(text);
                 if (string.IsNullOrEmpty(content))
                     onError("Empty reply from model.");
                 else
@@ -124,12 +143,85 @@ namespace NpcMinds
             }
         }
 
-        static string BuildBody(NpcMindsSettings s, List<string[]> messages)
+        static int ReportPartial(string raw, int seen, Action<string> onPartial, bool finish)
+        {
+            string content = StreamedContent(raw, finish);
+            if (content == null || content.Length <= seen || onPartial == null)
+                return seen;
+            try { onPartial(content); }
+            catch (Exception ex) { Debug.LogWarning("NPC Minds stream: " + ex.Message); }
+            return content.Length;
+        }
+
+        /// <summary>Words so far from an OpenAI-style event stream, or null when the body is an ordinary JSON reply.</summary>
+        static string StreamedContent(string raw, bool finish)
+        {
+            if (string.IsNullOrEmpty(raw) || raw[0] == '{')
+                return null;
+            var sb = new StringBuilder();
+            int i = 0;
+            bool any = false;
+            while (i < raw.Length)
+            {
+                int nl = raw.IndexOf('\n', i);
+                string line;
+                if (nl < 0)
+                {
+                    if (!finish)
+                        break;
+                    line = raw.Substring(i);
+                    i = raw.Length;
+                }
+                else
+                {
+                    line = raw.Substring(i, nl - i);
+                    i = nl + 1;
+                }
+                line = line.Trim();
+                if (!line.StartsWith("data:"))
+                    continue;
+                string data = line.Substring(5).Trim();
+                if (data.Length == 0 || data == "[DONE]")
+                    continue;
+                string bit = DeltaContent(data);
+                if (bit == null)
+                    continue;
+                any = true;
+                sb.Append(bit);
+            }
+            return any ? sb.ToString() : null;
+        }
+
+        static string DeltaContent(string json)
+        {
+            fsData data;
+            if (!fsJsonParser.Parse(json, out data).Succeeded || !data.IsDictionary)
+                return null;
+            fsData choices;
+            if (!data.AsDictionary.TryGetValue("choices", out choices) || !choices.IsList || choices.AsList.Count == 0)
+                return null;
+            fsData first = choices.AsList[0];
+            if (!first.IsDictionary)
+                return null;
+            fsData delta;
+            if (!first.AsDictionary.TryGetValue("delta", out delta) || !delta.IsDictionary)
+                first.AsDictionary.TryGetValue("message", out delta);
+            if (delta == null || !delta.IsDictionary)
+                return null;
+            fsData content;
+            if (!delta.AsDictionary.TryGetValue("content", out content) || !content.IsString)
+                return null;
+            return content.AsString;
+        }
+
+        static string BuildBody(NpcMindsSettings s, List<string[]> messages, bool stream)
         {
             var sb = new StringBuilder();
             sb.Append("{\"model\":").Append(Quote(s.Model));
             sb.Append(",\"temperature\":").Append(Mathf.Clamp(s.Temperature, 0f, 2f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
             sb.Append(",\"max_tokens\":").Append(Mathf.Clamp(s.MaxTokens, 64, 2000));
+            if (stream)
+                sb.Append(",\"stream\":true");
             sb.Append(",\"messages\":[");
             for (int i = 0; i < messages.Count; i++)
             {
@@ -212,6 +304,34 @@ namespace NpcMinds
             }
             sb.Append('"');
             return sb.ToString();
+        }
+
+        /// <summary>Collects a streaming reply as it arrives, so the first sentence can be spoken before the rest.</summary>
+        class StreamBody : UnityEngine.Networking.DownloadHandlerScript
+        {
+            readonly StringBuilder raw = new StringBuilder();
+            readonly Decoder decoder = Encoding.UTF8.GetDecoder();
+
+            public StreamBody() : base(new byte[8192])
+            {
+            }
+
+            public string Raw()
+            {
+                lock (raw)
+                    return raw.ToString();
+            }
+
+            protected override bool ReceiveData(byte[] data, int dataLength)
+            {
+                if (data == null || dataLength <= 0)
+                    return true;
+                char[] chars = new char[Encoding.UTF8.GetMaxCharCount(dataLength)];
+                int n = decoder.GetChars(data, 0, dataLength, chars, 0);
+                lock (raw)
+                    raw.Append(chars, 0, n);
+                return true;
+            }
         }
     }
 }

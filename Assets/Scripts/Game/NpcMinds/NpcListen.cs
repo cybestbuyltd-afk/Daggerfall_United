@@ -311,6 +311,8 @@ namespace NpcMinds
             if (TalkChatPanel.Locked || NpcSession.Current == null)
                 return;
             line = char.ToUpper(line[0]) + line.Substring(1);
+            // Reason: the loudness was measured when the recording stopped; it belongs to these words.
+            NpcVoiceTone.Bind(line);
             if (NpcBrain.Busy)
             {
                 waitingLine = line;

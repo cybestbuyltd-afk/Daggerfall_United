@@ -237,8 +237,11 @@ namespace NpcMinds
                 List<string> outNow = NpcChildPlay.Out();
                 bool g, b;
                 string gs = Standing(girl, out g), bs = Standing(boy, out b);
-                Check("children at play really stand in the street by their door", g && b && outNow.Contains(girl.Key) && outNow.Contains(boy.Key),
-                      gs + "; " + bs);
+                bool stand = g && b && outNow.Contains(girl.Key) && outNow.Contains(boy.Key);
+                // Reason: this check failed now and then with nothing to go on; a failed line names every condition.
+                Check("children at play really stand in the street by their door", stand,
+                      gs + "; " + bs + (stand ? "" : "; house " + homeKey + "; " + girl.Name + ": " + NpcChildPlay.Why(girl) +
+                                                     "; " + boy.Name + ": " + NpcChildPlay.Why(boy)));
                 Check("a baby is never shown", !outNow.Contains(baby.Key) && BodyOf(baby) == null && NpcLifeStage.IsBaby(baby),
                       baby.Name + " (" + baby.Age + "): stage=" + NpcLifeStage.Name(baby) + ", out=" + outNow.Contains(baby.Key) +
                       ", a body stands=" + (BodyOf(baby) != null));

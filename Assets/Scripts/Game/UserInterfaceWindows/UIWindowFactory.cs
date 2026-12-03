@@ -119,7 +119,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         /// <param name="windowClassType">The c# class Type of the implementation class to replace with</param>
         public static void RegisterCustomUIWindow(UIWindowType windowType, Type windowClassType)
         {
-            DaggerfallUnity.LogMessage("RegisterCustomUIWindow: " + windowType, true);
+            DaggerfallUnity.LogMessage("RegisterCustomUIWindow: " + windowType + " -> " + (windowClassType != null ? windowClassType.Name : "null"), true);
             uiWindowImplementations[windowType] = windowClassType;
             DaggerfallUI.Instance.ReinstantiatePersistentWindowInstances();
         }

@@ -1034,6 +1034,8 @@ namespace DaggerfallWorkshop.Game.Utility
             {
                 GameManager.Instance.RetroRenderer.UpdateSettings();
             }
+
+            GraphicsUpscale.Apply();
         }
 
         #endregion

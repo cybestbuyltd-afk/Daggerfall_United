@@ -146,8 +146,9 @@ namespace NpcMinds
                 NpcActions.PendingTrade = null;
                 if (open)
                 {
+                    NpcGreetVariety.Said(p, reply.Say);
                     VanillaAnswers.SetAnswer(tw, box, 0, string.IsNullOrEmpty(extra) ? reply.Say : reply.Say + "  " + extra);
-                    NpcVoice.Say(session, reply.Say);
+                    NpcVoice.SayReply(session, reply);
                     TalkWindowBridge.AfterReply(session, reply, null, false);
                 }
             });
@@ -156,8 +157,9 @@ namespace NpcMinds
         static string GreetLine(NpcProfile p, string reason)
         {
             string bond = string.IsNullOrEmpty(p.Bond) ? "" : " They are your " + p.Bond + "; greet them as such.";
+            // Reason: the rule against opening with the same story stands last, where the model heeds it most.
             string own = " Greet them from YOUR OWN opinion of them and what happened between you, not from rumour alone; " +
-                         "with an opinion above " + CivilOpinion + " you are at least civil.";
+                         "with an opinion above " + CivilOpinion + " you are at least civil." + NpcGreetVariety.Rule(p);
             if (!string.IsNullOrEmpty(reason))
                 return "(You walked up to the player yourself and started this conversation, because " + reason +
                        ". Open with it in your own words and character." + bond + ")";

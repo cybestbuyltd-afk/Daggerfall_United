@@ -111,7 +111,7 @@ namespace NpcMinds
                 if (!open)
                 {
                     NpcHud.Say(p.Name + ": " + NpcProfileStore.Clip(reply.Say, 160), 6f);
-                    NpcVoice.Say(session, reply.Say);
+                    NpcVoice.SayReply(session, reply);
                     return;
                 }
                 NpcActions.PendingTrade = null;
@@ -122,7 +122,7 @@ namespace NpcMinds
                 NpcActions.PendingTrade = null;
                 string answer = string.IsNullOrEmpty(extra) ? reply.Say : reply.Say + "  " + extra;
                 SetAnswer(tw, box, index, answer);
-                NpcVoice.Say(session, reply.Say);
+                NpcVoice.SayReply(session, reply);
                 TalkWindowBridge.AfterReply(session, reply, null, trade);
             });
         }

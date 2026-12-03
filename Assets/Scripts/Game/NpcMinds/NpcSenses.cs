@@ -70,6 +70,7 @@ namespace NpcMinds
                 s.LieCaught = true;
             p.Disposition = Mathf.Clamp(p.Disposition + LieOpinion, -100, 100);
             NpcProfileStore.AddMemory(p, "I caught the stranger in a lie.");
+            NpcTreatment.Note(p, NpcTreatment.Lied, -8, "lied to you and you caught it");
             NpcWorldStore.AddGossip(NpcWorldStore.Town(p.Region, p.Town), p.Name + " caught the stranger telling tall tales.", LieStanding);
         }
 

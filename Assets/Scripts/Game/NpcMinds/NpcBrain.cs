@@ -10,6 +10,8 @@ namespace NpcMinds
     public class NpcReply
     {
         public string Say = "";
+        /// <summary>The opening already given to the voice while this reply was still arriving. Empty if none.</summary>
+        public string AlreadySaid = "";
         public string Mood = "";
         public int DispositionChange;
         public string Memory = "";
@@ -40,11 +42,12 @@ namespace NpcMinds
         public int GoalHelp;
         public string ShowWay = "", Sight = "", Trip = "";
         public List<string[]> Claims = new List<string[]>();
+        public List<string> Replies;     // short lines the player might say next (the new talk screen offers them)
         public int MeetHour = -1;
         public ActivePlan Plan;
         public PlanIntent Intent;
         public NpcMeaning Meaning = NpcMeaning.None;
-        public string Reveal = "", Action = "none", QuestType = "", Rumor = "";
+        public string Reveal = "", Action = "none", QuestType = "", Rumor = "", Office = "";
         public QuestRequest Quest;
         public int GiftGold;
         public string Bio = "", Personality = "", Goal = "", Secret = "";
@@ -140,7 +143,7 @@ namespace NpcMinds
                 {
                     new[] { "system", NpcPrompt.Build(p, daysSince, justSaid.Length > 0 ? JustSaidLines : 0) },
                     new[] { "user", justSaid + BuildUserLine(kind, playerLine) + (kind == KindTalk ? NpcSkillCheck.Roll(p, playerLine) + NpcPlanTalk.Truth(p, playerLine) + NpcPeopleFinder.Truth(p, playerLine) + NpcPlanFetch.Truth(p, playerLine) + NpcRemedy.Truth(p, playerLine) + NpcPlanBring.Truth(p, playerLine) + NpcPastCheck.Truth(p, playerLine) + NpcPastCheck.GaveTruth(p, playerLine) + NpcCraft.Truth(p, playerLine) + NpcCraftGive.Truth(p, playerLine) + NpcHerbChoice.Truth(p, playerLine) + NpcPlanOffer.Truth(p, playerLine) + NpcPersuade.Truth(p, playerLine) + NpcHandover.Truth(p, playerLine) + NpcShop.Truth(p, playerLine) + NpcSkillTalk.Truth(p, playerLine) + NpcSkillAsk.Truth(p, playerLine) : "") +
-                        (kind == KindTalk || kind == KindVanilla ? NpcTownGuide.Truth(p, playerLine) : "") + NpcJobs.Truth(p) + NpcDateTruth.Truth(p, playerLine) + NpcPersonKin.Truth(p, playerLine) + NpcSelfImage.Truth(p, playerLine) },
+                        (kind == KindTalk || kind == KindVanilla ? NpcTownGuide.Truth(p, playerLine) : "") + NpcJobs.Truth(p) + (kind == KindTalk ? NpcOfficeTalk.Truth(p, playerLine) : "") + NpcDateTruth.Truth(p, playerLine) + NpcPersonKin.Truth(p, playerLine) + NpcSelfImage.Truth(p, playerLine) + NpcSelfKnow.Truth(p, playerLine) + (kind == KindTalk ? NpcSelfCorrect.Truth(p, playerLine) : "") + (kind == KindTalk ? NpcPerception.Truth(p, playerLine) + NpcStance.Truth(p, playerLine) : "") },
                 };
             }
             catch (Exception ex)
@@ -164,6 +167,9 @@ namespace NpcMinds
             };
             int retries = 0;
             List<string[]> sent = messages;
+            // Reason: the first sentence is spoken while the model is still writing the rest of the reply
+            string[] early = new string[1];
+            Action<string> partial = content => NpcEarlySpeech.Consider(p, content, early);
             Action<string> ok = null;
             ok = text =>
             {
@@ -182,16 +188,17 @@ namespace NpcMinds
                 {
                     retries++;
                     sent = NpcInCharacter.Remind(messages, p.Name);
-                    NpcMindsMod.Instance.StartCoroutine(LlmClient.Send(sent, ok, fail));
+                    NpcMindsMod.Instance.StartCoroutine(LlmClient.Send(sent, ok, fail, false, partial));
                     return;
                 }
                 Busy = false;
                 r.FromAi = true;
                 // Reason: T4.14 - model still said "stranger" / "I already spoke" despite prompt; hard-fix before speech.
                 NpcClever.Fix(p, kind, playerLine, r);
+                NpcEarlySpeech.Mark(r, early[0]);
                 done(r);
             };
-            NpcMindsMod.Instance.StartCoroutine(LlmClient.Send(messages, ok, fail));
+            NpcMindsMod.Instance.StartCoroutine(LlmClient.Send(messages, ok, fail, false, partial));
         }
 
         const int JustSaidLines = 4;
@@ -218,17 +225,24 @@ namespace NpcMinds
                 sb.Append(NpcProfileStore.Clip(NpcPrompt.DropStaleLook(p.Chat[i]), 300)).Append('\n');
             // Reason: the same question again ("Heard any rumors?" twice) got the same answer word for word.
             string matchLine = string.IsNullOrEmpty(playerLine) ? "" : playerLine.Trim();
+            // Reason: somebody who now refuses, asks why first or ends the talk owes no new detail and no account of themselves.
+            bool holds = kind == KindTalk && NpcStance.Withholds(p, playerLine);
             for (int i = from; i < p.Chat.Count && matchLine.Length > 0; i++)
-                if (p.Chat[i].Equals("Player: " + matchLine, StringComparison.OrdinalIgnoreCase))
+                if (p.Chat[i].Equals("Player: " + matchLine, StringComparison.OrdinalIgnoreCase) && !holds)
                 {
-                    // Reason: "tell me about you" twice must get a new life detail, not "I already spoke about that".
-                    sb.Append("They ask the same thing again - never repeat your last answer word for word; give a NEW true detail ")
-                      .Append("(news, work, family, town). Never say you already told them or already spoke about it.\n");
+                    // Reason: "give a NEW detail" made a repeated question into a sale and then a biography read aloud.
+                    bool about = System.Text.RegularExpressions.Regex.IsMatch(matchLine,
+                        @"\b(tell\s+me\s+about\s+(yourself|you\b|your\s+(life|story|past|work|trade|day))|who\s+are\s+you)\b",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    sb.Append(about
+                        ? "They ask about you again. Add one new true detail of your own life, in the first person. Never read a biography aloud.\n"
+                        : "They ask the same thing again. Add no new fact, no goods for sale, and do not recite your biography. Speak only from how this feels now.\n");
                     break;
                 }
-            if (kind == KindSelf || System.Text.RegularExpressions.Regex.IsMatch(playerLine ?? "",
-                    @"\b(tell\s+me\s+about\s+(your(self)?|you)|who\s+are\s+you)\b",
-                    System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            // Reason: "tell me about your neighbours" is not a question about the speaker ("your" alone used to match).
+            if (kind == KindSelf || (!holds && System.Text.RegularExpressions.Regex.IsMatch(playerLine ?? "",
+                    @"\b(tell\s+me\s+about\s+(yourself|you\b|your\s+(life|story|past|work|trade|day))|who\s+are\s+you)\b",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
                 sb.Append("They ask about YOU: answer with who you are, your work, and one concrete new detail. ")
                   .Append("Never brush them off with \"I already spoke about that\" or \"I already told you\".\n");
             if (System.Text.RegularExpressions.Regex.IsMatch(playerLine ?? "", @"\b(do\s+you\s+know\s+me|know\s+who\s+i\s+am|remember\s+me)\b",
@@ -270,7 +284,8 @@ namespace NpcMinds
                     string tone = string.IsNullOrEmpty(PlayerTone) ? "" : " (" + PlayerTone + ")";
                     // Reason: a short reminder next to the line itself works better than rules far up in a long prompt.
                     return "The player says" + tone + ": \"" + NpcProfileStore.Clip(playerLine, 400) + "\"\n" +
-                           "(Answer exactly this as yourself, in fresh words you have not used yet. If you agree to go or meet somewhere, set the action.)";
+                           NpcVoiceTone.Note(playerLine) + NpcVoiceTone.Manner() +
+                           "(Answer exactly this as yourself, in fresh words you have not used yet. Answer the tone as well as the words. If you agree to go or meet somewhere, set the action.)";
             }
         }
 
@@ -309,6 +324,7 @@ namespace NpcMinds
                             r.Claims.Add(new[] { Str(cd, "kind"), Str(cd, "who"), Str(cd, "what"), Str(cd, "where"), Str(cd, "when") });
                         }
                 r.Trip = Str(d, "trip");
+                r.Replies = NpcTalkReplies.Read(d);
                 r.MeetHour = d.ContainsKey("meet_hour") ? Mathf.Clamp(Int(d, "meet_hour"), -1, 23) : -1;
                 Dictionary<string, fsData> feel = Obj(d, "feelings");
                 if (feel != null)
@@ -350,7 +366,7 @@ namespace NpcMinds
                         After = Str(intent, "after"),
                     };
                 }
-                r.Action = Str(d, "action").ToLowerInvariant();
+                r.Action = Str(d, "action").ToLowerInvariant(); r.Office = Str(d, "office").ToLowerInvariant();
                 r.QuestType = Str(d, "quest_type").ToLowerInvariant();
                 r.Rumor = Str(d, "rumor");
                 r.GiftGold = Int(d, "gift_gold");

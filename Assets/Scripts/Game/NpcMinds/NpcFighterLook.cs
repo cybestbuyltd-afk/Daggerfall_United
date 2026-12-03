@@ -20,6 +20,9 @@ namespace NpcMinds
         {
             if (fighter == null || p == null || string.IsNullOrEmpty(p.Key))
                 return;
+            // Reason: a click hits this body, not the picture. The talk must know which person it is.
+            NpcFighterWho who = fighter.GetComponent<NpcFighterWho>() ?? fighter.AddComponent<NpcFighterWho>();
+            who.Key = p.Key;
             try
             {
                 MobileUnit unit = fighter.GetComponentInChildren<MobileUnit>(true);

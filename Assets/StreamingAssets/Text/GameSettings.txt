@@ -58,6 +58,43 @@ addonGrassInfo,                                     Ground cover by Uncanny_Vall
 addonGrassBlurb,                                    Grass and small plants on the ground outdoors. It changes with the climate and the season. Style density colours and distance are under Real Grass settings. Billboard grass turns to face the camera so it spins with the head in VR. The default uses the grass shader which stays still. A change made here counts for the game you start next.
 grassSettings,                                      Real Grass settings
 grassSettingsInfo,                                  Style density colours water plants and draw distance of the mod itself. A DREAM preset is included there.
+addonTrees,                                         Low Poly Trees
+addonTreesInfo,                                     Solid low poly trees by SquidKamer in place of the flat trees outdoors.
+addonTreesBlurb,                                    The flat trees of the wilderness are drawn as solid low poly trees. They use the tree pictures the game already has for each climate. A change made here counts for the game you start next.
+addonHdTrees,                                       Simple 3D Trees HD
+addonHdTreesInfo,                                   Solid 3D trees and rocks by Nickoladze in place of the flat sprites outdoors.
+addonHdTreesBlurb,                                  The wilderness trees and rocks are drawn as 3D models. Where Low Poly Trees also replaces a tree this pack is the one you see. A change made here counts for the game you start next.
+addonTaverns,                                       Taverns Redone
+addonTavernsInfo,                                   More furniture and decoration in taverns by Uncanny.
+addonTavernsBlurb,                                  49 of the 98 taverns are rebuilt inside. DREAM and the other packs still supply the pictures of the walls and the people. A change made here counts for the game you start next.
+addonModels,                                        Handpainted Models
+addonModelsInfo,                                    Painted models for furniture treasure and clutter by AlexanderSig.
+addonModelsBlurb,                                   Hundreds of the game's models and flats are drawn again by hand. DREAM still supplies the pictures these models do not replace. A change made here counts for the game you start next.
+modelBuildings,                                     City walls and guild halls
+modelBuildingsInfo,                                 Also redraws the outside of towns. Leave this off while DREAM is on. It can hitch while you are outdoors.
+addonWindows,                                       Transparent Windows
+addonWindowsInfo,                                   Clear glass in windows by Macadaynu.
+addonWindowsBlurb,                                  Windows are clear glass instead of solid art. Where Taverns Redone rebuilt a room the glass version of that room is used. A change made here counts for the game you start next.
+windowsSettings,                                    Glass settings
+windowsSettingsInfo,                                The colour and strength of the glass and the sound of rain and of a fire.
+addonWorld,                                       World of Daggerfall
+addonWorldInfo,                                   New places biomes and terrain across the Iliac Bay.
+addonWorldBlurb,                                  Docks towers shrines and rocks are added outdoors. Biomes give the land more climates. Terrain raises mountains hills rivers and dunes. Expanded Textures stays on because the places and biomes need it. DREAM still paints any picture it also replaces. The headset walks this same ground. Terrain is heavier in a headset: turn it off here if the wilderness stutters. A change made here counts for the game you start next.
+worldBiomes,                                      More biomes
+worldBiomesInfo,                                  Haunted woodland deep desert subtropical land and high mountains. Off: the original climates.
+worldTerrain,                                     Mountains and rivers
+worldTerrainInfo,                                 Generated mountains hills rivers canyons and dunes on the original map. Off: the flat original ground.
+addonSkillProgress,                                 Viewable Skill Progress
+addonSkillProgressInfo,                             Skill progress toward the next level on the character sheet by Kirk.O.
+addonSkillProgressBlurb,                            The character sheet shows how close each skill is to rising. Bars text and a notice when a skill is ready are under Configure. Turning this on or off counts for the game you start next.
+skillProgressSettings,                              Skill progress settings
+skillProgressSettingsInfo,                          Bars text colours and the notice when a skill is ready to rise.
+addonPeople,                                        New Townspeople
+addonPeopleInfo,                                    Repainted men women and children of the towns in place of the old pictures.
+addonPeopleBlurb,                                   On: the people of a town are drawn from the new high resolution pictures. Off: the old ones are back (the classic pictures or DREAM when DREAM is on). People who have no new picture yet keep the old one either way. A change counts for the people you meet from then on.
+peopleFiles,                                        Pictures
+peopleRounded,                                      Rounded bodies
+peopleRoundedInfo,                                  Walking townspeople get a rounded body and a soft shadow on the ground instead of a flat card. Works with the old and the new pictures.
 addonVirtualReality,                                Virtual Reality
 addonVirtualRealityInfo,                            Headset play with body and collisions. Applies on next launch. SteamVR is started only while this is on.
 addonVirtualRealityBlurb,                           Headset play through SteamVR. Off: the game runs on the monitor and SteamVR is left alone. Restart after toggling Enabled.
@@ -69,10 +106,16 @@ vrBodyCollision,                                    Body collision
 vrBodyCollisionInfo,                                The player cannot walk through trees or barrels or other flat sprites.
 vrRenderScale,                                      Render scale %
 vrRenderScaleInfo,                                  Headset resolution (50-200). Higher is sharper and heavier.
+vrAllSettings,                                      All VR settings
+vrAllSettingsInfo,                                  Every headset option from the pause menu. A change is saved at once.
 vrForcedOn,                                         VR (set by the shortcut)
 vrForcedOff,                                        Monitor (set by the shortcut)
 vrForcedInfo,                                       The game was started with -vrmode (or -vr / -novr). That decides this run only; the Enabled box is your saved choice for a start without such a switch.
 addonNpcMinds,                                      NPC Minds
+npcMindsTalkWindow,                                 Talk window
+npcMindsTalkWindowInfo,                             Classic is the stone window. New keeps the person in view and Topics opens every old option. The same choice is F10 then Talk window in game.
+npcMindsTalkClassic,                                Classic
+npcMindsTalkNew,                                    New
 addonNpcMindsInfo,                                  Talk freely with every person through an AI model. Towns live on between visits.
 addonNpcMindsBlurb,                                 AI talk and a living town. Built in: it only needs your AI key (OpenRouter or OpenAI).
 npcMindsKeyState,                                   AI key: {0}
@@ -259,6 +302,13 @@ runInBackground,                                    Run in background
 runInBackgroundInfo,                                Should the game keep running when it loses focus
 qualityLevel,                                       Quality Level
 qualityLevelInfo,                                   General graphic quality
+upscaler,                                           Upscaler
+upscalerInfo,                                       Sharpen keeps the full resolution and cleans the edges. FSR Quality Balanced and Performance draw the world smaller and rebuild it sharp so it runs lighter. NVIDIA DLSS 4.5 needs DirectX 12 and a newer Unity so this game cannot load it. FidelityFX Super Resolution is what runs here on any graphics card.
+upscalerOff,                                        Off
+upscalerSharpen,                                    Sharpen
+upscalerFsrQuality,                                 FSR Quality
+upscalerFsrBalanced,                                FSR Balanced
+upscalerFsrPerformance,                             FSR Performance
 mainFilterMode,                                     Main Filter
 mainFilterModeInfo,                                 Filter for game textures
 guiFilterMode,                                      GUI Filter

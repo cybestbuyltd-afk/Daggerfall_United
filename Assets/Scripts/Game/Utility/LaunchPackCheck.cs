@@ -78,6 +78,9 @@ namespace DaggerfallWorkshop.Game.Utility
             yield return new WaitForSecondsRealtime(8f);
 
             ReportPacks();
+            ReportTavern();
+            ReportModels();
+            ReportWindows();
             int[] custom = ReportEnemies();
             ReportGrass();
 
@@ -177,6 +180,91 @@ namespace DaggerfallWorkshop.Game.Utility
                 Debug.LogFormat("Pack check: {0,3} {1} | files {2}, used {3}, overridden {4}{5}",
                     mods[i].LoadPriority, mods[i].Title, names[i].Count, names[i].Count - hidden, hidden, who);
             }
+        }
+
+        // Reason: one tavern the pack names, read through the same call the game uses when it builds a block.
+        static void ReportTavern()
+        {
+            DaggerfallWorkshop.Utility.AssetInjection.BuildingReplacementData data;
+            bool found = DaggerfallWorkshop.Utility.AssetInjection.WorldDataReplacement.GetBuildingReplacementData("TVRNAM09.RMB", 361, 1, out data);
+            int outside = 0, inside = 0;
+            if (found && data.RmbSubRecord.Exterior.Block3dObjectRecords != null)
+                outside = data.RmbSubRecord.Exterior.Block3dObjectRecords.Length;
+            if (found && data.RmbSubRecord.Interior.Block3dObjectRecords != null)
+                inside = data.RmbSubRecord.Interior.Block3dObjectRecords.Length;
+            Debug.LogFormat("Pack check: tavern TVRNAM09.RMB-361-building1 {0}",
+                found ? "loaded type " + data.BuildingType + " quality " + data.Quality + " outside " + outside + " inside " + inside : "NOT FOUND");
+        }
+
+        // Reason: one model id the pack names, read through the same lookup the game uses when it draws a model.
+        static void ReportModels()
+        {
+            int packs = 0, named = 0;
+            string sample = "none";
+            bool loaded = false;
+            foreach (Mod mod in ModManager.Instance.GetAllMods(true))
+            {
+                if (!mod.IsBuiltIn || mod.AssetNames == null)
+                    continue;
+                if (!string.Equals(Path.GetFileName(mod.DirPath), BuiltInPacks.ModelsFolder, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                packs++;
+                foreach (string path in mod.AssetNames)
+                {
+                    string name = Path.GetFileNameWithoutExtension(path);
+                    if (name.Length < 4 || name.Length > 6)
+                        continue;
+                    bool digits = true;
+                    for (int i = 0; i < name.Length; i++)
+                        if (name[i] < '0' || name[i] > '9') { digits = false; break; }
+                    if (!digits)
+                        continue;
+                    named++;
+                    if (loaded)
+                        continue;
+                    GameObject go;
+                    if (ModManager.Instance.TryGetAsset(name, false, out go) && go != null)
+                    {
+                        loaded = true;
+                        sample = name;
+                    }
+                }
+            }
+            Debug.LogFormat("Pack check: handpainted packs {0}, model names {1}, first model {2}", packs, named, loaded ? sample + " loaded" : "NOT FOUND");
+        }
+
+        // Reason: the glass version of one rebuilt tavern, plus one texture from the pack, both through the game's own lookups.
+        static void ReportWindows()
+        {
+            DaggerfallWorkshop.Utility.AssetInjection.BuildingReplacementData data;
+            bool found = DaggerfallWorkshop.Utility.AssetInjection.WorldDataReplacement.GetBuildingReplacementData("TVRNAM09.RMB", 361, 0, out data);
+            int inside = 0;
+            if (found && data.RmbSubRecord.Interior.Block3dObjectRecords != null)
+                inside = data.RmbSubRecord.Interior.Block3dObjectRecords.Length;
+            int packs = 0, tried = 0;
+            string sample = "NOT FOUND";
+            foreach (Mod mod in ModManager.Instance.GetAllMods(true))
+            {
+                if (!mod.IsBuiltIn || mod.AssetNames == null)
+                    continue;
+                if (!string.Equals(Path.GetFileName(mod.DirPath), BuiltInPacks.WindowsFolder, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                packs++;
+                foreach (string path in mod.AssetNames)
+                {
+                    if (sample != "NOT FOUND" || tried > 40)
+                        break;
+                    string name = Path.GetFileNameWithoutExtension(path);
+                    if (name.Length < 3)
+                        continue;
+                    tried++;
+                    UnityEngine.Object asset;
+                    if (ModManager.Instance.TryGetAsset(name, false, out asset) && asset != null)
+                        sample = name + " loaded";
+                }
+            }
+            Debug.LogFormat("Pack check: windows packs {0}, asset {1}, tavern patch building0 {2}",
+                packs, sample, found ? "loaded inside " + inside : "NOT FOUND");
         }
 
         // The enemies the game knows; returns the ids of those that are not part of the classic game

@@ -62,6 +62,17 @@ namespace NpcMinds
         public static string Usual(NpcProfile p, int hour)
         {
             string job = p.Occupation ?? "";
+            // Reason: someone of a house with no shop, hall or employer works at home. They still sleep at night
+            // and still go out on a feast or fair day.
+            if (NpcTownCensus.KeepsHouse(p))
+            {
+                if (hour < 6 || hour >= 23)
+                    return Asleep;
+                if (hour >= 10 && hour < 22 && (NpcLife.HolidayLine().Length > 0 || NpcFestivals.Today(p.Region, p.Town) != null ||
+                                                NpcTownFair.Today(p.Region, p.Town) != null))
+                    return Festival;
+                return Home;
+            }
             if (job == "innkeeper" || job == "cook")
                 return hour >= 2 && hour < 9 ? Asleep : Tavern;
             // Reason: a guard who was "at work" every hour never slept - energy hit 0 and stayed there. The watch is
@@ -78,7 +89,8 @@ namespace NpcMinds
                 return hour < 20 ? Temple : Home;
             if (job == "child")
                 return hour < 20 ? Home : Asleep;
-            if ((NpcLife.HolidayLine().Length > 0 || NpcFestivals.Today(p.Region, p.Town) != null) && hour >= 10 && hour < 22)
+            if ((NpcLife.HolidayLine().Length > 0 || NpcFestivals.Today(p.Region, p.Town) != null ||
+                 NpcTownFair.Today(p.Region, p.Town) != null) && hour >= 10 && hour < 22)
                 return Festival;
             if (hour >= 8 && hour < 18)
                 return Work;

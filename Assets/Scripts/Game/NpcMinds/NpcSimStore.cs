@@ -175,6 +175,13 @@ namespace NpcMinds
             }
             if (l.Courage < 0)
                 NpcTraits.Seed(p, l);
+            // Reason: people of older saves have their traits but no trust yet.
+            if (l.Trust < 0)
+                NpcTraits.SeedTrust(p, l);
+            if (l.Treated == null)
+                l.Treated = new List<string>();
+            if (string.IsNullOrEmpty(l.Was))
+                NpcSelfKnow.Baseline(l);
             return l;
         }
 

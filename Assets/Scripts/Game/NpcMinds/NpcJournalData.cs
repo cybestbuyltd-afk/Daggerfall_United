@@ -58,6 +58,7 @@ namespace NpcMinds
             Try(all, NpcJournalEvents.AddEvents, "events");
             Try(all, NpcJournalDays.AddDays, "days");
             Try(all, NpcJournalEvents.AddHistory, "history");
+            Try(all, NpcJournalTownsfolk.Add, "townsfolk");
             // Reason: T7.08 - tag reported claims that clash with confirmed town records.
             try { NpcLegible.MarkDisputes(all); }
             catch (Exception ex) { Debug.LogWarning("NPC Minds journal (disputes): " + ex.Message); }
@@ -152,6 +153,9 @@ namespace NpcMinds
                 // Reason: a town's council is the way into its matters - it stands first under the town's heading.
                 rows.Sort((a, b) => a.Town != b.Town && town.Length == 0 ? string.CompareOrdinal(TownRank(a.Town), TownRank(b.Town))
                                   : IsCouncil(a) != IsCouncil(b) ? (IsCouncil(a) ? -1 : 1) : Newest(a, b));
+            else if (cat == JCat.Townsfolk)
+                // Reason: families are written in household order; newest-first would split them.
+                rows.Sort((a, b) => a.Seq.CompareTo(b.Seq));
             else
                 rows.Sort(Newest);
             return rows;
@@ -172,6 +176,8 @@ namespace NpcMinds
                 return filter == 0 || (filter == 1 ? e.Status == JStatus.Done : e.Status == JStatus.Failed || e.Status == JStatus.Cancelled);
             if (cat == JCat.Days)
                 return filter == 0 || (filter == 1 ? e.Open : e.Status == JStatus.Done);
+            if (cat == JCat.Townsfolk)
+                return filter == 0 || (filter == 1 ? e.Status == JStatus.Info : e.Status != JStatus.Info);
             // Reason: the search box on the Contents looks through everything, also what is over.
             return cat == JCat.Overview || filter == 2 || (filter == 0 ? e.Open : !e.Open);
         }

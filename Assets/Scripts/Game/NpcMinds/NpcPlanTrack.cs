@@ -194,7 +194,8 @@ namespace NpcMinds
             if (Event.current.type != EventType.Repaint)
                 return;
             GameManager gm = GameManager.Instance;
-            if (gm.StateManager.CurrentState != StateManager.StateTypes.Game || !NpcMindsConfig.Settings.AllowStories)
+            // Reason: after a talk the state can stay on UI while the HUD is the top window. The plan still belongs on screen.
+            if (!NpcMindsConfig.Settings.AllowStories)
                 return;
             var top = DaggerfallUI.UIManager.TopWindow;
             if (top != null && !(top is DaggerfallWorkshop.Game.UserInterfaceWindows.DaggerfallHUD))

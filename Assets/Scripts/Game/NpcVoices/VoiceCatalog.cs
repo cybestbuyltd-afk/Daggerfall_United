@@ -25,7 +25,7 @@ namespace NpcVoices
         {
             if (speakerCount <= 1)
                 return 0;
-            int hash = StableHash(string.IsNullOrEmpty(key) ? "someone" : key);
+            int hash = Hash(string.IsNullOrEmpty(key) ? "someone" : key);
             bool vctk = modelName != null && modelName.ToLowerInvariant().Contains("vctk");
             if (vctk && IsFemale(gender))
                 return VctkFemale[hash % VctkFemale.Length];
@@ -37,7 +37,7 @@ namespace NpcVoices
         /// <summary>Small per-person pitch shift (0.95 - 1.05) so two people sharing a speaker still differ.</summary>
         public static float Pitch(string key)
         {
-            int hash = StableHash((key ?? "") + "#pitch");
+            int hash = Hash((key ?? "") + "#pitch");
             return 0.95f + (hash % 11) * 0.01f;
         }
 
@@ -52,8 +52,10 @@ namespace NpcVoices
         }
 
         // Reason: string.GetHashCode differs between runtimes and runs, which would change voices between sessions
-        static int StableHash(string text)
+        public static int Hash(string text)
         {
+            if (text == null)
+                text = "";
             unchecked
             {
                 uint hash = 2166136261;

@@ -77,6 +77,7 @@ namespace NpcMinds
             p.Fear = Mathf.Min(100, p.Fear + 20);
             p.Anger = Mathf.Min(100, p.Anger + 25);
             NpcProfileStore.AddMemory(p, "The stranger made me pay " + gold + " gold to keep my secret.");
+            NpcTreatment.Note(p, NpcTreatment.Blackmail, -20, "made you pay " + gold + " gold to keep your secret");
             // Reason: squeezing someone too often pushes them to strike back - they tell the guards they are being blackmailed.
             if (p.HushPaid >= MaxHush)
             {
@@ -102,7 +103,7 @@ namespace NpcMinds
                 o.Disposition = Mathf.Clamp(o.Disposition + ExposeOpinion, -100, 100);
                 o.Sadness = Mathf.Min(100, o.Sadness + 40);
                 o.Anger = Mathf.Min(100, o.Anger + 40);
-                o.FeelingWhy = o.AngerWhy = "the stranger told the town my secret";
+                o.FeelingWhy = o.AngerWhy = o.SadWhy = "the stranger told the town my secret";
                 NpcProfileStore.AddMemory(o, "The stranger told everyone my secret. I will never forgive it.");
                 NpcProfileStore.AddMemory(listener, "The stranger told me " + o.Name + "'s secret: " + o.Secret);
                 TownState t = NpcWorldStore.Town(o.Region, o.Town);

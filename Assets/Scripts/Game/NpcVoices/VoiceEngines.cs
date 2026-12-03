@@ -8,7 +8,7 @@ namespace NpcVoices
 {
     public class VoiceEngines
     {
-        public const int PiperChoice = 0, KokoroChoice = 1, ChatterboxChoice = 2;
+        public const int PiperChoice = 0, KokoroChoice = 1, ChatterboxChoice = 2, OpenRouterChoice = 3;
         const int MaxStarts = 5;
 
         readonly PiperEngine piper = new PiperEngine();

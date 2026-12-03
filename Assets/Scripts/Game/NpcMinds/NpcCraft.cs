@@ -95,7 +95,10 @@ namespace NpcMinds
                 NpcHandover.Dbg("H47", "crafted judged", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"item\":" + NpcHandover.Q(name) + ",\"handsNow\":" + NpcHandover.B(handsNow) + "}");
             // #endregion
             if (theirs)
+            {
                 GameManager.Instance.PlayerEntity.Items.AddItem(item);
+                NpcOwnWordKeep.Gave(p, name);
+            }
             else
                 p.Goods.Insert(0, kind);
             UseUp(p, materials);

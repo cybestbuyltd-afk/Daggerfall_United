@@ -131,6 +131,13 @@ namespace NpcMinds
         /// <summary>Opens a buy list of this NPC's goods over the given window.</summary>
         public static void OpenTrade(IUserInterfaceManager ui, IUserInterfaceWindow previous, NpcProfile p)
         {
+            // Reason: from the new talk screen the goods are rows of that screen, not a list window over it.
+            NpcTalkScreen screen = ui.TopWindow as NpcTalkScreen;
+            if (screen != null)
+            {
+                screen.ShowGoods(p, "");
+                return;
+            }
             BuildOffers(p);
             bool shop = NpcShop.Keeps(p);
             if (offers.Count == 0 && !shop)
@@ -159,24 +166,12 @@ namespace NpcMinds
                 }
                 // Reason: a click or an arrow key only picks a row - buying always asks first.
                 var box = new DaggerfallMessageBox(ui, DaggerfallMessageBox.CommonMessageBoxButtons.YesNo,
-                    "Buy " + offers[index].LongName + " for " + PriceAt(p, index) + " gold?", previous);
+                    BuyQuestion(p, index), previous);
                 box.OnButtonClick += (sender, button) =>
                 {
                     sender.CloseWindow();
-                    if (button != DaggerfallMessageBox.MessageBoxButtons.Yes)
-                        return;
-                    int price;
-                    string name = Buy(p, index, out price);
-                    NpcProfileStore.MarkDirty();
-                    if (name != null)
-                    {
-                        // Reason: the NPC must know what was bought - the talk remembers it and the line shows at once.
-                        NpcProfileStore.AddChat(p, "Player", "I take the " + name + " for " + price + " gold.");
-                        TalkWindowBridge.Note(p, "(You buy the " + name + " for " + price + " gold.)");
-                        // #region agent log
-                        NpcHandover.Dbg("H13", "goods bought", "{\"item\":" + NpcHandover.Q(name) + ",\"price\":" + price + "}");
-                        // #endregion
-                    }
+                    if (button == DaggerfallMessageBox.MessageBoxButtons.Yes && !BuyOffer(p, index) && buyError != null)
+                        DaggerfallUI.MessageBox(buyError);
                 };
                 box.Show();
             };
@@ -184,6 +179,40 @@ namespace NpcMinds
             // Reason: the vanilla pick event fires only on a double-click; a single click must buy too.
             picker.ListBox.OnSelectItem += () => pick(picker.ListBox.SelectedIndex, null);
             ui.PushWindow(picker);
+        }
+
+        static string buyError;
+
+        /// <summary>Why the last purchase did not happen (no gold, gone from the shelf), or null.</summary>
+        public static string BuyError { get { return buyError; } }
+
+        /// <summary>The goods this person sells now, one line each ("name xN - 12g"). True when they keep a shop.</summary>
+        public static bool OfferLabels(NpcProfile p, List<string> labels)
+        {
+            BuildOffers(p);
+            for (int i = 0; i < offers.Count; i++)
+                labels.Add(NpcProfileStore.Clip(offers[i].LongName, 34) + (offers[i].stackCount > 1 ? " x" + offers[i].stackCount : "") + " - " + PriceAt(p, i) + "g");
+            return NpcShop.Keeps(p);
+        }
+
+        public static string BuyQuestion(NpcProfile p, int index)
+        {
+            return index < 0 || index >= offers.Count ? "" : "Buy " + offers[index].LongName + " for " + PriceAt(p, index) + " gold?";
+        }
+
+        /// <summary>The player buys the offer at this place in the list; the person remembers it and the talk shows it.</summary>
+        public static bool BuyOffer(NpcProfile p, int index)
+        {
+            buyError = null;
+            int price;
+            string name = Buy(p, index, out price);
+            NpcProfileStore.MarkDirty();
+            if (name == null)
+                return false;
+            // Reason: the NPC must know what was bought - the talk remembers it and the line shows at once.
+            NpcProfileStore.AddChat(p, "Player", "I take the " + name + " for " + price + " gold.");
+            TalkWindowBridge.Note(p, "(You buy the " + name + " for " + price + " gold.)");
+            return true;
         }
 
         /// <summary>The player buys offer index. Returns the item's name and sets price, or null when it failed.</summary>
@@ -197,7 +226,7 @@ namespace NpcMinds
             price = PriceAt(p, index);
             if (pe.GoldPieces < price)
             {
-                DaggerfallUI.MessageBox("You cannot afford that (" + price + " gold).");
+                buyError = "You cannot afford that (" + price + " gold).";
                 return null;
             }
             bool fromShelf = offerKinds[index].StartsWith(ShopKind);
@@ -206,13 +235,14 @@ namespace NpcMinds
                 item = NpcShop.TakeOne(item);
                 if (item == null)
                 {
-                    DaggerfallUI.MessageBox("That is no longer on the shelves.");
+                    buyError = "That is no longer on the shelves.";
                     offersFor = null;
                     return null;
                 }
             }
             pe.GoldPieces -= price;
             pe.Items.AddItem(item);
+            NpcOwnWordKeep.Gave(p, item.LongName); // Reason: a promised thing the player then buys from them is a word kept.
             // Shelf sales go to the shop's till, not the NPC's own purse.
             if (!fromShelf)
             {
@@ -236,10 +266,13 @@ namespace NpcMinds
         {
             if (p.Goods.Count == 0)
                 return null;
-            int at = p.Goods.Count - 1;
+            int owed = NpcOwnWordDeed.ReadyAt(p, ""); // Reason: a thing set aside for a promise goes first ("the herbs" = the Clover gathered).
+            int at = owed >= 0 ? owed : p.Goods.Count - 1;
             if (NpcMeaning.Judged)
             {
                 at = Find(p, NpcMeaning.Now.GivesItem);
+                if (at < 0 && NpcMeaning.Now.GivesItem.Length > 0)
+                    at = owed;
                 // #region agent log
                 NpcHandover.Dbg("H47", "goods gift judged", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"givesItem\":" + NpcHandover.Q(NpcMeaning.Now.GivesItem) +
                     ",\"found\":" + NpcHandover.Q(at >= 0 ? NameOf(p.Goods[at]) : null) + "}");
@@ -256,6 +289,7 @@ namespace NpcMinds
             offersFor = null;
             if (NpcMeaning.Judged)
                 NpcMeaning.Now.GivesItem = "";
+            NpcOwnWordKeep.Gave(p, item.LongName);
             return item.LongName;
         }
 

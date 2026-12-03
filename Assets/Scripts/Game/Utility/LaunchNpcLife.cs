@@ -203,6 +203,27 @@ namespace DaggerfallWorkshop.Game.Utility
                     // Reason: one copied plan is not one household, a house has one door rule, and a night at home
                     // is a region as well as a town.
                     NpcLifeRoof.Check();
+                    // Reason: the children the game itself places in houses are townspeople from the first visit -
+                    // known to the town, in their house at the hours of home and out of it at the hour of play.
+                    NpcLifePlaced.CheckKnown();
+                    if (NpcLifePlaced.Enter())
+                    {
+                        yield return new WaitForSecondsRealtime(4f);
+                        NpcLifePlaced.AtHome();
+                        yield return new WaitForSecondsRealtime(3f);
+                        NpcLifePlaced.BackIn();
+                        if (NpcLifeIndoor.Leave())
+                            yield return new WaitForSecondsRealtime(3f);
+                    }
+                    // Reason: a grown person of a house with no shop, hall or employer is at home in the working
+                    // day - the day they were sent "to work" with nowhere to be shown, every house stood empty.
+                    if (NpcLifeKeepsHouse.Enter())
+                    {
+                        yield return new WaitForSecondsRealtime(4f);
+                        NpcLifeKeepsHouse.Check();
+                        if (NpcLifeIndoor.Leave())
+                            yield return new WaitForSecondsRealtime(3f);
+                    }
                     live = NpcLifeLive.Result();
                     NpcChordSandbox.End();
                 }

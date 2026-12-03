@@ -31,6 +31,8 @@ namespace NpcMinds
         }
         static float aiModeRequestedAt = -100f;
         static bool guardTalkKey;
+        // Reason: by name, because only the game with the built-in mods has this switch on its talk window.
+        static readonly FieldInfo CoveredField = typeof(DaggerfallTalkWindow).GetField("Covered", BindingFlags.Public | BindingFlags.Static);
         static readonly FieldInfo CloseDeferredField = typeof(DaggerfallTalkWindow).GetField("isCloseWindowDeferred", Hidden);
 
         static IUserInterfaceManager UI { get { return DaggerfallUI.UIManager; } }
@@ -48,6 +50,20 @@ namespace NpcMinds
             }
         }
 
+        /// <summary>The talk window really on the stack (the new talk screen sits on top of it).</summary>
+        public static DaggerfallTalkWindow Window { get { return Talk; } }
+
+        // Reason: a goods list or a message draws the window it was opened from behind itself. From the new talk
+        // screen that must be the screen, not the stone window hidden under it.
+        public static IUserInterfaceWindow Front
+        {
+            get
+            {
+                IUserInterfaceWindow top = UI.TopWindow;
+                return top is NpcTalkScreen ? top : Talk;
+            }
+        }
+
         /// <summary>A talk session is open (the talk window is on the stack, perhaps under a goods list or a message).</summary>
         public static bool IsOpen { get { return talkOpen; } }
 
@@ -56,6 +72,11 @@ namespace NpcMinds
         {
             DaggerfallTalkWindow tw = Talk;
             bool open = tw != null && UI.ContainsWindow(tw);
+            // Reason: set every frame, also with no talk open, so the stone window is never drawn - not even for
+            // the first frame of a talk - while the new screen is the one in use.
+            bool covered = CoveredField != null && !NpcMindsConfig.Settings.ClassicTalk && !NpcTalkScreen.Yielded;
+            if (CoveredField != null)
+                CoveredField.SetValue(null, covered);
             // #region agent log
             if (UI.WindowCount != dbgCount) { dbgCount = UI.WindowCount; NpcHandover.Dbg("H59", "ui stack", "{\"frame\":" + Time.frameCount + ",\"count\":" + dbgCount + ",\"top\":" + NpcHandover.Q(UI.TopWindow != null ? UI.TopWindow.GetType().Name : "none") + ",\"topIsTalk\":" + NpcHandover.B(UI.TopWindow == tw) + ",\"contains\":" + NpcHandover.B(open) + ",\"esc\":" + NpcHandover.B(Input.GetKey(KeyCode.Escape)) + ",\"twId\":" + (tw != null ? tw.GetHashCode() : 0) + ",\"uiTalkId\":" + (DaggerfallUI.Instance.TalkWindow != null ? DaggerfallUI.Instance.TalkWindow.GetHashCode() : 0) + "}"); }
             // #endregion
@@ -80,7 +101,12 @@ namespace NpcMinds
                 // #endregion
                 talkOpen = false;
                 closeAt = -1f;
+                bareSince = -1f;
+                NpcTalkScreen.Yielded = false;
+                if (UI.TopWindow is NpcTalkScreen)
+                    UI.PopWindow();
                 NpcListen.Cancel();
+                NpcTalkReplies.Clear();
                 TalkChatPanel.Reset();
                 VanillaAnswers.Reset();
                 NpcGreeting.Reset();
@@ -90,16 +116,35 @@ namespace NpcMinds
             if (!open)
                 return;
             // Reason: the NPC shouted for help; close the talk so the watch, defender or mob can act.
-            if (closeAt > 0f && Time.realtimeSinceStartup >= closeAt && UI.TopWindow == tw)
+            if (closeAt > 0f && Time.realtimeSinceStartup >= closeAt && (UI.TopWindow == tw || UI.TopWindow is NpcTalkScreen))
             {
                 closeAt = -1f;
+                if (UI.TopWindow is NpcTalkScreen)
+                    UI.PopWindow();
                 tw.CloseWindow();
                 return;
             }
             if (NpcSession.Current != null)
                 NpcSession.Current.KeepFacing();
+            // Reason: a window builds its controls on its first update, a frame after it opens. The new screen is
+            // put over it at once, so the stone window is built here instead of waiting for a frame of its own.
+            if (covered && !tw.IsSetup && UI.TopWindow == tw)
+                tw.Update();
             if (!TalkChatPanel.EnsureInjected(tw))
+            {
+                // Reason: a covered stone window that never gets its screen pauses the game with nothing on screen.
+                if (covered && UI.TopWindow == tw)
+                {
+                    if (bareSince < 0f)
+                        bareSince = Time.realtimeSinceStartup;
+                    else if (Time.realtimeSinceStartup - bareSince > 1f)
+                        tw.CloseWindow();
+                }
+                else
+                    bareSince = -1f;
                 return;
+            }
+            bareSince = -1f;
 
             // Reason: only honour a request made just now, so a failed open does not affect the next normal talk.
             if (Time.realtimeSinceStartup - aiModeRequestedAt < 1.5f)
@@ -110,7 +155,10 @@ namespace NpcMinds
             CancelVanillaGoodbyeKey(tw, talkKey);
             VanillaAnswers.Tick(tw);
             TalkChatPanel.Tick(tw);
-            NpcListen.Tick(UI.TopWindow == tw);
+            // Reason: the new screen covers the stone window. It is not opened again after Topics > Old topic window.
+            if (!NpcMindsConfig.Settings.ClassicTalk && !NpcTalkScreen.Yielded && UI.TopWindow == tw)
+                UI.PushWindow(new NpcTalkScreen(UI));
+            NpcListen.Tick(UI.TopWindow == tw || UI.TopWindow is NpcTalkScreen);
         }
 
         /// <summary>
@@ -135,6 +183,15 @@ namespace NpcMinds
         /// <summary>An entry of the AI action list (same order as TalkChatPanel.Actions).</summary>
         public static void RunAction(int index)
         {
+            // Reason: the skill page is only a reading of the book, so a child can open it too.
+            if (index == TalkChatPanel.SkillsAction)
+            {
+                ShowSkills();
+                return;
+            }
+            // Reason: a child's menu is only free speech. The adult actions do not run.
+            if (NpcSession.Current != null && NpcLifeStage.IsChild(NpcSession.Current.Profile))
+                return;
             switch (index)
             {
                 case 0: Send(NpcBrain.KindSelf, null); break;
@@ -147,8 +204,8 @@ namespace NpcMinds
                 case 7: Send(NpcBrain.KindTalk, HealLine); break;
                 case 8: Send(NpcBrain.KindJoin, null); break;
                 case 10: ShowBio(); break;
-                case 11: UI.PushWindow(new NpcMindsSettingsWindow(UI)); break;
-                case 12: DaggerfallUI.MessageBox(NpcHelpText.TalkHelp); break;
+                case 12: UI.PushWindow(new NpcMindsSettingsWindow(UI)); break;
+                case 13: Help(); break;
             }
         }
 
@@ -200,7 +257,7 @@ namespace NpcMinds
                     if (reply.FromAi)
                     {
                         NpcHud.Say(session.Profile.Name + ": " + NpcProfileStore.Clip(reply.Say, 160), 6f);
-                        NpcVoice.Say(session, reply.Say);
+                        NpcVoice.SayReply(session, reply);
                     }
                     NpcHandover.Unstage();
                     return;
@@ -213,7 +270,7 @@ namespace NpcMinds
                 NpcShop.TalkTurn = kind == NpcBrain.KindTalk;
                 string extra;
                 // Reason: one failing subsystem must not swallow the answer - the NPC's words still show.
-                try { extra = NpcActions.Apply(session.Profile, reply, question); }
+                try { NpcOfficeTalk.Settle(session.Profile, reply, playerLine); extra = NpcActions.Apply(session.Profile, reply, question); }
                 catch (System.Exception ex) { Debug.LogWarning("NPC Minds apply: " + ex); extra = ""; }
                 finally { NpcShop.TalkTurn = false; }
                 bool trade = NpcActions.PendingTrade == session.Profile;
@@ -246,7 +303,7 @@ namespace NpcMinds
 
                 AddPair(question, answer);
                 // Reason: only the NPC's own words are spoken, not the game notes and tips added to the answer
-                NpcVoice.Say(session, reply.Say);
+                NpcVoice.SayReply(session, reply);
                 AfterReply(session, reply, playerLine, trade);
             });
         }
@@ -254,16 +311,25 @@ namespace NpcMinds
         /// <summary>Ends the talk, opens trading, or closes the window when the NPC is about to act against the player.</summary>
         public static void AfterReply(NpcSession session, NpcReply reply, string playerLine, bool trade)
         {
+            NpcTalkReplies.Offer(reply);
             // Reason: after a threat they walk off; the window closing is them leaving, not a menu step.
-            if (NpcReactions.Pending || NpcRescue.Pending || NpcProfileStore.Refuses(session.Profile))
+            // Reason: a report on a running quest is settled by the quest itself, which only moves once the talk is closed.
+            bool office = !NpcProfileStore.Refuses(session.Profile) && NpcOfficeTalk.Run(session, reply, playerLine, UI, Front);
+            if (office || NpcReactions.Pending || NpcRescue.Pending || NpcProfileStore.Refuses(session.Profile))
             {
+                NpcReward.Reset();
                 TalkChatPanel.Locked = true;
                 closeAt = Time.realtimeSinceStartup + ReactionCloseDelay;
             }
             else if (reply.EndConversation || IsFarewell(playerLine))
+            {
+                NpcReward.Reset();
                 TalkChatPanel.Locked = true;
+            }
+            else if (NpcReward.ReadyToOpen(session.Profile))
+                NpcReward.Open(UI, Front, session.Profile);
             else if (trade)
-                NpcGoods.OpenTrade(UI, Talk, session.Profile);
+                NpcGoods.OpenTrade(UI, Front, session.Profile);
         }
 
         /// <summary>Someone the player threatened or abused will not talk again until RefuseUntil passes.</summary>
@@ -280,6 +346,7 @@ namespace NpcMinds
         static NpcSession tipShownFor;
         const float ReactionCloseDelay = 3.5f, RefuseCloseDelay = 1.5f;
         static float closeAt = -1f;
+        static float bareSince = -1f;
 
         static bool IsFarewell(string line)
         {
@@ -316,6 +383,14 @@ namespace NpcMinds
             }
         }
 
+        static void Help()
+        {
+            if (UI.TopWindow is NpcTalkScreen)
+                Page("How to talk", new List<string>(NpcHelpText.TalkHelp));
+            else
+                DaggerfallUI.MessageBox(NpcHelpText.TalkHelp);
+        }
+
         static void ShowBio()
         {
             if (NpcSession.Current == null)
@@ -343,6 +418,7 @@ namespace NpcMinds
             if (p.HasShop)
                 rows.Add("Owns the shop \"" + p.ShopName + "\"");
             NpcWorkplace.BioRows(p, rows);
+            NpcSelfKnow.BioRows(p, rows);
             if (!string.IsNullOrEmpty(p.HomeName) || p.HomeKey != 0)
                 rows.Add("- Home: " + (string.IsNullOrEmpty(p.HomeName) ? "house #" + p.HomeKey : p.HomeName) +
                          (p.Home == NpcHomes.Homeless ? " (marked homeless)" : ""));
@@ -364,10 +440,42 @@ namespace NpcMinds
                 NpcSkillShow.BioRows(p, rows);
             NpcHabits.BioRows(p, rows);
 
-            var box = new DaggerfallMessageBox(UI, Talk, true);
+            Page("About " + p.Name, rows);
+        }
+
+        static void ShowSkills()
+        {
+            if (NpcSession.Current == null)
+                return;
+            var rows = new List<string>();
+            NpcSkillShow.TalkRows(NpcSession.Current.Profile, rows);
+            Page(NpcSession.Current.Profile.Name + " - skills", rows);
+        }
+
+        // Reason: on the new talk screen a page to read opens inside its box; the classic window keeps the message box.
+        static void Page(string heading, List<string> rows)
+        {
+            NpcTalkScreen screen = UI.TopWindow as NpcTalkScreen;
+            if (screen != null)
+            {
+                screen.ShowText(heading, rows);
+                return;
+            }
+            var box = new DaggerfallMessageBox(UI, Front, true);
             box.SetText(rows.ToArray());
             box.ClickAnywhereToClose = true;
             box.Show();
+        }
+
+        /// <summary>Test help ("-talkshot"): opens the skill page (0), the bio (1) or the goods (2) as the talk does.</summary>
+        public static string TestShow(int what)
+        {
+            if (NpcSession.Current == null)
+                return "nothing - no talk is open";
+            if (what == 0) ShowSkills();
+            else if (what == 1) ShowBio();
+            else NpcGoods.OpenTrade(UI, Front, NpcSession.Current.Profile);
+            return UI.TopWindow != null ? UI.TopWindow.GetType().Name : "nothing";
         }
 
         public static string OpinionWord(int d)

@@ -280,6 +280,10 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
             if (textlabelPlayerSays != null)
                 textlabelPlayerSays.Text = "";
+
+            // Reason: the face is stored on the window; put it back on the panel every time the talk opens
+            if (panelPortrait != null && texturePortrait != null)
+                panelPortrait.BackgroundTexture = texturePortrait;
             
             if (isSetup)
             {
@@ -317,6 +321,25 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 prev = idx;
             }
             GameManager.Instance.PlayerEntity.Notebook.AddNote(copiedEntries);
+        }
+
+        /// <summary>
+        /// Set by NPC Minds while its own talk screen is the one in use: the stone window still runs underneath
+        /// (it holds the conversation) but is not drawn.
+        /// Reason: the stone window was on screen for a moment at the start of every talk before the new screen
+        /// covered it.
+        /// </summary>
+        public static bool Covered;
+
+        public override void Draw()
+        {
+            if (Covered)
+            {
+                if (PreviousWindow != null)
+                    PreviousWindow.Draw();
+                return;
+            }
+            base.Draw();
         }
 
         public override void Update()
@@ -357,12 +380,26 @@ namespace DaggerfallWorkshop.Game.UserInterface
             }                
         }
 
+        /// <summary>Show a portrait painted for this exact person (the same head their body wears).</summary>
+        public virtual void UsePortrait(Texture2D portrait)
+        {
+            texturePortrait = portrait;
+            if (texturePortrait != null)
+                texturePortrait.filterMode = DaggerfallUI.Instance.GlobalFilterMode;
+            if (panelPortrait != null && texturePortrait != null)
+                panelPortrait.BackgroundTexture = texturePortrait;
+        }
+
         public virtual void SetNPCPortrait(FacePortraitArchive facePortraitArchive, int recordId)
         {
             // Load npc portrait
             string imageName = facePortraitArchive == FacePortraitArchive.CommonFaces ? portraitImgName : facesImgName;
-            if (!TextureReplacement.TryImportCifRci(imageName, recordId, 0, false, out texturePortrait))
+            Texture2D replaced;
+            // Reason: some replaced faces are only the "somebody messed up" card. That is not this person, so the classic face is used.
+            if (!TextureReplacement.TryImportCifRci(imageName, recordId, 0, false, out replaced) || TalkPortraitFace.IsStandIn(replaced))
             {
+                if (replaced != null)
+                    Debug.Log("Talk portrait: face " + recordId + " had no picture of a person, using the classic face.");
                 CifRciFile rciFile = new CifRciFile(Path.Combine(DaggerfallUnity.Instance.Arena2Path, imageName), FileUsage.UseMemory, false);
                 rciFile.LoadPalette(Path.Combine(DaggerfallUnity.Instance.Arena2Path, rciFile.PaletteName));
                 DFBitmap bitmap = rciFile.GetDFBitmap(recordId, 0);
@@ -370,6 +407,8 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 texturePortrait.SetPixels32(rciFile.GetColor32(bitmap, 0));
                 texturePortrait.Apply(false, false); // make readable
             }
+            else
+                texturePortrait = replaced;
 
             texturePortrait.filterMode = DaggerfallUI.Instance.GlobalFilterMode;
             if (!texturePortrait)
@@ -419,11 +458,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
             panelNameNPC = DaggerfallUI.AddPanel(mainPanel, AutoSizeModes.None);
             panelNameNPC.Position = new Vector2(117, 52);
-            panelNameNPC.Size = new Vector2(197, 10);
+            // Reason: the stone frame covers the last letters when the name runs to the edge of the 320-wide window.
+            panelNameNPC.Size = new Vector2(168, 10);
 
             labelNameNPC = new TextLabel();
             labelNameNPC.Position = new Vector2(0, 0);
-            labelNameNPC.Size = new Vector2(197, 10);
+            labelNameNPC.Size = new Vector2(168, 10);
+            labelNameNPC.MaxWidth = 168;
             labelNameNPC.Name = "label_npcName";
             labelNameNPC.MaxCharacters = -1;
             labelNameNPC.HorizontalAlignment = HorizontalAlignment.Center;
@@ -600,8 +641,9 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
             listboxConversation = new ListBox();
             listboxConversation.OnScroll += ListBoxConversation_OnScroll;
+            // Reason: at 114 wide the greeting draws under the right-hand frame and the last letters are cut off.
             listboxConversation.Position = new Vector2(189, 65);
-            listboxConversation.Size = new Vector2(114, 126);
+            listboxConversation.Size = new Vector2(96, 126);
             listboxConversation.RowSpacing = 4;
             listboxConversation.MaxCharacters = -1; // text is wrapped, so no max characters defined
             listboxConversation.Name = "list_answers";

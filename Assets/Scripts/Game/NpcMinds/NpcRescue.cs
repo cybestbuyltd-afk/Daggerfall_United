@@ -289,6 +289,7 @@ namespace NpcMinds
                 NpcProfile p = helperProfile;
                 p.Disposition = Mathf.Clamp(p.Disposition + HelpOpinion, -100, 100);
                 NpcProfileStore.AddMemory(p, "We drove off " + foeName + " together, the stranger and I.");
+                NpcTreatment.Note(p, NpcTreatment.Fought, 15, "fought beside you against " + foeName);
                 NpcHud.Say(p.Name + " sheathes the blade, breathing hard.", 4f);
                 Vector3 at = helper.transform.position;
                 UnityEngine.Object.Destroy(helper);

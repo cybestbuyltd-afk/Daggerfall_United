@@ -141,6 +141,12 @@ namespace DaggerfallWorkshop.Game.Utility
                 yield return Shot(Path.Combine(folder, "additionals-" + page + ".png"));
             }
 
+            for (int page = 0; page < window.VrPageCount; page++)
+            {
+                window.ShowVrPage(page);
+                yield return Shot(Path.Combine(folder, "vr-" + page + ".png"));
+            }
+
             string[] titles = { CoreMods.NpcMindsTitle, CoreMods.NpcVoicesTitle };
             for (int i = 0; i < titles.Length; i++)
             {
@@ -152,7 +158,7 @@ namespace DaggerfallWorkshop.Game.Utility
             }
 
             // The settings the built-in packs bring along (DREAM backgrounds, Enemy Expansion)
-            string[] packs = { BuiltInPacks.DreamStyleFolder, BuiltInPacks.EnemiesFolder, BuiltInPacks.GrassFolder };
+            string[] packs = { BuiltInPacks.DreamStyleFolder, BuiltInPacks.EnemiesFolder, BuiltInPacks.GrassFolder, BuiltInPacks.WindowsFolder, BuiltInPacks.SkillProgressFolder };
             for (int i = 0; i < packs.Length; i++)
             {
                 if (!window.ShowPackSettings(packs[i]))

@@ -20,7 +20,7 @@ namespace DaggerfallWorkshop.Game.VR
     {
         public const string FileName = "DaggerfallVR.json";
 
-        const int currentVersion = 8;
+        const int currentVersion = 9;
 
         // FaceButtonLayout values
         public const int FaceButtonsAuto = 0;
@@ -111,7 +111,7 @@ namespace DaggerfallWorkshop.Game.VR
         public bool SkyDistantLand = true;           // The VR sky draws distant hills, mountains and woods on the horizon
         public bool StaticScenery = true;            // Trees, bushes and rocks stand still as two crossed pictures instead of turning to face you
         public bool ShowWeaponModels = true;
-        public bool PixelWeapons = true;             // Held weapons are the game's own inventory pictures made solid
+        public bool PixelWeapons = false;            // True: held weapons are the inventory pictures made solid. False: the solid shapes that meet each other and the world.
         public bool RetroShading = true;             // Hands, weapons and body get pixel grain, stepped light and a reduced palette
         public float WeaponPitchOffset = 0f;         // Hand and weapon tilt in degrees
         public float HandOffsetUp = 0f;              // Hand and weapon position relative to the controller (metres)
@@ -309,6 +309,13 @@ namespace DaggerfallWorkshop.Game.VR
                 // Render resolution shed far enough to hold the headset's refresh rate
                 if (Mathf.Approximately(MinDynamicResolution, 1f))
                     MinDynamicResolution = 0.7f;
+            }
+            if (ConfigVersion < 9)
+            {
+                // Version 9: the picture weapons are put away. The solid swords, shields and the rest are back,
+                // and they stop on each other and on the world again.
+                PixelWeapons = false;
+                WeaponCollision = true;
             }
             ConfigVersion = currentVersion;
         }

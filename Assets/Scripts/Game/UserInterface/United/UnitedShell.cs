@@ -41,6 +41,12 @@ namespace DaggerfallWorkshop.Game.UserInterface
         readonly Panel list = new Panel();
         readonly Panel track = new Panel();
         readonly Panel thumb = new Panel();
+        readonly Panel entryColumn = new Panel();
+        readonly Panel entryTrack = new Panel();
+        readonly Panel entryThumb = new Panel();
+        int entryScroll;
+        bool entryDrag;
+        bool entryArmed;
         readonly TextLabel title, heading, pageTitle, help;
         readonly List<UnitedPage> pages = new List<UnitedPage>();
         readonly Dictionary<string, string> headings = new Dictionary<string, string>();
@@ -71,6 +77,23 @@ namespace DaggerfallWorkshop.Game.UserInterface
             UnitedTheme.Line(root, 10, 38, 468, UnitedTheme.GoldLine);
 
             heading = UnitedTheme.Label(root, string.Empty, 11, 47, UnitedTheme.Grey, 0.9f);
+
+            // Reason: the add-on list scrolls when it grows past eight entries. The wheel works anywhere on the column, including the gaps between names.
+            entryColumn.Position = new Vector2(entryX - 12, entryY - 8);
+            entryColumn.Size = new Vector2(entryWidth + entryBar, entrySlots * entryPitch);
+            entryColumn.OnMouseScrollUp += sender => ScrollEntries(-1);
+            entryColumn.OnMouseScrollDown += sender => ScrollEntries(1);
+            root.Components.Add(entryColumn);
+            entryTrack.Position = new Vector2(entryX - 12 + entryWidth, entryY - 8);
+            entryTrack.Size = new Vector2(entryBar, entrySlots * entryPitch);
+            entryTrack.BackgroundColor = new Color32(0x2b, 0x28, 0x30, 255);
+            entryTrack.OnMouseDown += (sender, position) => { if (entryArmed) { entryDrag = true; DragEntries(); } };
+            entryTrack.Enabled = false;
+            root.Components.Add(entryTrack);
+            entryThumb.Size = new Vector2(entryBar, 12);
+            entryThumb.BackgroundColor = UnitedTheme.GoldLine;
+            entryThumb.OnMouseDown += (sender, position) => { if (entryArmed) entryDrag = true; };
+            entryTrack.Components.Add(entryThumb);
 
             // Page content
             Panel content = new UnitedBox(UnitedTheme.Frames.Content, 155, 61, 322, 170);
@@ -154,6 +177,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 return;
             }
             Current = page;
+            Reveal(page);
             foreach (UnitedPage other in pages)
             {
                 other.Entry.Enabled = other.Group == page.Group;
@@ -169,25 +193,96 @@ namespace DaggerfallWorkshop.Game.UserInterface
                 OnPageChanged();
         }
 
-        // Reason: the list has room for eight entries of full height; a longer list gets lower entries, closer
-        // together, so it still ends above the footer
+        const int entrySlots = 8;
+        const float entryBar = 8f;
+
+        /// <summary>Moves the page list up (negative) or down by one entry. No effect while eight or fewer fit.</summary>
+        void ScrollEntries(int delta)
+        {
+            if (Current == null || delta == 0)
+                return;
+            entryScroll += delta;
+            FitEntries(Current.Group);
+        }
+
+        /// <summary>Brings the page just opened into the list. Scrolling itself must not jump back to it.</summary>
+        void Reveal(UnitedPage page)
+        {
+            int index = 0;
+            foreach (UnitedPage other in pages)
+            {
+                if (other.Group != page.Group)
+                    continue;
+                if (other == page)
+                    break;
+                index++;
+            }
+            if (index < entryScroll)
+                entryScroll = index;
+            if (index >= entryScroll + entrySlots)
+                entryScroll = index - entrySlots + 1;
+        }
+
+        // Reason: the bar is dragged, not only clicked. The mouse may leave the thin track while the button is held.
+        void DragEntries()
+        {
+            if (Current == null)
+                return;
+            Rect bar = entryTrack.Rectangle;
+            float scale = entryTrack.LocalScale.y;
+            if (scale < 0.001f)
+                scale = 1f;
+            float y = (Screen.height - Input.mousePosition.y - bar.yMin) / scale;
+            int count = 0;
+            foreach (UnitedPage other in pages)
+                if (other.Group == Current.Group)
+                    count++;
+            int max = count - entrySlots;
+            if (max < 1)
+                return;
+            entryScroll = Mathf.RoundToInt(max * Mathf.Clamp01(y / (entrySlots * entryPitch)));
+            FitEntries(Current.Group);
+        }
+
+        // Reason: eight entries fit at full size. A longer list keeps that size and scrolls; the bar shows only then.
+        // The open page stays selected while the list moves. It is pulled back on screen only when it is opened.
         void FitEntries(string group)
         {
             int count = 0;
             foreach (UnitedPage other in pages)
                 if (other.Group == group)
                     count++;
-            const float room = 169f, tightGap = 2.4f;
-            float pitch = count <= 8 ? entryPitch : (room + tightGap) / count;
-            float height = count <= 8 ? entryHeight : pitch - tightGap;
+            int max = count - entrySlots;
+            if (max < 0)
+                max = 0;
+            if (entryScroll < 0)
+                entryScroll = 0;
+            if (entryScroll > max)
+                entryScroll = max;
+
             int index = 0;
             foreach (UnitedPage other in pages)
             {
                 if (other.Group != group)
                     continue;
-                other.Entry.Position = new Vector2(entryX - 12, entryY - 8 + index * pitch);
-                other.Entry.SetHeight(height);
+                bool show = index >= entryScroll && index < entryScroll + entrySlots;
+                other.Entry.Enabled = show;
+                if (show)
+                {
+                    int slot = index - entryScroll;
+                    other.Entry.Position = new Vector2(entryX - 12, entryY - 8 + slot * entryPitch);
+                    other.Entry.SetHeight(entryHeight);
+                }
                 index++;
+            }
+
+            float span = entrySlots * entryPitch;
+            entryTrack.Enabled = max > 0;
+            if (max > 0)
+            {
+                float size = Mathf.Max(12f, span * entrySlots / count);
+                entryThumb.Size = new Vector2(entryBar, size);
+                entryThumb.Position = new Vector2(0, (span - size) * entryScroll / max);
             }
         }
 
@@ -220,6 +315,19 @@ namespace DaggerfallWorkshop.Game.UserInterface
         {
             if (Current == null)
                 return;
+
+            // Reason: the window can open underneath a click that is still held. That must not drag the list.
+            if (!Input.GetMouseButton(0))
+                entryArmed = true;
+            if (entryDrag)
+            {
+                if (!entryArmed)
+                    entryDrag = false;
+                else if (Input.GetMouseButton(0))
+                    DragEntries();
+                else
+                    entryDrag = false;
+            }
 
             if (Input.GetKeyDown(KeyCode.PageDown))
                 ScrollBy(8);

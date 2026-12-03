@@ -29,6 +29,7 @@ namespace NpcMinds
                     done.Add(t[0] + ":" + t[1]);
                 s.Title = string.Join(",", done.ToArray());
                 NpcProfileStore.AddMemory(p, "The stranger really gave me " + Names(given) + " for our deal.");
+                NpcTreatment.Note(p, NpcTreatment.Deal, 6, "handed over " + Names(given) + " as you had agreed");
             }
             return given;
         }

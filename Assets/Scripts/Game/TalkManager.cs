@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using DaggerfallConnect;
 using DaggerfallConnect.Arena2;
 using DaggerfallConnect.Utility;
+using DaggerfallWorkshop;
 using DaggerfallWorkshop.Utility;
 using DaggerfallWorkshop.Game.UserInterface;
 using DaggerfallWorkshop.Game.Serialization;
@@ -806,15 +807,16 @@ namespace DaggerfallWorkshop.Game
         {
             sameTalkTargetAsBefore = false;
 
+            // Reason: coming back to the same person used to skip this, and the face stayed blank
+            ShowMobilePortrait(targetMobileNPC);
             if (targetMobileNPC == lastTargetMobileNPC)
             {
                 sameTalkTargetAsBefore = true;
+                DaggerfallUI.Instance.TalkWindow.UpdateNameNPC();
                 return;
             }
 
             alreadyRejectedOnce = false;
-
-            DaggerfallUI.Instance.TalkWindow.SetNPCPortrait(DaggerfallTalkWindow.FacePortraitArchive.CommonFaces, targetMobileNPC.PersonFaceRecordId);
 
             lastTargetMobileNPC = targetMobileNPC;
             nameNPC = targetMobileNPC.NameNPC;
@@ -837,16 +839,15 @@ namespace DaggerfallWorkshop.Game
             if (targetNPC == lastTargetStaticNPC)
             {
                 sameTalkTargetAsBefore = true;
+                // Reason: the face is put back even when the rest of the talk is kept from last time
+                ShowStaticPortrait();
+                DaggerfallUI.Instance.TalkWindow.UpdateNameNPC();
                 return;
             }
 
             alreadyRejectedOnce = false;
             targetStaticNPC = targetNPC;
-
-            DaggerfallTalkWindow.FacePortraitArchive facePortraitArchive;
-            int recordIndex;
-            GetPortraitIndexFromStaticNPCBillboard(out facePortraitArchive, out recordIndex);
-            DaggerfallUI.Instance.TalkWindow.SetNPCPortrait(facePortraitArchive, recordIndex);
+            ShowStaticPortrait();
 
             lastTargetStaticNPC = targetNPC;
 
@@ -3497,6 +3498,32 @@ namespace DaggerfallWorkshop.Game
         {
             // Just an empty list as this is never used
             listTopicThing = new List<ListItem>();
+        }
+
+        /// <summary>The face in the talk window for a person met in the street.</summary>
+        void ShowMobilePortrait(MobilePersonNPC npc)
+        {
+            if (npc == null || DaggerfallUI.Instance == null || DaggerfallUI.Instance.TalkWindow == null)
+                return;
+            // Reason: a repainted townsperson's portrait is the same head the body wears, not the old shared face
+            int archive = PeopleSprites.ArchiveOf(npc.Race, npc.Gender, npc.PersonOutfitVariant, npc.IsGuard);
+            int head = npc.IsGuard ? 0 : PeopleSprites.HeadIndex(npc.Race, npc.Gender, npc.PersonOutfitVariant, npc.PersonFaceRecordId);
+            Texture2D portrait = PeopleSprites.Portrait(archive, head);
+            if (portrait != null)
+                DaggerfallUI.Instance.TalkWindow.UsePortrait(portrait);
+            else
+                DaggerfallUI.Instance.TalkWindow.SetNPCPortrait(DaggerfallTalkWindow.FacePortraitArchive.CommonFaces, npc.PersonFaceRecordId);
+        }
+
+        /// <summary>The face in the talk window for a person met indoors.</summary>
+        void ShowStaticPortrait()
+        {
+            if (targetStaticNPC == null || DaggerfallUI.Instance == null || DaggerfallUI.Instance.TalkWindow == null)
+                return;
+            DaggerfallTalkWindow.FacePortraitArchive facePortraitArchive;
+            int recordIndex;
+            GetPortraitIndexFromStaticNPCBillboard(out facePortraitArchive, out recordIndex);
+            DaggerfallUI.Instance.TalkWindow.SetNPCPortrait(facePortraitArchive, recordIndex);
         }
 
         /// <summary>

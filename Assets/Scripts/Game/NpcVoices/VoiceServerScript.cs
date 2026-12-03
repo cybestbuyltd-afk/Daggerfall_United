@@ -104,25 +104,38 @@ class KokoroVoices:
         self.male = [n for n in KOKORO_MALE if n in have]
         self.styles = {}
 
-    def style(self, key, gender):
-        cached = self.styles.get(key)
+    def style(self, key, gender, req):
+        # A blend kept for this person (first|second|weight). Otherwise the same hash as before.
+        spec = (req or {}).get('kokoro') or ''
+        parts = spec.split('|') if spec else []
+        names = self.female + self.male
+        locked = len(parts) == 3 and parts[0] in names and parts[1] in names
+        token = spec if locked else (key or 'someone')
+        cached = self.styles.get(token)
         if cached is not None:
             return cached
-        pool = pick(self.female, self.male, gender)
-        h = stable_hash(key or 'someone')
-        first = pool[h % len(pool)]
-        # Every person is a blend of two voices of their sex, so a town of hundreds does not share a dozen voices.
-        # The second voice has the same accent (a US-UK mix sounds artificial) and is the smaller part of the blend
-        same = [n for n in pool if n[0] == first[0] and n != first] or [first]
-        second = same[(h // 7) % len(same)]
-        weight = 0.7 + ((h // 49) % 21) / 100.0
+        if locked:
+            first, second = parts[0], parts[1]
+            try:
+                weight = int(parts[2]) / 100.0
+            except Exception:
+                weight = 0.8
+            weight = min(0.9, max(0.7, weight))
+        else:
+            pool = pick(self.female, self.male, gender)
+            h = stable_hash(key or 'someone')
+            first = pool[h % len(pool)]
+            # The second voice has the same accent (a US-UK mix sounds artificial) and is the smaller part
+            same = [n for n in pool if n[0] == first[0] and n != first] or [first]
+            second = same[(h // 7) % len(same)]
+            weight = 0.7 + ((h // 49) % 21) / 100.0
         mixed = self.k.get_voice_style(first) * weight + self.k.get_voice_style(second) * (1.0 - weight)
         lang = 'en-gb' if first[0] == 'b' else 'en-us'
-        self.styles[key] = (mixed, lang)
-        return self.styles[key]
+        self.styles[token] = (mixed, lang)
+        return self.styles[token]
 
     def speak(self, req, path):
-        style, lang = self.style(req.get('key', ''), req.get('gender', ''))
+        style, lang = self.style(req.get('key', ''), req.get('gender', ''), req)
         speed = min(2.0, max(0.5, float(req.get('speed', 1.0))))
         samples, rate = self.k.create(req['text'], voice=style, speed=speed, lang=lang)
         write_wav(path, samples, rate)
@@ -154,8 +167,16 @@ class ChatterboxVoices:
         ex = min(1.5, max(0.25, float(req.get('exaggeration', 0.5))))
         pool = pick(self.female, self.male, req.get('gender', ''))
         prep = 0.0
-        if pool:
+        wanted = os.path.basename(req.get('clip') or '')
+        clip = ''
+        if wanted and pool:
+            for one in pool:
+                if os.path.basename(one).lower() == wanted.lower():
+                    clip = one
+                    break
+        if pool and not clip:
             clip = pool[stable_hash(req.get('key', '') or 'someone') % len(pool)]
+        if clip:
             if clip not in self.conds:
                 t0 = time.time()
                 self.m.prepare_conditionals(clip, exaggeration=ex)

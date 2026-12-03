@@ -126,6 +126,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             runInBackground = AddCheckbox("runInBackground", DaggerfallUnity.Settings.RunInBackground);
             qualityLevel = AddSlider("qualityLevel", DaggerfallUnity.Settings.QualityLevel, TextManager.Instance.GetLocalizedTextList("qualitySettings", TextCollections.TextSettings));
             qualityLevel.OnScroll += QualityLevel_OnScroll;
+            upscaler = AddSlider("upscaler", DaggerfallUnity.Settings.Upscaler,
+                "upscalerOff", "upscalerSharpen", "upscalerFsrQuality", "upscalerFsrBalanced", "upscalerFsrPerformance");
             sdfFontRendering = AddCheckbox("sdfFontRendering", DaggerfallUnity.Settings.SDFFontRendering, menuTable);
             sdfFontRendering.OnToggleState += SDFFontRendering_OnToggleState;
             string[] filterModes = TextManager.Instance.GetLocalizedTextList("filterModes", TextCollections.TextSettings);

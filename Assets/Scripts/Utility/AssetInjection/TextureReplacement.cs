@@ -494,6 +494,11 @@ namespace DaggerfallWorkshop.Utility.AssetInjection
         {
             scale = Vector2.one;
 
+            // Reason: a repainted standing person (see PeopleSprites) comes before the pictures of mods
+            Material person = PeopleSprites.FlatMaterial(archive, record, ref summary);
+            if (person != null)
+                return person;
+
             if (!DaggerfallUnity.Settings.AssetInjection)
                 return null;
 

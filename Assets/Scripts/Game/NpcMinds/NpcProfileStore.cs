@@ -17,7 +17,7 @@ namespace NpcMinds
         public string Name;
         public string Race;
         public string Gender;
-        public string Role;
+        public string Role, Office = "";  // Office: the post the game itself gives them (NpcOffice)
         public string Town;
         public string Region;
         public string Bio;
@@ -36,7 +36,7 @@ namespace NpcMinds
         // Reason: T3.01 records in RAM; MemoryPacks = disk form after Compact (F-memory-pack).
         public List<MemoryRecord> MemoryRecords = new List<MemoryRecord>();
         public List<string> MemoryPacks = new List<string>();
-        public List<string> Chat = new List<string>();
+        public List<string> Chat = new List<string>(), Openers = new List<string>(); // Openers: how this person began their last talks with the player
         public List<string> Relations = new List<string>();   // "rival: Name", "friend: Name"
 
         // Society simulation
@@ -74,6 +74,7 @@ namespace NpcMinds
         public int Outfit = -1, FlatArchive = -1, FlatRecord = -1;   // walking outfit; their own standing picture (flat), -1 = none
         public string LookRace = "";            // the sprite race their walking body shows (Breton, Redguard or Nord) - kept indoors too
         public int FighterType = -1;              // the fighter they become (MobileTypes), fixed once chosen so they always look the same
+        public string VoiceHeld = "";             // the voice chosen the first time they spoke, kept for this game (NpcVoiceLock)
         public List<string> Goods = new List<string>();     // goods kinds, turned into real items on trade
         public List<DaggerfallWorkshop.Game.Serialization.ItemData_v1> Held =
             new List<DaggerfallWorkshop.Game.Serialization.ItemData_v1>();   // real items the player gave or sold them
@@ -82,6 +83,7 @@ namespace NpcMinds
         // Long memory
         public string Story = "";                 // AI-written summary of the whole history with the player
         public List<NpcPromise> Promises = new List<NpcPromise>();
+        public List<NpcPrize> Prizes = new List<NpcPrize>();   // a reward owed, taken only after the task is really done
         public List<string> Witnessed = new List<string>();  // "day|crime|place|open/silenced/reported"
 
         // Inner life
@@ -89,7 +91,7 @@ namespace NpcMinds
         public int GoalAskDay = -1;
         public int Joy, Anger, Fear, Sadness, Jealousy;   // 0..100, fade day by day
         public string FeelingWhy = "";            // what caused the strongest feeling
-        public string FearWhy = "", AngerWhy = "";  // what last frightened / angered them (a joy must not relabel a fear)
+        public string FearWhy = "", AngerWhy = "", SadWhy = "";  // what last frightened / angered / saddened them (a joy must not relabel a fear)
         public int SadDays;                       // days in a row with deep sadness (depression)
         public int LastFeelDay = -1;
         public string JealousOf = "";             // rival the player romanced
@@ -125,16 +127,6 @@ namespace NpcMinds
         public int DiscountUntilDay = -1;
     }
 
-    [Serializable]
-    public class NpcPromise
-    {
-        public string By = "player";              // player | npc
-        public string Text = "";
-        public int Day;
-        public int DueDay;
-        public bool Done;
-    }
-
     public static partial class NpcProfileStore
     {
         static readonly fsSerializer Serializer = ModManager._serializer;
@@ -151,15 +143,15 @@ namespace NpcMinds
         internal static readonly string[] Goals =
         {
             "save enough gold to leave this town", "win back a lost love", "pay off a debt to a dangerous man",
-            "find out who robbed their family", "earn a place in a guild", "protect their younger sibling",
-            "open their own shop", "get revenge on a rival", "uncover a family secret", "be noticed by the local noble"
+            "see the roads made safe from bandits", "earn a place in a guild", "see the capital with their own eyes",
+            "open their own shop", "get revenge on a rival", "learn to read and write well", "be noticed by the local noble"
         };
 
         internal static readonly string[] Secrets =
         {
             "once stole from the temple", "owes money to the Thieves Guild", "is secretly in love with a neighbour",
             "hides a relic in their cellar", "is a former deserter", "spies for a rival faction",
-            "knows where bandits hide their loot", "dabbles in forbidden magic", "has a child nobody knows about"
+            "knows where bandits hide their loot", "dabbles in forbidden magic", "once fled another town in the night"
         };
 
         static string StorePath
@@ -420,10 +412,13 @@ namespace NpcMinds
             p.Relations.RemoveAll(r => r.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
             p.Relations.Add(Clip(kind.ToLowerInvariant(), 16) + suffix);
             // Reason: family and marriage are lasting bonds - a new friend or rival pushes out the oldest passing tie, not a parent or spouse.
-            while (p.Relations.Count > 6)
+            // Reason: a parent, child, sibling or spouse is never pushed out to make room for a friend.
+            while (p.Relations.Count > 8)
             {
                 int i = p.Relations.FindIndex(r => !Bond(r.ToLowerInvariant()));
-                p.Relations.RemoveAt(i >= 0 ? i : 0);
+                if (i < 0)
+                    break;
+                p.Relations.RemoveAt(i);
             }
         }
 

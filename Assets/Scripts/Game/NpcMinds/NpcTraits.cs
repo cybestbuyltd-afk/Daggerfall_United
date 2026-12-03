@@ -44,6 +44,43 @@ namespace NpcMinds
             NpcSimStore.MarkDirty();
         }
 
+        /// <summary>
+        /// How readily they trust people: their own nature, their trade and what already happened to them.
+        /// Reason: fixes.md item 4 - trust was not a trait, so nobody was slow or quick to trust by character.
+        /// </summary>
+        public static void SeedTrust(NpcProfile p, LifeState l)
+        {
+            var rng = new System.Random((p.Key + "|trust").GetHashCode());
+            int t = Roll(rng);
+            string words = ((p.Personality ?? "") + " " + (p.Goal ?? "")).ToLowerInvariant();
+            if (Has(words, "trusting", "warm", "friendly", "kind", "cheerful", "generous", "open-hearted", "gentle")) t += 15;
+            if (Has(words, "suspicious", "wary", "shifty", "secretive", "cunning", "sly", "cold", "gruff", "nervous", "bitter", "cynical")) t -= 20;
+            string job = p.Occupation ?? "";
+            if (job == "guard" || job == "banker") t -= 8;
+            if (job == "thief") t -= 12;
+            if (job == "priest" || job == "healer") t += 8;
+            if (job == "innkeeper") t += 6;
+            // Reason: what the records already hold of their life - robbed on the road, shaken down by a bully.
+            if (!string.IsNullOrEmpty(l.AvoidTown)) t -= 6;
+            if (!string.IsNullOrEmpty(l.BulliedBy)) t -= 6;
+            t += (50 - l.Caution) / 5 + (l.Sociability - 50) / 6;
+            l.Trust = t < 5 ? 5 : t > 95 ? 95 : t;
+            NpcSimStore.MarkDirty();
+        }
+
+        /// <summary>Somebody wronged them (robbed, bullied, cheated): warier, and slower to trust anybody.</summary>
+        public static void Wronged(NpcProfile p, int caution, string lesson)
+        {
+            Shape(p, "caution", caution, lesson);
+            Shape(p, "trust", -2, null);
+        }
+
+        /// <summary>Somebody stood by them when they needed it: more loyal, and a little readier to trust.</summary>
+        public static void Helped(NpcProfile p)
+        {
+            Shape(p, "loyalty", 1, "");
+            Shape(p, "trust", 1, null);
+        }
         /// <summary>What happened shapes who they are - slowly, within MaxStep per event.</summary>
         public static void Shape(NpcProfile p, string trait, int delta, string lesson)
         {
@@ -63,6 +100,7 @@ namespace NpcMinds
                 case "curiosity": l.Curiosity += delta; break;
                 case "sociability": l.Sociability += delta; break;
                 case "loyalty": l.Loyalty += delta; break;
+                case "trust": l.Trust = C((l.Trust < 0 ? 50 : l.Trust) + delta); break; // Reason: below zero means "not set yet".
             }
             Clamp(l);
             if (!string.IsNullOrEmpty(lesson))
@@ -96,6 +134,7 @@ namespace NpcMinds
                 Pair(l.Generosity, "generous", "stingy"), Pair(l.Honesty, "honest", "dishonest"), Pair(l.Empathy, "caring", "cold"),
                 Pair(l.Patience, "patient", "short-tempered"), Pair(l.Curiosity, "curious", "set in their ways"),
                 Pair(l.Sociability, "sociable", "solitary"), Pair(l.Loyalty, "loyal", "fickle"),
+                Pair(l.Trust < 0 ? 50 : l.Trust, "trusting", "slow to trust"),
             };
             all.Sort((a, b) => b.Key.CompareTo(a.Key));
             var words = new List<string>();
@@ -123,6 +162,7 @@ namespace NpcMinds
                 sb.Append("Life taught you: ").Append(last.Substring(last.IndexOf('|') + 1)).Append(".\n");
             }
             NpcKnowHow.Describe(sb, l);
+            NpcStance.Describe(sb, p);
         }
 
         static KeyValuePair<int, string> Pair(int v, string high, string low)

@@ -11,6 +11,11 @@ namespace NpcMinds
         public const string Protector = "protector of kin";
         public const string Private = "keeps to myself";
         public const string Provider = "provider for the house";
+        // Reason: a guard or a healer with no kin on record is still a protector - of the town, of the sick. Both hold
+        // the word "protector", so every choice that reads the strength of that claim is unchanged.
+        public const string TownGuard = "protector of the town", SickGuard = "protector of the sick";
+        public const string Child = "still learning the world";
+        const int SeedStrength = 40;
 
         /// <summary>Seed one lasting claim from occupation / drives when empty.</summary>
         public static void Ensure(NpcProfile p)
@@ -20,14 +25,18 @@ namespace NpcMinds
             LifeState l = NpcSimStore.Life(p);
             if (l.SelfImage == null)
                 l.SelfImage = new List<string>();
-            if (l.SelfImage.Count > 0)
+            if (l.SelfImage.Count > 0 && !StaleSeed(p, l.SelfImage[0]))
                 return;
-            string claim = Provider;
-            int str = 40;
+            // Reason: "provider for the house" was the claim of everybody without another one, also of people with
+            // no spouse, child or kin - and the talk then had them all "providing for my household". A claim about a
+            // family is only seeded for a person the records give one.
+            bool kin = NpcKinFacts.HasKin(p);
+            string claim = NpcLifeStage.IsChild(p) ? Child : NpcKinFacts.Dependents(p) > 0 ? Provider : OwnNature(p, l);
+            int str = SeedStrength;
             string job = (p.Occupation ?? "").ToLowerInvariant();
             if (job.Contains("guard") || job.Contains("priest") || job.Contains("healer"))
             {
-                claim = Protector;
+                claim = kin ? Protector : job.Contains("guard") ? TownGuard : SickGuard;
                 str = 55;
             }
             else if (job.Contains("thief") || job.Contains("assassin") || l.Sociability < 35)
@@ -35,7 +44,7 @@ namespace NpcMinds
                 claim = Private;
                 str = 50;
             }
-            if (!string.IsNullOrEmpty(l.DriveValue) &&
+            if (kin && !string.IsNullOrEmpty(l.DriveValue) &&
                 l.DriveValue.IndexOf("family", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 claim = Protector;
@@ -48,6 +57,70 @@ namespace NpcMinds
                 str = Mathf.Max(str, 55);
             }
             Set(p, claim, str);
+        }
+
+        // The claims a person without a family to keep starts from: their strongest side, in their own words.
+        static readonly string[] Natures =
+        {
+            "means to rise in the world", "always wants to know more", "open-handed with neighbours", "a person of my word",
+            "afraid of little", "steady and slow to anger", "at home among people", "soft-hearted for those in trouble",
+            "careful, trusts slowly", "stands by my friends",
+        };
+        const string OwnTrade = "proud of my trade", OwnWay = "makes my own way";
+
+        static string OwnNature(NpcProfile p, LifeState l)
+        {
+            int[] sides = { l.Ambition, l.Curiosity, l.Generosity, l.Honesty, l.Courage, l.Patience, l.Sociability, l.Empathy, l.Caution, l.Loyalty };
+            int best = -1;
+            for (int i = 0; i < sides.Length; i++)
+                if (sides[i] >= 62 && (best < 0 || sides[i] > sides[best]))
+                    best = i;
+            if (best >= 0)
+                return Natures[best];
+            return string.IsNullOrEmpty(p.Occupation) || p.Occupation == "commoner" ? OwnWay : OwnTrade;
+        }
+
+        /// <summary>
+        /// True for a claim that was only ever a starting guess and no longer fits the records: a provider or a
+        /// protector of kin with nobody to keep, or somebody who has a family to keep by now and still holds the
+        /// starting guess of a single person. A claim a real deed or a check set has another strength and stays.
+        /// </summary>
+        static bool StaleSeed(NpcProfile p, string row)
+        {
+            string[] parts = (row ?? "").Split('|');
+            int str;
+            if (parts.Length < 2 || !int.TryParse(parts[1], out str))
+                return false;
+            if (parts[0] == Provider && str == SeedStrength)
+                return NpcKinFacts.Dependents(p) == 0;
+            if (parts[0] == Protector && (str == 55 || str == 60))
+                return !NpcKinFacts.HasKin(p);
+            if (str == SeedStrength && (parts[0] == OwnTrade || parts[0] == OwnWay || Array.IndexOf(Natures, parts[0]) >= 0))
+                return NpcKinFacts.Dependents(p) > 0;
+            return false;
+        }
+
+        /// <summary>
+        /// Before a talk: a claim about a family, held by somebody the records give none (it grew from sharing food or
+        /// finding one's own supper), becomes the nearest true claim at the same strength. True when it changed.
+        /// </summary>
+        public static bool FitRecords(NpcProfile p)
+        {
+            LifeState l = p != null ? NpcSimStore.Life(p) : null;
+            if (l == null || l.SelfImage == null || l.SelfImage.Count == 0)
+                return false;
+            string[] parts = (l.SelfImage[0] ?? "").Split('|');
+            int str;
+            if (parts.Length < 2 || !int.TryParse(parts[1], out str))
+                return false;
+            string job = (p.Occupation ?? "").ToLowerInvariant();
+            if (parts[0] == Provider && NpcKinFacts.Dependents(p) == 0)
+                Set(p, OwnWay, str);
+            else if (parts[0] == Protector && !NpcKinFacts.HasKin(p))
+                Set(p, job.Contains("guard") ? TownGuard : job.Contains("priest") || job.Contains("healer") ? SickGuard : Natures[2], str);
+            else
+                return false;
+            return true;
         }
 
         public static void Set(NpcProfile p, string claim, int strength)
@@ -70,12 +143,14 @@ namespace NpcMinds
             int bump = 0;
             if (deed == "tended_kin" || deed == "shared_food")
             {
-                want = Protector;
+                // Reason: sharing food with a neighbour does not make a person with no kin a protector of kin.
+                want = deed == "tended_kin" || NpcKinFacts.HasKin(p) ? Protector : Natures[2];
                 bump = 6;
             }
             else if (deed == "got_advice" || deed == "found_food")
             {
-                want = Provider;
+                // Reason: nor does finding one's own supper make a provider for a house nobody else lives in.
+                want = NpcKinFacts.Dependents(p) > 0 ? Provider : OwnWay;
                 bump = 4;
             }
             else if (deed == "kept_watch")
@@ -96,7 +171,7 @@ namespace NpcMinds
                 return;
             Ensure(p);
             // Reason: match claim text loosely ("protector of kin" via "protector").
-            string part = want.Split(' ')[0];
+            string part = want == Protector || want == Provider ? want.Split(' ')[0] : want;
             int cur2 = Strength(p, part);
             Set(p, want, Mathf.Clamp(Mathf.Max(cur2, 30) + bump, 1, 100));
         }
@@ -229,12 +304,23 @@ namespace NpcMinds
             string[] parts = l.SelfImage[0].Split('|');
             if (parts.Length < 1 || string.IsNullOrEmpty(parts[0]))
                 return;
-            sb.Append("How you see yourself: ").Append(parts[0])
-              .Append(". Let that shape what you ask for and what you refuse.\n");
+            // Reason: "let that shape what you ask for" had people announce the claim itself in every answer.
+            sb.Append("How you see yourself, privately: ").Append(parts[0])
+              .Append(". It colours what you do and what you refuse; you do not say it aloud unless asked what kind of person you are.\n");
+            NpcKinFacts.Describe(sb, p);
         }
+
+        static readonly System.Text.RegularExpressions.Regex AsksSelf = new System.Text.RegularExpressions.Regex(
+            @"\b(who\s+are\s+you|what\s+(kind|sort|manner)\s+of\s+(man|woman|person|fellow)|about\s+yourself|describe\s+yourself|" +
+            @"how\s+do\s+you\s+see\s+yourself|what\s+are\s+you\s+like|what\s+drives\s+you|what\s+matters\s+to\s+you)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         public static string Truth(NpcProfile p, string playerLine)
         {
+            // Reason: this stood beside EVERY line the player said, so the claim ("provider for the house") was the
+            // freshest thing in mind whatever was asked. It belongs only to a question about who they are.
+            if (string.IsNullOrEmpty(playerLine) || !AsksSelf.IsMatch(playerLine))
+                return "";
             Ensure(p);
             LifeState l = NpcSimStore.Life(p);
             if (l.SelfImage == null || l.SelfImage.Count == 0)

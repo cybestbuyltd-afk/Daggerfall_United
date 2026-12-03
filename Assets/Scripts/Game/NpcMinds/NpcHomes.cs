@@ -230,6 +230,9 @@ namespace NpcMinds
                 here.Sort((a, b) => b.ArrivedDay.CompareTo(a.ArrivedDay));
                 for (int i = Cap; i < here.Count; i++)
                 {
+                    // Reason: the game's own figures of a house are not turned out because the house is full.
+                    if (NpcTownCensus.Placed(here[i]))
+                        continue;
                     ClearHome(here[i]);
                     freed++;
                 }

@@ -176,6 +176,8 @@ namespace NpcMinds
             NpcCustoms.Day(t, ts, folk, day, rng);
             int c3 = Coin(ts, folk);
             NpcFestivals.Day(t, ts, folk, day);
+            NpcTownFair.Day(t, ts, folk, day);
+            NpcTownClean.Day(t, ts, folk, day);
             NpcMigration.Day(t, ts, folk, day, rng);
             NpcTrips.Day(t, ts, folk, day, rng);
             // Reason: T6.03 - funded watch or guilds may break a living band on the road.

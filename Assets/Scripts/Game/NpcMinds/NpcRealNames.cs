@@ -69,6 +69,9 @@ namespace NpcMinds
         {
             if (string.IsNullOrEmpty(s) || p == null)
                 return s;
+            // Reason: the place in a guild task ("Go over to The Greencroft Residence") is the game's own word, not a made-up name.
+            if (NpcOfficeQuests.Quotes(p, s))
+                return s;
             HashSet<string> known = Known(p);
             foreach (Match m in PlaceRef.Matches(s))
             {

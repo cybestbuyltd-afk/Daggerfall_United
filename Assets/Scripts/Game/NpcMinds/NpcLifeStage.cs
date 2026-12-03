@@ -55,8 +55,16 @@ namespace NpcMinds
             if (p == null || p.Age < 0)
                 return;
             if (IsChild(p))
-                sb.Append(" You are a child: you live with your parents, you have no trade and no money of your own, you play in the street" +
-                          " by your door around midday and are home by evening. Speak as a child of ").Append(p.Age).Append(" does - short, plain, curious.");
+            {
+                string kin = NpcChildMind.Parents(p);
+                sb.Append(" You are a child of ").Append(p.Age).Append(". ");
+                if (kin.Length > 0)
+                    sb.Append("You live with ").Append(kin).Append(". Those are your parents. You know their names and you say them when asked. You never say you do not know them. ");
+                else
+                    sb.Append("You live at home in this town. Nothing is recorded about your parents, so you name none, you do not say you live alone, and you do not say that something happened to them. ");
+                sb.Append("You have no trade, no stall, no shop, no goods and no money. You play by your own door around midday and you are home by evening. ")
+                  .Append("Speak in one or two short sentences a child of ").Append(p.Age).Append(" would use. You do not offer work, food, gold or a quest.");
+            }
             else if (p.GrownDay >= 0)
                 sb.Append(" You were a child in this town and came of age ").Append(NpcWorldStore.Today() - p.GrownDay).Append(" days ago.");
             if (IsElder(p))

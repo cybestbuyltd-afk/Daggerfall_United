@@ -3,6 +3,7 @@
 // story, service (shop/guild/temple/tavern) or child NPCs.
 using System.Collections.Generic;
 using UnityEngine;
+using DaggerfallWorkshop;
 using DaggerfallWorkshop.Game;
 
 namespace NpcMinds
@@ -15,6 +16,9 @@ namespace NpcMinds
         static float nextScan;
         static string stayKey = "";
         static int stayBuilding;
+        static float stayUntil;
+        static int claimKey = int.MinValue;
+        static bool claimYes;
 
         public static void Tick()
         {
@@ -23,6 +27,15 @@ namespace NpcMinds
             nextScan = Time.realtimeSinceStartup + ScanInterval;
             if (GameManager.Instance.PlayerGPS == null || !GameManager.Instance.PlayerGPS.CurrentLocation.Loaded)
                 return;
+            // Reason: the hold from a talk ends once the player is back outside, so the next visit follows the day.
+            PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
+            if (pee != null && !pee.IsPlayerInsideBuilding)
+            {
+                stayKey = "";
+                stayBuilding = 0;
+                stayUntil = 0f;
+            }
+            claimKey = int.MinValue;
 
             RestoreReturned();
             HideAbsent();
@@ -151,7 +164,7 @@ namespace NpcMinds
             }
         }
 
-        /// <summary>The person being talked to stays in this building until the player leaves it.</summary>
+        /// <summary>The person a talk was opened with stays through the conversation.</summary>
         public static void Stay(NpcProfile p)
         {
             PlayerEnterExit pee = GameManager.HasInstance ? GameManager.Instance.PlayerEnterExit : null;
@@ -159,10 +172,25 @@ namespace NpcMinds
             {
                 stayKey = "";
                 stayBuilding = 0;
+                stayUntil = 0f;
                 return;
             }
             stayKey = p.Key;
             stayBuilding = pee.BuildingDiscoveryData.buildingKey;
+            stayUntil = float.MaxValue;
+        }
+
+        /// <summary>The talk has closed. They stay in the room until the player leaves the building.</summary>
+        public static void TalkEnded()
+        {
+            // Reason: shortening the hold here made the next scan deactivate the person as the window closed.
+            // A static figure cannot walk out; removing them is the disappearance the player reported.
+        }
+
+        /// <summary>The grace after a talk is over, so the schedule applies. A check uses this; play uses the clock.</summary>
+        public static void LetSchedule()
+        {
+            stayUntil = 0f;
         }
 
         static bool Staying(NpcProfile p)
@@ -175,7 +203,38 @@ namespace NpcMinds
                 stayKey = "";
                 return false;
             }
+            if (Time.realtimeSinceStartup >= stayUntil)
+            {
+                stayKey = "";
+                return false;
+            }
             return true;
+        }
+
+        /// <summary>True when this person is in this house as a visitor, not because they live here.</summary>
+        public static bool Visiting(NpcProfile p, int building)
+        {
+            if (p == null || building == 0)
+                return false;
+            LifeState l = NpcSimStore.Life(p);
+            return l != null && l.Place == "visit:" + building;
+        }
+
+        /// <summary>Mark that this person is visiting this building, or clear that mark when <paramref name="building"/> is 0.</summary>
+        public static void MarkVisit(NpcProfile p, int building)
+        {
+            if (p == null)
+                return;
+            LifeState l = NpcSimStore.Life(p);
+            if (l == null)
+                return;
+            if (building == 0)
+            {
+                if (l.Place != null && l.Place.StartsWith("visit:"))
+                    l.Place = "";
+                return;
+            }
+            l.Place = "visit:" + building;
         }
 
         /// <summary>Drop a figure from the away list. A check puts back the face it borrowed.</summary>
@@ -188,21 +247,43 @@ namespace NpcMinds
         /// <summary>Hide residents who are not home, on the interior that just opened, before the player can speak to them.</summary>
         public static void HideHere(Transform root)
         {
+            claimKey = int.MinValue;
             if (root == null)
                 return;
+            PlayerEnterExit inside = GameManager.Instance != null ? GameManager.Instance.PlayerEnterExit : null;
+            int here = inside != null && inside.IsPlayerInsideBuilding ? inside.BuildingDiscoveryData.buildingKey : 0;
+            // Reason: a claimed-empty house still showed stock faces that were not under "People Flats".
+            bool strip = NpcEmptyHomeDoor.ClaimedOut(here);
+            int figures = 0, away = 0;
             foreach (StaticNPC npc in root.GetComponentsInChildren<StaticNPC>(true))
             {
                 if (npc == null || NpcBody.IsFlatBody(npc))
                     continue;
+                figures++;
                 NpcProfile p = NpcProfileStore.FindByKey(NpcTarget.KeyOf(npc));
-                if (p == null || Staying(p) || !Away(npc, p))
+                if (p == null)
+                {
+                    if (strip && !NpcTarget.IsQuestNpc(npc) && npc.gameObject.activeSelf)
+                    {
+                        npc.gameObject.SetActive(false);
+                        if (!hidden.Contains(npc))
+                            hidden.Add(npc);
+                    }
                     continue;
+                }
+                if (Staying(p) || !Away(npc, p))
+                    continue;
+                away++;
                 if (!npc.gameObject.activeSelf)
                     continue;
                 npc.gameObject.SetActive(false);
                 if (!hidden.Contains(npc))
                     hidden.Add(npc);
             }
+            // Reason: one line per building entered, so an empty house can be traced to who was sent away and at what hour.
+            if (here != 0 && figures > 0)
+                Debug.Log("NPC Minds presence " + here + ": " + (figures - away) + " of the game's " + figures +
+                          " figures stand here at " + NpcRoutine.Hour() + ":00; " + away + " are away by their day.");
         }
 
         /// <summary>True when this stock figure must not be standing here now.</summary>
@@ -226,13 +307,48 @@ namespace NpcMinds
                 return false;
             PlayerEnterExit pee = GameManager.Instance.PlayerEnterExit;
             int building = pee.IsPlayerInsideBuilding ? pee.BuildingDiscoveryData.buildingKey : 0;
-            if (building == 0 || npc.Data.buildingKey != building || !NpcSiteDoors.IsResidence(building))
+            if (building == 0 || npc.Data.buildingKey != building)
                 return false;
-            // Reason: Request M - a child of the house is out in the street at the hours their day says play
-            // (NpcChildPlay shows them by the door); at every other hour the child is where the game drew them.
+            // Reason: Request M - a child is out in the street at the hours their day says play (NpcChildPlay shows
+            // them by the door); at every other hour the child is where the game drew them. This holds for a child
+            // the game drew in a tavern or temple too - left standing inside as well, they were in two places.
             if (npc.IsChildNPC)
                 return NpcChildPlay.AtPlay(p);
-            return !NpcSiteDoors.LivesHere(p, building) || !NpcFamilyLife.OughtToBeHome(p);
+            if (!NpcSiteDoors.IsResidence(building))
+                return false;
+            // Reason: a visitor is in the room on purpose while the people who live here are out.
+            if (Visiting(p, building))
+                return false;
+            // Reason: talking creates a profile for a stock face. In a house no household claims, that face
+            // is who lives there; hiding them because the new profile has no home is the vanish on close.
+            if (!NpcSiteDoors.LivesHere(p, building))
+                return HouseHasHousehold(building);
+            return !NpcFamilyLife.OughtToBeHome(p);
+        }
+
+        /// <summary>True when some living person of this town is recorded in this house.</summary>
+        static bool HouseHasHousehold(int building)
+        {
+            if (building == claimKey)
+                return claimYes;
+            claimKey = building;
+            claimYes = false;
+            PlayerGPS gps = GameManager.Instance.PlayerGPS;
+            if (gps == null || !gps.CurrentLocation.Loaded)
+                return false;
+            List<NpcProfile> folk = NpcProfileStore.AllInTown(gps.CurrentRegionName, gps.CurrentLocation.Name);
+            if (folk == null)
+                return false;
+            for (int i = 0; i < folk.Count; i++)
+            {
+                NpcProfile q = folk[i];
+                if (q != null && q.Status != "dead" && q.Status != "exiled" && NpcSiteDoors.LivesHere(q, building))
+                {
+                    claimYes = true;
+                    break;
+                }
+            }
+            return claimYes;
         }
 
         /// <summary>

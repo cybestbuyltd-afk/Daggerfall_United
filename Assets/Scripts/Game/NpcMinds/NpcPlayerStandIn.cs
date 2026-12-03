@@ -150,7 +150,7 @@ namespace NpcMinds
             n += Blank(ref p.Spouse) + Blank(ref p.Bond) + Blank(ref p.ShopName) + Blank(ref p.Guild) + Blank(ref p.JealousOf);
             n += Blank(ref p.NeedKind) + Blank(ref p.NeedFoe) + Blank(ref p.NeedText) + Blank(ref p.NeedCause) + Blank(ref p.NeedQuest);
             n += Blank(ref p.OwnNews) + Blank(ref p.OwnNewsKind) + Blank(ref p.OwnNewsPlace);
-            n += Blank(ref p.FeelingWhy) + Blank(ref p.FearWhy) + Blank(ref p.AngerWhy);
+            n += Blank(ref p.FeelingWhy) + Blank(ref p.FearWhy) + Blank(ref p.AngerWhy) + Blank(ref p.SadWhy);
             n += Zero(ref p.HomeKey) + Zero(ref p.WorkKey) + Zero(ref p.TimesMet) + Zero(ref p.Disposition) + Zero(ref p.Gold) + Zero(ref p.ShopAccount);
             n += Zero(ref p.Joy) + Zero(ref p.Anger) + Zero(ref p.Fear) + Zero(ref p.Sadness) + Zero(ref p.Jealousy) + Zero(ref p.SadDays);
             if (p.HasShop) { p.HasShop = false; n++; }

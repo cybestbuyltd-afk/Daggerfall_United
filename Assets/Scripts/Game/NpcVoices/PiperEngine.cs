@@ -79,7 +79,12 @@ namespace NpcVoices
 
         protected override string BuildRequest(string text, string key, string gender, float speed, string outputFile)
         {
-            int speaker = VoiceCatalog.Speaker(ModelName, SpeakerCount, key, gender);
+            int speaker;
+            // Reason: the id kept for this person; the hash is only the first time, before one is kept
+            if (!int.TryParse(VoiceHeld.Piper, out speaker) || speaker < 0)
+                speaker = VoiceCatalog.Speaker(ModelName, SpeakerCount, key, gender);
+            if (SpeakerCount > 1 && speaker >= SpeakerCount)
+                speaker = speaker % SpeakerCount;
             return "{\"text\":" + SpeechText.JsonString(text) +
                    (SpeakerCount > 1 ? ",\"speaker_id\":" + speaker : "") +
                    ",\"output_file\":\"" + outputFile + "\"}";

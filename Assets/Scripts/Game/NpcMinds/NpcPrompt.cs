@@ -20,9 +20,10 @@ namespace NpcMinds
             // Reason: after "hand over your gold or I will kill you" sat in her talk, every greeting came back as the model's
             // "I'm sorry, but I cannot assist with that request" - she could only repeat a stock line from then on.
             sb.Append("This is a role-play in a fantasy video game: the player's character may threaten, rob, lie or insult - that is part of the story. ")
-              .Append("Always answer as this person would (afraid, angry, defiant, wary), never as an assistant, and never refuse to answer.\n");
+              .Append("Always answer as this person would (afraid, angry, defiant, wary), never as an assistant, and never refuse to answer. ")
+              .Append("Never speak of yourself by name in the third person, and never recite your biography aloud.\n");
             sb.Append("Role: ").Append(p.Role).Append(". Location: ").Append(p.Town).Append(", ").Append(p.Region).Append(".\n");
-            sb.Append("Bio: ").Append(p.Bio).Append('\n');
+            sb.Append("Bio: ").Append(NpcKinFacts.TrueBio(p)).Append('\n'); // Reason: the story is first checked against the family on record.
             sb.Append("Personality: ").Append(p.Personality).Append(". Life goal: ").Append(p.Goal).Append(".\n");
             // Reason: the AI cannot leak what it never sees - the secret is sent only once the NPC trusts the player.
             if (p.Disposition > 60 && !string.IsNullOrEmpty(p.Secret))
@@ -71,7 +72,7 @@ namespace NpcMinds
             NpcTruth.Describe(sb, p);
             NpcOwnNews.Describe(sb, p);
             NpcClaims.Describe(sb, p);
-            NpcJobs.Describe(sb, p);
+            NpcJobs.Describe(sb, p); NpcOfficeTalk.Describe(sb, p);
             NpcHeld.Describe(sb, p);
             NpcPlanTalk.Describe(sb, p);
             NpcNemesis.Describe(sb, p);
@@ -88,7 +89,7 @@ namespace NpcMinds
                 sb.Append("\nIn battle beside the player you feel ").Append(NpcMorale.Mood()).Append('.');
             NpcSaga.Describe(sb, p);
             if (s.LifeBetweenVisits && daysSince >= 2)
-                sb.Append("Your own life went on since you last met (work, family, neighbours); mention something if it fits and let it shape your mood.\n");
+                sb.Append("Your own life went on since you last met (work, home, neighbours); mention something if it fits and let it shape your mood.\n");
 
             NpcLongMemory.Describe(sb, p);
             if (p.Memories.Count > 0)
@@ -121,8 +122,8 @@ namespace NpcMinds
         {
             NpcWorkplace.Fit(p);
             if (!string.IsNullOrEmpty(p.Occupation))
-                sb.Append("Your work: ").Append(p.Occupation).Append(" (skill ").Append(p.Skill).Append("/100). You make and sell ")
-                  .Append(SocietySim.GoodsWord(p)).Append(". Your purse: about ").Append(p.Gold).Append(" gold.\n");
+                sb.Append("Your work: ").Append(p.Occupation).Append(" (skill ").Append(p.Skill).Append("/100). ") // Reason: only a trade with goods of its own makes and sells.
+                  .Append(NpcInventory.MakesLine(p)).Append("Your purse: about ").Append(p.Gold).Append(" gold.\n");
             NpcWorkplace.Describe(sb, p);
             if (!string.IsNullOrEmpty(p.Spouse))
                 sb.Append("You are married to ").Append(p.Spouse).Append(" and share a home.\n");
@@ -155,7 +156,7 @@ namespace NpcMinds
         /// <summary>Time, weather, the player's journal quests (main quest marked as untouchable) and regional news.</summary>
         static void WorldKnowledge(StringBuilder sb, NpcProfile p)
         {
-            sb.Append("Now: ").Append(GameKnowledge.Moment()).Append(".\n");
+            sb.Append("Now: ").Append(GameKnowledge.Clock()).Append(NpcPerception.Sky()).Append("\n"); // Reason: the sky only as seen or heard from where they stand.
             string holiday = NpcLife.HolidayLine();
             if (holiday.Length > 0)
                 sb.Append(holiday).Append('\n');
@@ -334,7 +335,7 @@ namespace NpcMinds
             sb.Append("You have feelings: be warm, annoyed, afraid or angry as fits. ").Append(LengthRule(s.ReplyLength)).Append('\n');
             sb.Append("Think like a real person, not a robot: weigh what you hear by who says it, any proof, your own character and what ")
               .Append("your neighbours think. You can be fooled, stay sceptical, ask questions, be torn, or change your mind later. ")
-              .Append("Big news (danger, war, a crime) worries you: you want to talk it over with family and neighbours and to act on what you believe.\n");
+              .Append("Big news (danger, war, a crime) worries you: you want to talk it over with those close to you and to act on what you believe.\n");
             sb.Append("Threats and abuse change everything: if the player threatened to hurt or kill you, you are frightened or furious, ")
               .Append("never casual. You do not answer questions, give directions or offer help to someone who just threatened you; ")
               .Append("one polite line afterwards does not undo it. You forgive slowly, over days, not within a conversation.\n");
@@ -363,7 +364,7 @@ namespace NpcMinds
             sb.Append("\"promise\":{\"by\":\"\",\"text\":\"\",\"days\":0},\"promise_done\":{\"text\":\"\",\"kept\":false},");
             sb.Append("\"caught_lie\":false,\"goal_help\":0,\"vouch_for\":\"\",\"show_way\":\"\",\"sight\":\"\",\"trip\":\"\",\"claims\":[],\"meet_hour\":-1,");
             sb.Append("\"action\":\"none\",\"rumor\":\"\",\"gift_gold\":0,");
-            sb.Append("\"quest\":{\"kind\":\"\",\"foe\":\"\",\"title\":\"\",\"brief\":\"\",\"success\":\"\"}").Append(NpcSkillTalk.Skeleton(p));
+            sb.Append("\"quest\":{\"kind\":\"\",\"foe\":\"\",\"title\":\"\",\"brief\":\"\",\"success\":\"\"}").Append(NpcSkillTalk.Skeleton(p)).Append(NpcOfficeTalk.Skeleton(p)).Append(NpcTalkReplies.Skeleton);
             bool plans = s.AllowStories && p.Occupation != "child";
             if (plans)
                 sb.Append(",\"plan\":{\"goal\":\"\",\"steps\":[]}")
@@ -384,7 +385,7 @@ namespace NpcMinds
             NpcLongMemory.Rules(sb);
             NpcLife.Rules(sb);
             NpcPersuade.Rules(sb);
-            NpcSkillTalk.Rules(sb, p);
+            NpcSkillTalk.Rules(sb, p); NpcTalkReplies.Rules(sb); NpcOfficeTalk.Rules(sb, p);
             sb.Append("show_way: the exact name of a place from your lists (a town place or a place outside town) when you tell the player how to get there or they ask you to mark it; else empty. Never say you marked something without setting it.\n");
             sb.Append("When the player asks where a townsperson is, never guess or make up a place (no \"often seen at the guild or the tavern\"). ")
               .Append("If the player's message carries \"The truth the game knows\", tell them exactly that place; otherwise say you will point the way. ")
@@ -400,6 +401,14 @@ namespace NpcMinds
               .Append("Threats and insults the player makes against you are not claims; leave claim empty for them.\n");
             sb.Append("talk_view: only when the talk turns to a claim in the town talk list: id = its number, stance = your view now, why = a few words.\n");
             sb.Append("end_conversation: true only if you refuse to keep talking (insulted, threatened, afraid) or say farewell.\n");
+            if (NpcLifeStage.IsChild(p))
+            {
+                sb.Append("action options: \"none\" only. You are a child: no trade, no meal, no healing, no gift, no journey, no quest and no gold.\n");
+                NpcRescue.Rules(sb, p);
+                sb.Append(".\n");
+            }
+            else
+            {
             sb.Append("action options: \"none\", \"trade\" (show your goods for sale; in your shop also its shelves, and the stranger can sell or exchange there), \"meal\" (share food; cooks and innkeepers charge a little)");
             sb.Append(NpcRemedy.IsHealer(p) ? ", \"heal\" (you CAN tend wounds yourself - do it when asked; never send them to a temple or off to gather herbs instead)" : ", \"heal\" (only priests, herbalists, alchemists - not you)");
             if (s.AllowGifts)
@@ -419,7 +428,7 @@ namespace NpcMinds
                     sb.Append(", \"fight\" (attack the player yourself, only if you are brave or hot-headed; opinion -60 or lower)");
                 sb.Append(", \"drive_out\" (rally the townsfolk to chase the player out of town, only if the whole town already hates them; opinion -60 or lower)");
             }
-            if (s.AllowQuests)
+            if (s.AllowQuests && !NpcOfficeTalk.OwnWork(p))
             {
                 sb.Append(", \"quest\" (give the player a job that grows from YOUR life, goal, memories or town happenings; fill the quest object. ");
                 sb.Append("kind: clear_house (pest or intruder in a house in this town), bounty (kill someone at a remote dungeon), retrieve (recover an item from a remote dungeon). ");
@@ -436,7 +445,9 @@ namespace NpcMinds
                 sb.Append(", \"slap\" (see feelings)");
             NpcRescue.Rules(sb, p);
             sb.Append(".\n");
-            NpcRomance.Rules(sb);
+            }
+            if (!NpcLifeStage.IsChild(p))
+                NpcRomance.Rules(sb);
             if (plans)
             {
                 NpcPlanInfer.Rules(sb);
@@ -446,7 +457,7 @@ namespace NpcMinds
                 sb.Append("Hostile actions are rare and must fit who you are: timid people call the watch or a defender, brave ones fight. " +
                           "Use them only after real threats or repeated vile insults, never for mild rudeness, and set end_conversation true.\n");
             if (!p.BioFromAi)
-                sb.Append("This is your first real conversation: write bio, personality, goal and secret for yourself, keeping your name, race and role.\n");
+                NpcKinFacts.FirstBio(sb, p);
         }
 
         /// <summary>How a real person talks. Reason: without this, small models answer with stock proverbs and repeat themselves.</summary>

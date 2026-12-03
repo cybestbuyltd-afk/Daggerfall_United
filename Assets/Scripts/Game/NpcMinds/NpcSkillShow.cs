@@ -75,6 +75,85 @@ namespace NpcMinds
                   .Append(Text(last.Notes[last.Notes.Count - 1])).Append('\n');
         }
 
+        /// <summary>The talk window's Skills page: every skill in the book, so a new one is visible.</summary>
+        public static void TalkRows(NpcProfile p, List<string> rows)
+        {
+            if (p == null)
+            {
+                rows.Add("No person.");
+                return;
+            }
+            List<LearnedSkill> mine = Sorted(p);
+            int learned = 0, told = 0;
+            foreach (LearnedSkill s in mine)
+            {
+                if (s.Told)
+                    told++;
+                else if (!s.Trade)
+                    learned++;
+            }
+            rows.Add(p.Name);
+            if (mine.Count == 0)
+            {
+                rows.Add("Nothing is written in the skill book yet.");
+                return;
+            }
+            rows.Add(mine.Count + (mine.Count == 1 ? " skill" : " skills") + " in the book. " +
+                learned + " learned besides the trade" + (told > 0 ? ". " + told + " only heard, never tried." : "."));
+            foreach (LearnedSkill s in mine)
+            {
+                rows.Add("");
+                rows.Add(Head(s));
+                rows.Add(NpcProfileStore.Clip(Detail(mine, s), 96));
+                if (!s.Told && s.How != null && s.How.Length > 0)
+                    rows.Add("Way: \"" + NpcProfileStore.Clip(s.How, 80) + "\"");
+                if (s.Notes != null && s.Notes.Count > 0)
+                    rows.Add("Lately: " + NpcProfileStore.Clip(Text(s.Notes[s.Notes.Count - 1]), 80));
+            }
+            LifeState life = NpcSimStore.Life(p);
+            if (life != null && !string.IsNullOrEmpty(life.WantSkill))
+            {
+                rows.Add("");
+                rows.Add("Wants to learn: " + life.WantSkill);
+            }
+        }
+
+        static string Head(LearnedSkill s)
+        {
+            if (s.Told)
+                return s.Name + " - only told, never tried";
+            string kind = s.Trade ? "their trade" : s.Made ? "learned, their own idea" : "learned";
+            return s.Name + " - " + NpcSkillBook.Word(s.Level) + ", level " + s.Level + " - " + kind;
+        }
+
+        static string Detail(List<LearnedSkill> mine, LearnedSkill s)
+        {
+            if (s.Told)
+                return s.From != null && s.From.Length > 0 ? NpcJournalText.Cap(s.From) : "Heard how it is done";
+            string line = s.From != null && s.From.Length > 0 ? NpcJournalText.Cap(Came(s)) : "No record of how it was learned";
+            line += ". Used " + s.Uses + (s.Uses == 1 ? " time" : " times");
+            if (s.Wins > 0)
+                line += ", " + s.Wins + " went well";
+            string parent = ParentName(mine, s);
+            if (parent.Length > 0)
+                line += ". Grew out of " + parent;
+            if (s.Day >= 0)
+                line += ". Since " + NpcDays.Spoken(s.Day);
+            if (s.LastDay >= 0 && s.LastDay != s.Day)
+                line += ". Last used " + NpcDays.Spoken(s.LastDay);
+            return line;
+        }
+
+        static string ParentName(List<LearnedSkill> mine, LearnedSkill s)
+        {
+            if (s.Parent == null || s.Parent.Length == 0)
+                return "";
+            foreach (LearnedSkill o in mine)
+                if (o.Id == s.Parent && o.Name != null)
+                    return o.Name;
+            return "";
+        }
+
         /// <summary>Rows for the Bio & memories window.</summary>
         public static void BioRows(NpcProfile p, List<string> rows)
         {

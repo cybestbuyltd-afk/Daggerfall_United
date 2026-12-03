@@ -176,6 +176,7 @@ namespace NpcMinds
                 sb.Append("Your town keeps ").Append(f.Name).Append(" every year (").Append(NpcSimStore.DaysUntil(f.DayOfYear)).Append(" days from now), for: ")
                   .Append(f.Why).Append(f.Founders.Length > 0 ? " - thanks to " + f.Founders : "").Append(".\n");
             }
+            NpcTownFair.Describe(sb, p);
             string past = Past(ts, 3);
             if (past.Length > 0)
                 sb.Append("What " + p.Town + " remembers (true history; never invent other great events): ").Append(past).Append("\n");

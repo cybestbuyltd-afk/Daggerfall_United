@@ -34,20 +34,28 @@ namespace NpcMinds
                             : pr.DueDay == today ? "due today" : "due in " + (pr.DueDay - today) + " day(s)";
                 lines.Add((pr.By == "npc" ? "You promised the player: " : "The player promised you: ") + pr.Text + " (" + when + ")");
             }
+            NpcSelfCorrect.Describe(sb, p);
+            NpcOwnWordKeep.Describe(sb, p, today);
+            NpcOwnWordDeed.Describe(sb, p);
+            NpcReward.Describe(sb, p);
             if (lines.Count == 0)
                 return;
             sb.Append("Open promises between you:\n");
             foreach (string l in lines)
                 sb.Append("- ").Append(l).Append('\n');
+            // Reason: a herbalist who had said she would bring the herbs told the player "don't forget about those herbs"
+            // and then blamed them for coming without - whose task a promise is must be said, not left to the chat lines.
+            sb.Append("A promise marked \"You promised\" is YOUR task: never ask the player to do it, never remind them of it as theirs, never blame them for it. ")
+              .Append("A promise marked \"The player promised\" is theirs. If they say you mixed this up, check this list and own it.\n");
         }
 
         public static void Rules(StringBuilder sb)
         {
             sb.Append("promise: when the player promises you something (\"I will bring you...\", \"I will pay you back\") set by \"player\"; ")
-              .Append("when you promise them something set by \"me\"; text = the promise in a few words, days = when it should be done. Else leave text empty.\n");
-            sb.Append("promise_done: when the player shows they kept a promise (or admits failing it), text = which one, kept = true/false. ")
-              .Append("An item is only handed over when the game says so in \"(The truth the game knows: ...)\"; if it says nothing changed hands, ")
-              .Append("the promise is NOT kept - never thank them for it.\n");
+              .Append("when YOU say you will bring, fetch, make, pay or do something for them later, ALWAYS set by \"me\"; text = the promise in a few words, days = when it should be done. Else leave text empty.\n");
+            sb.Append("promise_done: leave this empty when the player only says they did the task. A claim is not the deed. ")
+              .Append("Never thank them, never say the task is finished or broken, and never say you are giving the reward, until a game note says the deed happened. ")
+              .Append("When it has, say the reward is on the list for them to take. You do not put it in their hands yourself.\n");
         }
 
         /// <summary>New and fulfilled promises from the reply.</summary>
@@ -55,35 +63,42 @@ namespace NpcMinds
         {
             if (!string.IsNullOrEmpty(r.PromiseText) && (r.PromiseBy == "player" || r.PromiseBy == "me"))
                 AddPromise(p, r.PromiseBy == "me" ? "npc" : "player", r.PromiseText, r.PromiseDays);
+            // Reason: the AI often says "I'll bring the herbs" and leaves the promise field empty; her own words are the record.
+            else
+                NpcOwnWord.Note(p, r);
             // Reason: only a real deed (KeptByDeed) earns the reward; the AI saying "kept" just closes the promise.
+            // Reason: the player's word neither finishes nor breaks a task. Only a deed does (KeptByDeed, a finished step).
             if (!string.IsNullOrEmpty(r.PromiseDone))
-            {
-                if (r.PromiseKept)
-                    Close(p, r.PromiseDone);
-                else
-                    Resolve(p, r.PromiseDone, false);
-            }
+                NpcReward.Heard(p, r);
         }
 
-        static void AddPromise(NpcProfile p, string by, string text, int days)
+        public static void AddPromise(NpcProfile p, string by, string text, int days)
         {
             string clipped = NpcProfileStore.Clip(text, 120);
             foreach (NpcPromise pr in p.Promises)
                 if (!pr.Done && string.Equals(pr.Text, clipped, System.StringComparison.OrdinalIgnoreCase))
                     return;
+            // Reason: the same promise in other words ("I'll try to bring you clover" / "bring a handful of clover") was listed twice.
+            if (NpcOwnWord.Known(p, clipped, by))
+                return;
             int today = NpcProfileStore.CurrentDay();
             p.Promises.Add(new NpcPromise { By = by, Text = clipped, Day = today, DueDay = today + Mathf.Clamp(days <= 0 ? DefaultDays : days, 1, 60) });
             p.Promises.RemoveAll(x => x.Done && today - x.DueDay > 30);
             while (p.Promises.Count > MaxOpen)
                 p.Promises.RemoveAt(0);
             NpcProfileStore.AddMemory(p, by == "npc" ? "I promised the stranger: " + clipped + "." : "The stranger promised me: " + clipped + ".");
+            if (by == "npc")
+                NpcReward.FromPromise(p, clipped);
         }
 
         /// <summary>A real deed (an item really handed over) keeps the open promise it matches.</summary>
         public static void KeptByDeed(NpcProfile p, string what)
         {
             if (Best(p, what) != null)
+            {
                 Resolve(p, what, true);
+                NpcReward.Earn(p, what);
+            }
         }
 
         static void Resolve(NpcProfile p, string text, bool kept)
@@ -97,6 +112,7 @@ namespace NpcMinds
             {
                 p.Disposition = Mathf.Clamp(p.Disposition + KeptOpinion, -100, 100);
                 NpcProfileStore.AddMemory(p, "The stranger kept their word: " + match.Text + ".");
+                NpcTreatment.Note(p, NpcTreatment.KeptWord, 12, "kept their word to you: " + match.Text);
                 NpcWorldStore.AddGossip(town, p.Name + " says the stranger keeps their word.", 2);
                 NpcFeelings.Feel(p, 15, 0, 0, 0, 0, "the stranger kept a promise");
             }
@@ -120,6 +136,7 @@ namespace NpcMinds
             pr.Done = true;
             p.Disposition = Mathf.Clamp(p.Disposition + BrokenOpinion, -100, 100);
             NpcProfileStore.AddMemory(p, "The stranger broke their promise: " + pr.Text + ".");
+            NpcTreatment.Note(p, NpcTreatment.BrokeWord, -12, "broke their promise to you: " + pr.Text);
             NpcWorldStore.AddGossip(town, p.Name + " complains the stranger's promises are worth nothing.", -3);
             NpcFeelings.Feel(p, 0, 12, 0, 8, 0, "the stranger broke a promise");
         }
@@ -157,6 +174,13 @@ namespace NpcMinds
                 {
                     if (!pr.Done && pr.By == "player" && today > pr.DueDay + GraceDays && p.Status != "dead")
                         Broken(p, pr, NpcWorldStore.Town(p.Region, p.Town));
+                    // Reason: the person's own promise has no deed that closes it; long past its day it stops being repeated.
+                    // It is broken only after a meeting in which it could have been kept, else it lapses (NpcOwnWordKeep).
+                    else if (!pr.Done && pr.By == "npc")
+                    {
+                        NpcOwnWordDeed.Day(p, pr, today);
+                        NpcOwnWordKeep.Due(p, pr, today);
+                    }
                 }
             }
         }

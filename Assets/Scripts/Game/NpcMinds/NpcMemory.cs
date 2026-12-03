@@ -104,7 +104,7 @@ namespace NpcMinds
                     {
                         p.FeelingWhy = "";
                         p.FearWhy = "";
-                        p.AngerWhy = "";
+                        p.AngerWhy = p.SadWhy = "";
                         cut++;
                     }
                 }

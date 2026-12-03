@@ -28,7 +28,7 @@ namespace NpcMinds
 {
     public partial class NpcJournalWindow
     {
-        static readonly string[] TabNames = { "Contents", "Quests", "Plans", "Leads", "People", "City", "Events", "Days", "History" };
+        static readonly string[] TabNames = { "Contents", "Quests", "Plans", "Leads", "People", "City", "Events", "Days", "History", "Townsfolk" };
 
         Rect bookRect;
         bool single;

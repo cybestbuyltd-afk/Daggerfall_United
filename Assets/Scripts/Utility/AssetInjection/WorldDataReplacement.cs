@@ -466,6 +466,18 @@ namespace DaggerfallWorkshop.Utility.AssetInjection
 #endif
                         return true;
                     }
+                    // Reason: the glass patch for Taverns Redone lives beside that pack, and only while this add-on is on.
+                    // A loose file in WorldData still wins, because that is a file the player put there.
+                    string windowsPatch = WindowsPatchFile(fileName);
+                    if (windowsPatch != null)
+                    {
+                        string buildingReplacementJson = File.ReadAllText(windowsPatch);
+                        buildingData = (BuildingReplacementData)SaveLoadManager.Deserialize(typeof(BuildingReplacementData), buildingReplacementJson);
+#if !UNITY_EDITOR
+                        buildings.Add(blockRecordKey, buildingData);
+#endif
+                        return true;
+                    }
                     // Seek from mods
                     TextAsset buildingReplacementJsonAsset;
                     if (ModManager.Instance != null && ModManager.Instance.TryGetAsset(fileName, false, out buildingReplacementJsonAsset))
@@ -490,6 +502,15 @@ namespace DaggerfallWorkshop.Utility.AssetInjection
         /// Construct a location key. Note this is not the same as the LocationId in
         /// the DFLocation struct but may be a good value to use for new locations.
         /// </summary>
+        static string WindowsPatchFile(string fileName)
+        {
+            if (!DaggerfallUnity.Settings.TransparentWindows)
+                return null;
+            string path = Path.Combine(DaggerfallWorkshop.Game.Utility.ModSupport.BuiltInPacks.PathOf(
+                DaggerfallWorkshop.Game.Utility.ModSupport.BuiltInPacks.WindowsFolder), "WorldData", fileName);
+            return File.Exists(path) ? path : null;
+        }
+
         public static int MakeLocationKey(int regionIndex, int locationIndex)
         {
             return (locationIndex * 100) + regionIndex;

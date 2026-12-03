@@ -354,6 +354,7 @@ namespace NpcMinds
             NpcCrew.Ended(plan, reached, summary);
             NpcLife.GoalDeedEnded(owner, plan, reached);
             NpcReputation.FromPlan(plan, reached, summary);
+            NpcOwnWordKeep.PlanEnded(plan, reached, false);
             // Reason: same as Begin — Sync Save mid-SlowTick was agent≈300ms hitch.
             NpcProfileStore.MarkDirty();
         }

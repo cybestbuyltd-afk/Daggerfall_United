@@ -110,7 +110,7 @@ namespace NpcMinds
         {
             NpcNeeds.Clear(p);
             p.Joy = p.Anger = p.Fear = p.Sadness = p.Jealousy = 0;
-            p.FeelingWhy = "";
+            p.FeelingWhy = p.SadWhy = "";
             if (p.Memories != null)
                 p.Memories.RemoveAll(m => m != null && m.IndexOf("is hurt and needs help") >= 0);
             if (p.MemoryRecords != null)

@@ -156,11 +156,20 @@ namespace NpcMinds
             recorded.GetData(samples, 0);
             UnityEngine.Object.Destroy(recorded);
             float peak = 0f;
+            double sum = 0;
             for (int i = 0; i < samples.Length; i++)
-                peak = Mathf.Max(peak, Mathf.Abs(samples[i]));
+            {
+                float a = Mathf.Abs(samples[i]);
+                if (a > peak)
+                    peak = a;
+                sum += a * a;
+            }
             if (peak < SilentPeak)
                 return "No sound came from " + (device ?? "the Windows default microphone") + ". Check it is not muted and that Windows " +
                        "Settings > Privacy > Microphone lets desktop apps use it, or name another one in NPC Minds settings > Voice input > Microphone.";
+            // Reason: the person should hear a shout. The level is kept with the recording until the words come back.
+            float rms = samples.Length > 0 ? Mathf.Sqrt((float)(sum / samples.Length)) : 0f;
+            NpcVoiceTone.Measure(peak, rms);
             try
             {
                 Directory.CreateDirectory(Root);
@@ -168,6 +177,7 @@ namespace NpcMinds
             }
             catch (Exception ex)
             {
+                NpcVoiceTone.Clear();
                 return "Could not save the recording: " + ex.Message;
             }
             return null;
@@ -245,6 +255,7 @@ namespace NpcMinds
 
         public static void Cancel()
         {
+            NpcVoiceTone.Clear();
             if (clip != null)
             {
                 Microphone.End(device);

@@ -355,6 +355,7 @@ namespace NpcMinds
         public static void Complete(ActivePlan plan, PlanStep s, string hud)
         {
             s.Done = true;
+            NpcReward.OnStep(plan, hud);
             PlanStep next = Next(plan);
             NpcPlanTrack.Log(plan, hud);
             NpcHud.Say(hud + (next != null ? " Next: " + Describe(next) + "." : ""), 5f);
@@ -442,6 +443,7 @@ namespace NpcMinds
             }
             Release(plan);
             All.Remove(plan);
+            NpcOwnWordKeep.PlanEnded(plan, success, calledOff); // Reason: a word given about this deed is kept by its end, void if called off.
             NpcSaga.OnPlanEnded(plan, success, summary);
             NpcPlanQueue.Resume(plan.OwnerKey);
             NpcProfileStore.MarkDirty();

@@ -331,8 +331,14 @@ namespace NpcMinds
         static void Want(NpcProfile p)
         {
             // Reason: Request M - a baby is in the cradle; Daggerfall has no picture of one, so no body is put up for it.
-            if (p != null && NpcLook.CanShow(p) && wanted.Count < Cap() && !wanted.Exists(x => x.Key == p.Key))
-                wanted.Add(p);
+            if (p == null || !NpcLook.CanShow(p) || wanted.Count >= Cap() || wanted.Exists(x => x.Key == p.Key))
+                return;
+            int building = CurrentBuilding();
+            // Reason: the figure the game drew for this person is already in the room. A walking body was a second
+            // copy - two of the innkeeper, two of each tavern patron the day had at their post.
+            if (building != 0 && NpcSiteDoors.SiteOf(building) == null && StaticHome(p) == building && p.GrownDay < 0)
+                return;
+            wanted.Add(p);
         }
 
         static void CheckArrival(NpcProfile o, WorldState w)

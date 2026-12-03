@@ -14,7 +14,7 @@ namespace NpcMinds
         /// <summary>The filter chip of a chapter that shows everything in it.</summary>
         public static int TestAll(int chapter)
         {
-            return chapter == (int)JCat.Days || chapter == (int)JCat.History ? 0 : 2;
+            return chapter == (int)JCat.Days || chapter == (int)JCat.History || chapter == (int)JCat.Townsfolk ? 0 : 2;
         }
 
         /// <summary>

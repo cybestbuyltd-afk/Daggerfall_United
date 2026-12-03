@@ -69,6 +69,7 @@ namespace NpcMinds
             NpcMemory.Note(p, "I saw it with my own eyes: the stranger committed " + crimeName + " at " + place + ".",
                 "witness", 100, ledgerId > 0 ? ("E" + ledgerId) : "", place);
             NpcFeelings.Feel(p, 0, 20, crime == PlayerEntity.Crimes.Murder ? 50 : 25, 5, 0, "I saw the stranger commit " + crimeName);
+            NpcTreatment.Note(p, NpcTreatment.SawCrime, hit / 2, "did this before your eyes: " + crimeName + " at " + place);
         }
 
         static bool AlreadySaw(NpcProfile p, int ledgerId)

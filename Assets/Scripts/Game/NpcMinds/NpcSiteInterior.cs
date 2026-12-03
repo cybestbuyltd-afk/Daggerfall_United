@@ -1,4 +1,4 @@
-// NPC Minds - F-interior-gen: each built site gets its own seeded rooms instead of a borrowed barn/tavern plan.
+﻿// NPC Minds - F-interior-gen: each built site gets its own seeded rooms instead of a borrowed barn/tavern plan.
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -11,7 +11,7 @@ namespace NpcMinds
 {
     public static class NpcSiteInterior
     {
-        const string RootName = "NpcMinds Rooms";
+        internal const string RootName = "NpcMinds Rooms";
         const float Wall = 0.2f;
         const float Height = 3.2f;
         // Reason: DFU furniture object-group models (41000+index) used as kind markers, not as the shell.

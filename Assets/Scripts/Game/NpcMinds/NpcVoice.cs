@@ -18,6 +18,34 @@ namespace NpcMinds
             Say(text, session.Profile.Key, session.Profile.Gender, SourceOf(session.Target), true, false);
         }
 
+        /// <summary>The next sentence of a reply that is still being written; it waits behind the one being said.</summary>
+        public static void SayMore(NpcSession session, string text)
+        {
+            if (session == null || session.Profile == null)
+                return;
+            Say(text, session.Profile.Key, session.Profile.Gender, SourceOf(session.Target), false, false);
+        }
+
+        /// <summary>
+        /// The finished reply. If its opening was already spoken while it was being written, only the rest is said,
+        /// and that rest waits its turn instead of cutting the opening off.
+        /// </summary>
+        public static void SayReply(NpcSession session, NpcReply reply)
+        {
+            if (session == null || session.Profile == null || reply == null)
+                return;
+            string say = reply.Say ?? "";
+            string early = reply.AlreadySaid;
+            if (!string.IsNullOrEmpty(early) && say.StartsWith(early))
+            {
+                string rest = say.Substring(early.Length).Trim();
+                if (rest.Length > 0)
+                    Say(rest, session.Profile.Key, session.Profile.Gender, SourceOf(session.Target), false, false);
+                return;
+            }
+            Say(session, say);
+        }
+
         /// <summary>
         /// The person in the talk window says a plain (not AI) line: a topic answer or greeting. Also works for
         /// people NPC Minds keeps no session for, using who the talk window is open with.
@@ -52,6 +80,10 @@ namespace NpcMinds
             // taken for the player's words. The line is still shown as text.
             if (NpcListen.Listening)
                 return;
+            int age;
+            bool child;
+            string feeling;
+            Feel(key, out age, out child, out feeling);
             var data = new Dictionary<string, object>
             {
                 { "text", text },
@@ -60,8 +92,18 @@ namespace NpcMinds
                 { "source", source },
                 { "interrupt", interrupt },
                 { "chatter", chatter },
+                { "age", age },
+                { "child", child },
+                { "feeling", feeling },
+                { "voice", NpcVoiceLock.Of(key) },
             };
-            ModManager.Instance.SendModMessage(VoicesMod, "Speak", data);
+            string who = key;
+            ModManager.Instance.SendModMessage(VoicesMod, "Speak", data, (message, result) =>
+            {
+                string held = result as string;
+                if (!string.IsNullOrEmpty(held))
+                    NpcVoiceLock.Keep(who, held);
+            });
         }
 
         /// <summary>True while NPC Voices is still saying (or preparing) a line.</summary>
@@ -79,6 +121,49 @@ namespace NpcMinds
                 });
                 return busy;
             }
+        }
+
+        // Reason: the voice follows what this person feels and whether they are a child; the words stay their own
+        static void Feel(string key, out int age, out bool child, out string feeling)
+        {
+            age = -1;
+            child = false;
+            feeling = "";
+            NpcProfile p = NpcProfileStore.FindByKey(key);
+            if (p == null)
+                return;
+            age = p.Age;
+            child = NpcLifeStage.IsChild(p);
+            int best = p.Anger;
+            feeling = "angry";
+            if (p.Fear > best)
+            {
+                best = p.Fear;
+                feeling = "afraid";
+            }
+            if (p.Sadness > best)
+            {
+                best = p.Sadness;
+                feeling = "sad";
+            }
+            if (p.Joy > best)
+            {
+                best = p.Joy;
+                feeling = "glad";
+            }
+            if (best >= 20)
+                return;
+            string mood = p.Mood == null ? "" : p.Mood.ToLowerInvariant();
+            if (mood.IndexOf("ang") >= 0 || mood.IndexOf("irrit") >= 0)
+                feeling = "angry";
+            else if (mood.IndexOf("fear") >= 0 || mood.IndexOf("afraid") >= 0 || mood.IndexOf("uneas") >= 0)
+                feeling = "afraid";
+            else if (mood.IndexOf("sad") >= 0 || mood.IndexOf("grie") >= 0)
+                feeling = "sad";
+            else if (mood.IndexOf("glad") >= 0 || mood.IndexOf("cheer") >= 0 || mood.IndexOf("happ") >= 0)
+                feeling = "glad";
+            else
+                feeling = "";
         }
 
         static Transform SourceOf(NpcTarget target)

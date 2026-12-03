@@ -92,6 +92,8 @@ namespace DaggerfallWorkshop
         Camera mainCamera = null;
         MeshFilter meshFilter = null;
         MeshRenderer meshRenderer = null;
+        Mesh flatMesh = null;               // this person's own flat card
+        Transform groundShadow = null;      // the dark patch under the feet
         float facingAngle;
         int lastOrientation;
         AnimStates currentAnimState;
@@ -259,8 +261,11 @@ namespace DaggerfallWorkshop
             }
 
             // Setup person rendering
-            CacheRecordSizesAndFrames(textures[personVariant]);
-            AssignMeshAndMaterial(textures[personVariant]);
+            // Reason: the face rolled for the talk portrait also picks the head on the body, when one was painted
+            int archive = textures[personVariant];
+            int head = isGuard ? 0 : PeopleSprites.HeadIndex(race, gender, personVariant, personFaceRecordId);
+            CacheRecordSizesAndFrames(archive);
+            AssignMeshAndMaterial(archive, head);
 
             // Setup animation state
             moveAnims = GetStateAnims(AnimStates.Move);
@@ -340,7 +345,10 @@ namespace DaggerfallWorkshop
                 finalSize.y = (size.Height + yChange);
 
                 // Set optional scale
-                TextureReplacement.SetBillboardScale(textureArchive, i, ref finalSize);
+                // Reason: a scale file belongs to the pictures of a mod (DREAM); a repainted person is drawn
+                // to the game's own size and must not be stretched by it
+                if (!PeopleSprites.Has(textureArchive, 0, 0))
+                    TextureReplacement.SetBillboardScale(textureArchive, i, ref finalSize);
 
                 // Store final size and frame count
                 recordSizes[i] = finalSize * MeshReader.GlobalScale;
@@ -348,7 +356,7 @@ namespace DaggerfallWorkshop
             }
         }
 
-        private void AssignMeshAndMaterial(int textureArchive)
+        private void AssignMeshAndMaterial(int textureArchive, int head)
         {
             // Get mesh filter
             if (meshFilter == null)
@@ -387,9 +395,12 @@ namespace DaggerfallWorkshop
 
             // Assign mesh
             meshFilter.sharedMesh = mesh;
+            flatMesh = mesh;
 
             // Create material
-            Material material = TextureReplacement.GetMobileBillboardMaterial(textureArchive, meshFilter, ref importedTextures) ??
+            // Reason: a repainted person (see PeopleSprites) comes before the pictures of mods and the game's own
+            Material material = PeopleSprites.WalkerMaterial(textureArchive, recordFrames, ref importedTextures, head) ??
+                TextureReplacement.GetMobileBillboardMaterial(textureArchive, meshFilter, ref importedTextures) ??
                 DaggerfallUnity.Instance.MaterialReader.GetMaterialAtlas(
                 textureArchive,
                 0,
@@ -444,6 +455,11 @@ namespace DaggerfallWorkshop
             // Get mesh filter
             if (meshFilter == null)
                 meshFilter = GetComponent<MeshFilter>();
+
+            // Reason: the flat card is this person's own mesh and gets new UVs below; a rounded body is shared
+            // by everyone who shows the same picture and must never be written to
+            if (flatMesh != null && meshFilter.sharedMesh != flatMesh)
+                meshFilter.sharedMesh = flatMesh;
 
             // Idle only has a single orientation
             if (currentAnimState == AnimStates.Idle && orientation != 0)
@@ -508,6 +524,40 @@ namespace DaggerfallWorkshop
                     uvs[3] = new Vector2(rect.xMax, rect.y);
                 }
                 meshFilter.sharedMesh.uv = uvs;
+            }
+
+            // A rounded body in place of the flat card (see ReliefSprite)
+            if (ReliefSprite.Enabled)
+            {
+                if (meshRenderer == null)
+                    meshRenderer = GetComponent<MeshRenderer>();
+                bool whole = importedTextures.HasImportedTextures;
+                int part = whole ? 0 : atlasIndices[record].startIndex + currentFrame;
+                Mesh body = ReliefSprite.Get(
+                    meshRenderer.sharedMaterial.mainTexture,
+                    whole ? new Rect(0, 0, 1, 1) : atlasRects[part],
+                    part,
+                    size);
+                if (body != null)
+                {
+                    meshFilter.sharedMesh = body;
+                    // Reason: the body is built facing one way; seen from the other side it is mirrored whole
+                    // (shape and picture together) instead of only swapping the picture's left and right
+                    if (flip)
+                        transform.localScale = new Vector3(-size.x, size.y, 1);
+                }
+
+                // A soft dark patch under the feet (see PersonGroundShadow)
+                if (groundShadow == null)
+                    groundShadow = PersonGroundShadow.Attach(transform);
+                if (!groundShadow.gameObject.activeSelf)
+                    groundShadow.gameObject.SetActive(true);
+                PersonGroundShadow.Place(groundShadow, size);
+            }
+            else if (groundShadow != null && groundShadow.gameObject.activeSelf)
+            {
+                // Reason: rounded bodies were turned off while this person was in the world
+                groundShadow.gameObject.SetActive(false);
             }
 
             // Assign new orientation
