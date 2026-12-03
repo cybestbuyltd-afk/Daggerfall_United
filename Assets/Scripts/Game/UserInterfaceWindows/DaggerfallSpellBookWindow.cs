@@ -64,7 +64,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         protected Panel spellIconPanel;
         protected Panel spellTargetIconPanel;
         protected Panel spellElementIconPanel;
-        Panel[] spellEffectPanels;
+        protected Panel[] spellEffectPanels;
 
         protected Button exitButton;
         protected Button deleteButton;

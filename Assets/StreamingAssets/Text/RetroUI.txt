@@ -1,0 +1,82 @@
+- Text database for the New Classic UI (RetroUI). A comma ends a key so no text here holds one.
+
+schema: *key,text
+
+- Pause window
+
+retroPaused,                Game Paused
+retroContinue,              Continue
+retroSaveGame,              Save Game
+retroLoadGame,              Load Game
+retroSound,                 Sound
+retroMusic,                 Music
+retroDetail,                Detail
+retroFullScreen,            Full Screen
+retroHeadBobbing,           Head Bobbing
+retroControls,              Controls
+retroExitGame,              Exit Game
+
+- Character sheet
+
+retroDossier,               ADVENTURER DOSSIER
+retroRace,                  RACE
+retroClass,                 CLASS
+retroLevel,                 LEVEL
+retroHealth,                HEALTH
+retroFatigue,               FATIGUE
+retroEncumbrance,           ENCUMBRANCE
+retroGold,                  GOLD
+retroAttributes,            ATTRIBUTES
+retroAffiliations,          AFFILIATIONS
+retroSkills,                SKILLS
+retroPrimary,               PRIMARY
+retroMajor,                 MAJOR
+retroMinor,                 MINOR
+retroMisc,                  MISCELLANEOUS
+retroInventory,             INVENTORY
+retroSpellbook,             SPELLBOOK
+retroLog,                   LOG
+retroHistory,               HISTORY
+retroExit,                  EXIT
+retroBonus,                 Points to give: {0}
+
+- Skills window
+
+retroSkillsTitle,           Skills
+retroSkill,                 Skill
+retroProgress,              Progress
+retroRating,                Rating
+retroBack,                  Back
+
+- Inventory
+
+retroWeapons,               WEAPONS & ARMOR
+retroMagic,                 MAGIC ITEMS
+retroClothing,              CLOTHING & MISC
+retroIngredients,           INGREDIENTS
+retroAmulets,               AMULETS
+retroBracelets,             BRACELETS
+retroRings,                 RINGS
+retroBracers,               BRACERS
+retroMarks,                 MARKS
+retroCrystals,              CRYSTALS
+retroWagon,                 WAGON
+retroInfo,                  INFO
+retroEquip,                 EQUIP
+retroRemove,                REMOVE
+retroUse,                   USE
+retroGoldButton,            GOLD
+retroCondition,             Condition:
+retroWorth,                 Worth:
+retroWeight,                Weight:
+
+- Spellbook
+
+retroDelete,                Delete
+retroUp,                    Up
+retroSort,                  Sort
+retroDown,                  Down
+retroExitSmall,             Exit
+retroBuy,                   Buy
+retroCost,                  Cost {0}
+retroGoldHave,              Gold {0}

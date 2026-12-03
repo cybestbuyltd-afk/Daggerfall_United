@@ -188,6 +188,36 @@ namespace NpcMinds
             return NpcRomance.EnsureHome(owner) ? NpcSiteDoors.HomeDoor(owner) : 0;
         }
 
+        /// <summary>Set by a screen that draws the plan lines itself; true while it does.</summary>
+        public static System.Func<bool> HudDraws;
+
+        /// <summary>
+        /// The lines of the objective on screen: each running plan's goal and what to do now. Empty when there is none.
+        /// With <paramref name="plain"/> the lines carry no "PLAN:" word and no indent (a framed panel needs neither).
+        /// </summary>
+        public static List<string> Lines(bool plain)
+        {
+            var lines = new List<string>();
+            if (!NpcMindsConfig.Settings.AllowStories)
+                return lines;
+            int shown = 0, hidden = 0;
+            foreach (ActivePlan a in NpcPlan.All)
+            {
+                if (NpcPlan.Next(a) == null)
+                    continue;
+                if (shown >= MaxShown)
+                {
+                    hidden++;
+                    continue;
+                }
+                lines.Add((plain ? "" : "PLAN: ") + a.Goal + (a.Waiting ? " (later)" : ""));
+                lines.Add((plain ? "" : "  ") + (a.Waiting ? "Starts after the plan before it." : Objective(a)));
+                shown++;
+            }
+            if (hidden > 0)
+                lines.Add("(+" + hidden + " more - J > Plans)");
+            return lines;
+        }
         /// <summary>The objective on screen, top left, while the HUD is up. Called from OnGUI.</summary>
         public static void Draw()
         {
@@ -200,25 +230,12 @@ namespace NpcMinds
             var top = DaggerfallUI.UIManager.TopWindow;
             if (top != null && !(top is DaggerfallWorkshop.Game.UserInterfaceWindows.DaggerfallHUD))
                 return;
-            var lines = new List<string>();
-            int shown = 0, hidden = 0;
-            foreach (ActivePlan a in NpcPlan.All)
-            {
-                if (NpcPlan.Next(a) == null)
-                    continue;
-                if (shown >= MaxShown)
-                {
-                    hidden++;
-                    continue;
-                }
-                lines.Add("PLAN: " + a.Goal + (a.Waiting ? " (later)" : ""));
-                lines.Add("  " + (a.Waiting ? "Starts after the plan before it." : Objective(a)));
-                shown++;
-            }
-            if (shown == 0)
+            // Reason: the New Classic screen draws these same lines in its own framed panel.
+            if (HudDraws != null && HudDraws())
                 return;
-            if (hidden > 0)
-                lines.Add("(+" + hidden + " more - J > Plans)");
+            List<string> lines = Lines(false);
+            if (lines.Count == 0)
+                return;
             if (style == null)
             {
                 style = new GUIStyle(GUI.skin.label);

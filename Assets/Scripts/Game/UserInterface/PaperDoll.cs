@@ -40,6 +40,9 @@ namespace DaggerfallWorkshop.Game.UserInterface
         static readonly Color32 maskColor = new Color(255, 0, 200, 0);   // Special mask colour used on helmets, cloaks, etc.
 
         const bool showBackgroundLayer = true;
+
+        /// <summary>False leaves out the painted backdrop behind the figure (a window that paints its own scene).</summary>
+        public bool ShowBackground = true;
         const bool showCharacterLayer = true;
 
         readonly Panel backgroundPanel = new Panel();
@@ -96,7 +99,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
         public override void Update()
         {
             // Update display flags
-            backgroundPanel.Enabled = showBackgroundLayer;
+            backgroundPanel.Enabled = showBackgroundLayer && ShowBackground;
             characterPanel.Enabled = showCharacterLayer;
 
             base.Update();

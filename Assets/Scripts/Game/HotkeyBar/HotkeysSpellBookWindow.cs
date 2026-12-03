@@ -19,19 +19,22 @@ namespace Assets.Scripts.MyMods
 		public override void OnPush()
 		{
 			base.OnPush();
-			HotkeysMod.instance.selectionId = 0;
+			// Reason: the quick bar can be switched off, and then there is nobody to tell
+			if (HotkeysMod.instance != null)
+				HotkeysMod.instance.selectionId = 0;
 		}
 
 		public override void OnPop()
 		{
 			base.OnPop();
-			HotkeysMod.instance.selectionId = null;
+			if (HotkeysMod.instance != null)
+				HotkeysMod.instance.selectionId = null;
 		}
 
 		protected override void UpdateSelection()
 		{
 			base.UpdateSelection();
-			if (!base.buyMode)
+			if (!base.buyMode && HotkeysMod.instance != null)
 			{
 				HotkeysMod.instance.selectionId = base.spellsListBox.SelectedIndex;
 			}
@@ -40,6 +43,8 @@ namespace Assets.Scripts.MyMods
 		protected override void LoadSpellsForSale()
 		{
 			base.LoadSpellsForSale();
+			if (HotkeysMod.mod == null)
+				return;
 			List<SpellIconData> list = null;
 			if (Directory.GetFiles(HotkeysMod.mod.PersistentDataDirectory, "SpellIconData.json").FirstOrDefault() != null)
 			{

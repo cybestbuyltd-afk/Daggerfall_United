@@ -81,7 +81,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
             if (Enabled)
             {
                 base.Update();
-                Size = new Vector2(compassBoxSize.x * Scale.x, compassBoxSize.y * Scale.y);
+                Size = RetroUI.Hud ? RetroHud.CompassSize : new Vector2(compassBoxSize.x * Scale.x, compassBoxSize.y * Scale.y);
             }
         }
 
@@ -112,6 +112,14 @@ namespace DaggerfallWorkshop.Game.UserInterface
             const int boxOutlineSize = 2;       // Pixel width of box outline
             const int boxInterior = 64;         // Pixel width of box interior
             const int nonWrappedPart = 258;     // Pixel width of non-wrapped part of compass strip
+
+            // Reason: the New Classic screen draws its own framed strip of bearings in the same place
+            if (RetroUI.Hud)
+            {
+                float yaw = compassCamera != null ? compassCamera.transform.eulerAngles.y : eulerAngle;
+                RetroHud.DrawCompass(new Rect(Position.x, Position.y, Size.x, Size.y), yaw);
+                return;
+            }
 
             if (!compassBoxTexture || !compassTexture)
                 return;

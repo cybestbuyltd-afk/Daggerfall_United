@@ -3,6 +3,7 @@
 // screen holds what they said, a rule, and the replies - the chosen one on a wine-red bar with an arrow. Their
 // name plate sits on the box's top edge. A bar at the bottom holds Trade, Journal, Topics, the typing line and
 // Goodbye. Topics turns the box into the list of every option of the classic window.
+// It wears the New Classic look of the game's own windows (slate and brass frames, serif lettering).
 // The frames and small pictures are in NpcTalkArt, the rows in NpcTalkRows. What a picked row does is in
 // NpcTalkScreenPages, the words shown in NpcTalkScreenShow.
 using System.Collections.Generic;
@@ -21,20 +22,21 @@ namespace NpcMinds
         const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
         const int TallRows = 14, SpeechRows = 3;
         const float ShortX = 30f, ShortW = 260f, ShortH = 8.5f, ShortY = 150f;
-        const float TallX = 22f, TallW = 276f, TallH = 9f, TallY = 57f;
+        const float TallX = 27f, TallW = 268f, TallH = 9f, TallY = 57f;
         static readonly Rect ShortBox = new Rect(14, 110, 292, 76), TallBox = new Rect(14, 38, 292, 148);
 
         /// <summary>This talk dropped back to the classic window, so the new screen is not opened again over it.</summary>
         public static bool Yielded;
 
         readonly List<TalkRow> rows = new List<TalkRow>();
-        readonly Button[] rowButtons = new Button[TallRows];
-        readonly TextLabel[] speech = new TextLabel[SpeechRows];
+        readonly RetroButton[] rowButtons = new RetroButton[TallRows];
+        readonly TalkText[] speech = new TalkText[SpeechRows];
         List<string> speechLines = new List<string>();
         TalkFrame leftCard, rightCard, plate, box;
-        Panel speechPanel, rule, ruleGem, marker, gemLeft, gemRight;
-        TextLabel nameLabel, moodLabel, bondLabel, placeLabel, timeLabel, plateLabel, roleLabel, moreLabel, title;
-        Button up, down;
+        Panel speechPanel, ruleGem, marker, gemLeft, gemRight;
+        RetroLine rule;
+        TalkText nameLabel, moodLabel, bondLabel, placeLabel, timeLabel, plateLabel, roleLabel, moreLabel, title;
+        RetroButton up, down;
         NpcChatBox typing;
         string shown = "";
         int top, sel, hovered = -1, page, offersSeen = -1, lastFrame;
@@ -55,7 +57,7 @@ namespace NpcMinds
             ParentPanel.BackgroundTexture = NpcTalkArt.Shade();
 
             leftCard = new TalkFrame(NativePanel, new Rect(4, 4, 90, 32), true);
-            nameLabel = NpcTalkArt.Label(new Vector2(6, 4), NpcTalkArt.Gold, leftCard.Body);
+            nameLabel = NpcTalkArt.Label(new Vector2(6, 4), NpcTalkArt.Gold, leftCard.Body, NpcTalkArt.Big);
             NpcTalkArt.Icon(leftCard.Body, NpcTalkArt.Mood, 6, 13.5f, 0.8f);
             moodLabel = NpcTalkArt.Label(new Vector2(15, 13), NpcTalkArt.Cream, leftCard.Body);
             NpcTalkArt.Icon(leftCard.Body, NpcTalkArt.Bond, 5.6f, 23f, 0.8f);
@@ -63,43 +65,43 @@ namespace NpcMinds
 
             rightCard = new TalkFrame(NativePanel, new Rect(226, 4, 90, 23), true);
             NpcTalkArt.Icon(rightCard.Body, NpcTalkArt.Tower, 5, 5.5f, 1.3f);
-            placeLabel = NpcTalkArt.Label(new Vector2(20, 4), NpcTalkArt.Gold, rightCard.Body);
+            placeLabel = NpcTalkArt.Label(new Vector2(20, 4), NpcTalkArt.Gold, rightCard.Body, NpcTalkArt.Big);
             timeLabel = NpcTalkArt.Label(new Vector2(20, 13), NpcTalkArt.Cream, rightCard.Body);
 
             box = new TalkFrame(NativePanel, ShortBox, true);
-            title = NpcTalkArt.Centered(6, NpcTalkArt.Gold, box.Body);
+            title = NpcTalkArt.Centered(5, NpcTalkArt.Gold, box.Body, NpcTalkArt.Big);
             title.Text = "Conversation Topics";
-            rule = DaggerfallUI.AddPanel(new Rect(96, 0, 128, 1f), NativePanel);
-            rule.BackgroundColor = NpcTalkArt.Bronze;
+            rule = new RetroLine(new Rect(96, 0, 128, 0.5f));
+            NativePanel.Components.Add(rule);
             ruleGem = NpcTalkArt.Icon(NativePanel, NpcTalkArt.Diamond, 157.9f, 0, 0.6f);
 
             speechPanel = DaggerfallUI.AddPanel(new Rect(24, 121, 272, 25), NativePanel);
             speechPanel.OnMouseClick += (s, p) => NextPage();
             for (int i = 0; i < SpeechRows; i++)
                 speech[i] = NpcTalkArt.Centered(i * 8, NpcTalkArt.Cream, speechPanel);
-            moreLabel = NpcTalkArt.Label(new Vector2(232, 143.5f), NpcTalkArt.Dim, NativePanel);
+            moreLabel = NpcTalkArt.Label(new Vector2(244, 144.5f), NpcTalkArt.Dim, NativePanel, NpcTalkArt.Small);
 
             // Reason: made after the box, so the plate lies over the box's top edge.
             plate = new TalkFrame(NativePanel, new Rect(110, 100, 100, 18), true);
-            plateLabel = NpcTalkArt.Centered(2.5f, NpcTalkArt.Gold, plate.Body);
-            roleLabel = NpcTalkArt.Centered(10, NpcTalkArt.Dim, plate.Body);
+            plateLabel = NpcTalkArt.Centered(2.5f, NpcTalkArt.Gold, plate.Body, NpcTalkArt.Big);
+            roleLabel = NpcTalkArt.Centered(10, NpcTalkArt.Dim, plate.Body, NpcTalkArt.Small);
             gemLeft = NpcTalkArt.Icon(NativePanel, NpcTalkArt.Diamond, 0, 105.5f, 1f);
             gemRight = NpcTalkArt.Icon(NativePanel, NpcTalkArt.Diamond, 0, 105.5f, 1f);
 
             for (int i = 0; i < TallRows; i++)
                 rowButtons[i] = RowButton(i);
             marker = NpcTalkArt.Icon(NativePanel, NpcTalkArt.Arrow, 0, 0, 0.8f);
-            up = BarButton(new Rect(270, 42, 14, 10), null, "^", () => Scroll(-4));
-            down = BarButton(new Rect(286, 42, 14, 10), null, "v", () => Scroll(4));
+            up = BarButton(new Rect(270, 42, 14, 10), "ArrowUp", "", () => Scroll(-4));
+            down = BarButton(new Rect(286, 42, 14, 10), "ArrowDown", "", () => Scroll(4));
 
-            BarButton(new Rect(4, 189, 44, 10), NpcTalkArt.Bag, "Trade", Trade);
-            BarButton(new Rect(50, 189, 50, 10), NpcTalkArt.Book, "Journal", Journal);
-            BarButton(new Rect(102, 189, 47, 10), NpcTalkArt.Bubble, "Topics", () => { if (tall) FillMain(); else Fill(NpcTalkRows.Topics, ""); });
-            BarButton(new Rect(266, 189, 50, 10), NpcTalkArt.Door, "Goodbye", Leave);
-            TalkFrame line = new TalkFrame(NativePanel, new Rect(152, 189, 111, 10), false);
+            BarButton(new Rect(4, 188, 44, 11.5f), "VitalGold", "Trade", Trade);
+            BarButton(new Rect(50, 188, 50, 11.5f), "DoorLog", "Journal", Journal);
+            BarButton(new Rect(102, 188, 47, 11.5f), "DoorHistory", "Topics", () => { if (tall) FillMain(); else Fill(NpcTalkRows.Topics, ""); });
+            BarButton(new Rect(264, 188, 52, 11.5f), "DoorExit", "Goodbye", Leave);
+            TalkFrame line = new TalkFrame(NativePanel, new Rect(152, 188, 109, 11.5f), false);
             typing = new NpcChatBox();
-            typing.Position = new Vector2(3, 1.5f);
-            typing.Size = new Vector2(105, 8);
+            typing.Position = new Vector2(3, 2.2f);
+            typing.Size = new Vector2(103, 8);
             line.Body.Components.Add(typing);
 
             FillMain();
@@ -205,9 +207,9 @@ namespace NpcMinds
                 bool on = i == sel && i < visible;
                 // Reason: the prize row is drawn larger and gold so it reads as the marked reward, not a thing for sale.
                 bool prize = i < visible && top + i < rows.Count && rows[top + i].Code == NpcTalkRows.RewardTake;
-                rowButtons[i].BackgroundColor = on ? NpcTalkArt.Wine : Color.clear;
-                rowButtons[i].Label.TextColor = prize || on ? NpcTalkArt.Gold : NpcTalkArt.Cream;
-                rowButtons[i].Label.TextScale = prize ? 1.2f : 1f;
+                rowButtons[i].Selected = on;
+                rowButtons[i].TextColor = prize || on ? NpcTalkArt.Gold : NpcTalkArt.Cream;
+                rowButtons[i].FontSize = prize ? NpcTalkArt.Big + 3f : NpcTalkArt.Body;
             }
             marker.Enabled = visible > 0;
             if (visible > 0)
@@ -216,42 +218,34 @@ namespace NpcMinds
 
         // ---- building blocks ----
 
-        Button BarButton(Rect rect, string[] picture, string text, System.Action click)
+        // A button of the set; "picture" names one of its small pictures (null for none).
+        RetroButton BarButton(Rect rect, string picture, string text, System.Action click)
         {
-            TalkFrame frame = new TalkFrame(NativePanel, rect, false);
-            if (picture != null)
-                NpcTalkArt.Icon(frame.Body, picture, 3.5f, (rect.height - picture.Length * 0.75f) / 2f, 0.75f);
-            Button b = DaggerfallUI.AddButton(new Rect(0, 0, rect.width, rect.height), frame.Body);
-            b.Label.Text = text;
-            b.Label.TextColor = NpcTalkArt.Gold;
-            b.Label.ShadowColor = Color.black;
-            b.Label.ShadowPosition = DaggerfallUI.DaggerfallDefaultShadowPos;
+            RetroButton b = new RetroButton(text.Length > 0 ? "Button" : "Slot", text, rect, 26f);
             if (picture != null)
             {
-                // Reason: the words start after the picture instead of running under it.
-                b.Label.HorizontalAlignment = HorizontalAlignment.None;
-                b.Label.Position = new Vector2(13, b.Label.Position.y);
+                b.Icon = RetroUI.Tex(picture);
+                b.IconSize = text.Length > 0 ? 30f : 22f;
             }
             b.OnMouseClick += (s, p) => click();
-            // Reason: the button of a list is shown and hidden by its frame.
-            b.Tag = frame;
+            NativePanel.Components.Add(b);
             return b;
         }
 
-        static void ShowButton(Button b, bool on)
+        static void ShowButton(RetroButton b, bool on)
         {
-            ((TalkFrame)b.Tag).Body.Enabled = on;
+            b.Enabled = on;
         }
 
-        Button RowButton(int slot)
+        RetroButton RowButton(int slot)
         {
-            Button b = DaggerfallUI.AddButton(new Rect(ShortX, ShortY + slot * ShortH, ShortW, ShortH), NativePanel);
-            b.Label.TextColor = NpcTalkArt.Cream;
-            b.Label.ShadowColor = Color.black;
-            b.Label.ShadowPosition = DaggerfallUI.DaggerfallDefaultShadowPos;
-            b.Label.HorizontalAlignment = HorizontalAlignment.None;
-            b.Label.Position = new Vector2(4, b.Label.Position.y);
+            // Reason: a row has no frame of its own - the chosen one lies on the set's wine-red bar.
+            RetroButton b = new RetroButton("ListRow", "", new Rect(ShortX, ShortY + slot * ShortH, ShortW, ShortH), NpcTalkArt.Body);
+            b.Frameless = true;
+            b.Anchor = TextAnchor.MiddleLeft;
+            b.TextColor = NpcTalkArt.Cream;
             b.OnMouseClick += (s, p) => Pick(top + slot);
+            NativePanel.Components.Add(b);
             return b;
         }
 
@@ -288,14 +282,14 @@ namespace NpcMinds
             top = Mathf.Clamp(top, 0, Mathf.Max(0, rows.Count - limit));
             for (int i = 0; i < TallRows; i++)
             {
-                Button b = rowButtons[i];
+                RetroButton b = rowButtons[i];
                 bool on = i < limit && top + i < rows.Count;
                 b.Enabled = on;
                 if (!on)
                     continue;
                 b.Position = tall ? new Vector2(TallX, TallY + i * TallH) : new Vector2(ShortX, ShortY + i * ShortH);
                 b.Size = tall ? new Vector2(TallW, TallH) : new Vector2(ShortW, ShortH);
-                b.Label.Text = rows[top + i].Label;
+                b.Text = rows[top + i].Label;
             }
             ShowButton(up, tall && top > 0);
             ShowButton(down, tall && top + limit < rows.Count);

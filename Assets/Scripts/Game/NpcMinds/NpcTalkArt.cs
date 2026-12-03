@@ -1,6 +1,6 @@
-// NPC Minds - the drawn parts of the new talk screen: framed boxes (a thick gold line, a thin bronze line inside,
-// studs in the corners) and small pixel pictures (mood, bond, place, trade, journal, topics, door, arrow, diamond).
-// Everything is made in code from a few rows of characters, so the mod ships no picture files.
+// NPC Minds - the drawn parts of the new talk screen. It wears the New Classic look of the game's own windows:
+// the frames, buttons and serif lettering come from that set (RetroUI); the small pictures on the cards (mood,
+// bond, place, arrow, diamond) are made here from a few rows of characters, in the set's brass.
 using System.Collections.Generic;
 using UnityEngine;
 using DaggerfallWorkshop.Game;
@@ -8,70 +8,71 @@ using DaggerfallWorkshop.Game.UserInterface;
 
 namespace NpcMinds
 {
-    /// <summary>A dark box with a retro double border. Place() moves and resizes it with its border.</summary>
+    /// <summary>A framed box of the New Classic set (slate ground, brass frame). Place() moves and resizes it.</summary>
     public class TalkFrame
     {
         public readonly Panel Body;
-        readonly Panel[] lines = new Panel[8], studs = new Panel[4];
-        readonly bool inner;
 
-        public TalkFrame(Panel parent, Rect rect, bool innerLine)
+        /// <summary>"Window" is the heavy frame of a card or the talk box, "Inset" the sunken one of the typing line.</summary>
+        public TalkFrame(Panel parent, Rect rect, bool heavy)
         {
-            inner = innerLine;
-            Body = DaggerfallUI.AddPanel(rect, parent);
-            Body.BackgroundColor = NpcTalkArt.Ink;
-            for (int i = 0; i < lines.Length; i++)
-            {
-                lines[i] = DaggerfallUI.AddPanel(new Rect(0, 0, 1, 1), Body);
-                lines[i].BackgroundColor = i < 4 ? NpcTalkArt.Line : NpcTalkArt.Bronze;
-                lines[i].Enabled = i < 4 || inner;
-            }
-            for (int i = 0; i < studs.Length; i++)
-            {
-                studs[i] = DaggerfallUI.AddPanel(new Rect(0, 0, 1, 1), Body);
-                studs[i].BackgroundColor = NpcTalkArt.Gold;
-                studs[i].Enabled = inner;
-            }
-            Place(rect);
+            Body = new RetroPanel(heavy ? "Window" : "Inset", rect);
+            parent.Components.Add(Body);
         }
 
         public void Place(Rect r)
         {
             Body.Position = new Vector2(r.x, r.y);
             Body.Size = new Vector2(r.width, r.height);
-            float w = r.width, h = r.height;
-            // Reason: a panel thinner than one unit of the 320x200 screen is not drawn at all.
-            const float t = 1f, g = 2.5f, s = 1f, c = 3f;   // outer line, gap to the inner line, inner line, stud
-            Set(lines[0], 0, 0, w, t);
-            Set(lines[1], 0, h - t, w, t);
-            Set(lines[2], 0, 0, t, h);
-            Set(lines[3], w - t, 0, t, h);
-            Set(lines[4], g, g, w - g * 2, s);
-            Set(lines[5], g, h - g - s, w - g * 2, s);
-            Set(lines[6], g, g, s, h - g * 2);
-            Set(lines[7], w - g - s, g, s, h - g * 2);
-            Set(studs[0], 0, 0, c, c);
-            Set(studs[1], w - c, 0, c, c);
-            Set(studs[2], 0, h - c, c, c);
-            Set(studs[3], w - c, h - c, c, c);
+        }
+    }
+
+    /// <summary>A line of the set's serif lettering on the talk screen. Sizes are pixels of the 1672x941 design.</summary>
+    public class TalkText : RetroLabel
+    {
+        string measured;
+        float measuredAt, width;
+
+        public TalkText(Vector2 at, Color color, float size, bool centred)
+            : base("", new Rect(at.x, at.y, 0, 8), size, centred ? TextAnchor.UpperCenter : TextAnchor.UpperLeft)
+        {
+            Color = color;
+            if (centred)
+                HorizontalAlignment = HorizontalAlignment.Center;
         }
 
-        static void Set(Panel p, float x, float y, float w, float h)
+        public Color TextColor
         {
-            p.Position = new Vector2(x, y);
-            p.Size = new Vector2(Mathf.Max(0f, w), Mathf.Max(0f, h));
+            get { return Color; }
+            set { Color = value; }
+        }
+
+        /// <summary>Width of the words in units of the 320x200 screen (measured again only when they change).</summary>
+        public float TextWidth
+        {
+            get
+            {
+                float scale = LocalScale.y > 0f ? LocalScale.y : 1f;
+                if (Text != measured || scale != measuredAt)
+                {
+                    measured = Text;
+                    measuredAt = scale;
+                    width = RetroUI.TextWidth(Text, FontSize * RetroUI.Unit * scale, Heavy) / scale;
+                }
+                return width;
+            }
         }
     }
 
     public static class NpcTalkArt
     {
-        public static readonly Color Gold = new Color(0.97f, 0.8f, 0.42f);
-        public static readonly Color Line = new Color(0.78f, 0.58f, 0.24f);
-        public static readonly Color Bronze = new Color(0.45f, 0.31f, 0.13f);
-        public static readonly Color Cream = new Color(0.93f, 0.9f, 0.82f);
-        public static readonly Color Dim = new Color(0.74f, 0.66f, 0.5f);
-        public static readonly Color Ink = new Color(0.055f, 0.045f, 0.04f, 0.93f);
-        public static readonly Color Wine = new Color(0.36f, 0.07f, 0.08f, 0.95f);
+        // Reason: the colours of the New Classic set, so the talk screen and the game's windows are one look.
+        public static readonly Color Gold = RetroUI.Brass;
+        public static readonly Color Bronze = new Color32(0x8A, 0x6A, 0x34, 255);
+        public static readonly Color Cream = RetroUI.Ivory;
+        public static readonly Color Dim = new Color32(0xB9, 0xA9, 0x8A, 255);
+        /// <summary>Lettering heights in pixels of the design: a name or heading, a line of talk, a small note.</summary>
+        public const float Big = 33f, Body = 30f, Small = 25f;
 
         // '#' is gold, '+' bronze, anything else see-through.
         public static readonly string[] Arrow = { "...#...", "...##..", "######.", "#######", "######.", "...##..", "...#..." };
@@ -79,10 +80,6 @@ namespace NpcMinds
         public static readonly string[] Mood = { ".######.", "########", "#..##..#", "########", "#.####.#", "##....##", ".######." };
         public static readonly string[] Bond = { ".###.###.", "#...#...#", "#..#.#..#", "#...#...#", ".###.###." };
         public static readonly string[] Tower = { "#.#.#.#.#", "#########", ".#######.", ".##+#+##.", ".#######.", ".###+###.", ".###+###.", "#########" };
-        public static readonly string[] Bag = { "..####..", "...##...", "..####..", ".######.", "###++###", "###++###", "########", ".######." };
-        public static readonly string[] Book = { "####.####", "#++#.#++#", "#++#.#++#", "#++#.#++#", "####.####", ".#######." };
-        public static readonly string[] Bubble = { ".#######.", "#########", "#+#+#+#+#", "#########", ".#######.", "..##.....", "..#......" };
-        public static readonly string[] Door = { "#######", "#+++++#", "#+++++#", "#+++#+#", "#+++++#", "#+++++#", "#######" };
 
         static readonly Dictionary<string[], Texture2D> made = new Dictionary<string[], Texture2D>();
 
@@ -116,20 +113,49 @@ namespace NpcMinds
             return p;
         }
 
-        public static TextLabel Label(Vector2 at, Color color, Panel parent)
+        public static TalkText Label(Vector2 at, Color color, Panel parent, float size = Body)
         {
-            TextLabel label = DaggerfallUI.AddTextLabel(DaggerfallUI.DefaultFont, at, "", parent);
-            label.TextColor = color;
-            label.ShadowColor = Color.black;
-            label.ShadowPosition = DaggerfallUI.DaggerfallDefaultShadowPos;
+            TalkText label = new TalkText(at, color, size, false);
+            parent.Components.Add(label);
             return label;
         }
 
-        public static TextLabel Centered(float y, Color color, Panel parent)
+        public static TalkText Centered(float y, Color color, Panel parent, float size = Body)
         {
-            TextLabel label = Label(new Vector2(0, y), color, parent);
-            label.HorizontalAlignment = HorizontalAlignment.Center;
+            TalkText label = new TalkText(new Vector2(0, y), color, size, true);
+            parent.Components.Add(label);
             return label;
+        }
+
+        /// <summary>Breaks words into lines no wider than "width" units of the 320x200 screen at a lettering height.</summary>
+        public static List<string> Wrap(string text, float width, float size, float scale)
+        {
+            List<string> lines = new List<string>();
+            if (string.IsNullOrEmpty(text))
+                return lines;
+            if (scale <= 0f)
+                scale = 1f;
+            float limit = width * scale, height = size * RetroUI.Unit * scale;
+            foreach (string part in text.Replace("\r", "").Split('\n'))
+            {
+                string line = "";
+                foreach (string word in part.Split(' '))
+                {
+                    if (word.Length == 0)
+                        continue;
+                    string longer = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && RetroUI.TextWidth(longer, height) > limit)
+                    {
+                        lines.Add(line);
+                        line = word;
+                    }
+                    else
+                        line = longer;
+                }
+                if (line.Length > 0)
+                    lines.Add(line);
+            }
+            return lines;
         }
 
         static Texture2D shade;

@@ -222,3 +222,6 @@ NpcMindsEnabled=True
 NpcVoicesEnabled=True
 LiveSky=True
 HotkeyBarEnabled=True
+NewClassicUI=True
+NewClassicHUD=True
+NewClassicWindows=True

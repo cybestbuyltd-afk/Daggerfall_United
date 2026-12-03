@@ -286,6 +286,18 @@ namespace DaggerfallWorkshop.Game.UserInterface
             itemListScrollBar.OnScroll += ItemsScrollBar_OnScroll;
         }
 
+        /// <summary>
+        /// Leaves the up and down buttons without a picture of their own (a window that paints its own arrows).
+        /// </summary>
+        public void HideArrowPictures()
+        {
+            redUpArrow = greenUpArrow = redDownArrow = greenDownArrow = null;
+            if (itemListUpButton != null)
+                itemListUpButton.BackgroundTexture = null;
+            if (itemListDownButton != null)
+                itemListDownButton.BackgroundTexture = null;
+        }
+
         void SetupScrollButtons()
         {
             // Item list scroll buttons

@@ -12,16 +12,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
     {
         Checkbox addonNpcMindsEnabled;
         Checkbox addonNpcVoicesEnabled;
-        Checkbox addonClassicTalk;
         // What the "AI key" line shows; changed by a paste
         string addonNpcMindsKeyText;
 
         void BuildNpcMindsPage()
         {
             addonNpcMindsEnabled = BeginAddonPage("addonNpcMinds", "helm", DaggerfallUnity.Settings.NpcMindsEnabled);
-            // Reason: the same choice as F10 > Talk window, kept here so it can be made before a game is loaded.
-            addonClassicTalk = AddCheckbox(GetText("npcMindsTalkWindow"), GetText("npcMindsTalkWindowInfo"), global::NpcMinds.NpcMindsConfig.Settings.ClassicTalk);
-            page.Rows[page.Rows.Count - 1].SetToggleWords(GetText("npcMindsTalkClassic"), GetText("npcMindsTalkNew"));
             addonNpcMindsKeyText = NpcMindsKeyState();
             AddInfo(GetText("npcMindsKey"), GetText("npcMindsKeyHint"), () => addonNpcMindsKeyText);
             AddLink(GetText("npcMindsPasteKey"), GetInfo("npcMindsPasteKey"), "unitedPaste", PasteNpcMindsKey);
@@ -105,12 +101,6 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 SetCoreModEnabled(CoreMods.NpcMindsTitle, addonNpcMindsEnabled.IsChecked, v => DaggerfallUnity.Settings.NpcMindsEnabled = v);
             if (addonNpcVoicesEnabled != null)
                 SetCoreModEnabled(CoreMods.NpcVoicesTitle, addonNpcVoicesEnabled.IsChecked, v => DaggerfallUnity.Settings.NpcVoicesEnabled = v);
-            if (addonClassicTalk != null)
-            {
-                global::NpcMinds.NpcMindsConfig.Settings.ClassicTalk = addonClassicTalk.IsChecked;
-                global::NpcMinds.NpcMindsConfig.Settings.TalkStyleChosen = true;
-                global::NpcMinds.NpcMindsConfig.Save();
-            }
         }
 
         static void SetCoreModEnabled(string title, bool enabled, Action<bool> store)

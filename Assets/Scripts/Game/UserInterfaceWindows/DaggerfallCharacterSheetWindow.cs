@@ -1,4 +1,4 @@
-// Project:         Daggerfall Unity
+﻿// Project:         Daggerfall Unity
 // Copyright:       Copyright (C) 2009-2023 Daggerfall Workshop
 // Web Site:        http://www.dfworkshop.net
 // License:         MIT License (http://www.opensource.org/licenses/mit-license.php)
@@ -39,13 +39,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         bool isSpellbookWindowDeferred = false;
         bool isLogbookWindowDeferred = false;
         bool isHistoryWindowDeferred = false;
-        bool leveling = false;
+        protected bool leveling = false;
 
-        const int oghmaBonusPool = 30;
+        protected const int oghmaBonusPool = 30;
 
-        SoundClips levelUpSound = SoundClips.LevelUp;
+        protected SoundClips levelUpSound = SoundClips.LevelUp;
 
-        KeyCode toggleClosedBinding;
+        protected KeyCode toggleClosedBinding;
 
         #endregion
 
@@ -364,7 +364,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         }
 
 
-        void UpdatePlayerValues()
+        protected virtual void UpdatePlayerValues()
         {
             // Handle leveling up
             if (PlayerEntity.ReadyToLevelUp)
@@ -421,7 +421,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
-        void Refresh()
+        protected void Refresh()
         {
             if (IsSetup)
             {
@@ -430,7 +430,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
-        bool CheckIfDoneLeveling()
+        protected virtual bool CheckIfDoneLeveling()
         {
             if (leveling)
             {
@@ -456,7 +456,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             return true;
         }
 
-        string[] GetClassSpecials()
+        protected string[] GetClassSpecials()
         {
             List<string> specials = new List<string>();
             DFCareer career = GameManager.Instance.PlayerEntity.Career;
@@ -766,7 +766,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         #region Event Handlers
 
-        private void NameButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void NameButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallInputMessageBox mb = new DaggerfallInputMessageBox(uiManager, this);
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
@@ -776,7 +776,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             mb.Show();
         }
 
-        private void LevelButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void LevelButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             float currentLevel = (playerEntity.CurrentLevelUpSkillSum - playerEntity.StartingLevelUpSkillSum + 28f) / 15f;
@@ -784,7 +784,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             DaggerfallUI.MessageBox(string.Format(TextManager.Instance.GetLocalizedText("levelProgress"), progress));
         }
 
-        private void GoldButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void GoldButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             DaggerfallMessageBox bankingStatusBox = DaggerfallBankingWindow.CreateBankingStatusBox(this);
@@ -798,50 +798,50 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             UpdatePlayerValues();
         }
 
-        private void HealthButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void HealthButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             DaggerfallMessageBox healthBox = DaggerfallUI.Instance.CreateHealthStatusBox(this);
             healthBox.Show();
         }
 
-        private void AffiliationsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void AffiliationsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             ShowAffiliationsDialog();
         }
 
-        private void PrimarySkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void PrimarySkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             ShowSkillsDialog(PlayerEntity.GetPrimarySkills());
         }
 
-        private void MajorSkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void MajorSkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             ShowSkillsDialog(PlayerEntity.GetMajorSkills());
         }
 
-        private void MinorSkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void MinorSkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             ShowSkillsDialog(PlayerEntity.GetMinorSkills());
         }
 
-        private void MiscSkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void MiscSkillsButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             ShowSkillsDialog(PlayerEntity.GetMiscSkills(), true);
         }
 
-        private void InventoryButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void InventoryButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             uiManager.PostMessage(DaggerfallUIMessages.dfuiOpenInventoryWindow);
         }
 
-        void InventoryButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
+        protected void InventoryButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
         {
             if (keyboardEvent.type == EventType.KeyDown)
             {
@@ -855,13 +855,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
-        private void SpellBookButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void SpellBookButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             uiManager.PostMessage(DaggerfallUIMessages.dfuiOpenSpellBookWindow);
         }
 
-        void SpellBookButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
+        protected void SpellBookButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
         {
             if (keyboardEvent.type == EventType.KeyDown)
             {
@@ -875,13 +875,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
-        private void LogBookButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void LogBookButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             uiManager.PostMessage(DaggerfallUIMessages.dfuiOpenQuestJournalWindow);
         }
 
-        void LogBookButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
+        protected void LogBookButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
         {
             if (keyboardEvent.type == EventType.KeyDown)
             {
@@ -895,14 +895,14 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
-        void HistoryButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void HistoryButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             DaggerfallMessageBox advantageTextBox = DaggerfallUI.MessageBox(GetClassSpecials());
             advantageTextBox.OnClose += AdvantageTextBox_OnClose;
         }
 
-        void HistoryButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
+        protected void HistoryButton_OnKeyboardEvent(BaseScreenComponent sender, Event keyboardEvent)
         {
             if (keyboardEvent.type == EventType.KeyDown)
             {
@@ -922,7 +922,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             uiManager.PostMessage(DaggerfallUIMessages.dfuiOpenPlayerHistoryWindow);
         }
 
-        private void StatButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void StatButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             if (!leveling)
             {
@@ -938,7 +938,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
-        private void ExitButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        protected void ExitButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
             if (CheckIfDoneLeveling())

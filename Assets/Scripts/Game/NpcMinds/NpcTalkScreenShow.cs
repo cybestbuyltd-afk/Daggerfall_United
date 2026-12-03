@@ -40,7 +40,7 @@ namespace NpcMinds
             if (!force && line == shown)
                 return;
             shown = line;
-            speechLines = NpcHud.Wrap(line, 250f);
+            speechLines = NpcTalkArt.Wrap(line, 252f, NpcTalkArt.Body, NativePanel.LocalScale.y);
             page = 0;
             ShowPage();
         }
@@ -63,7 +63,7 @@ namespace NpcMinds
             gemRight.Position = new Vector2(px + pw - 3.5f, gemRight.Position.y);
         }
 
-        static void Set(TextLabel label, string text)
+        static void Set(TalkText label, string text)
         {
             if (label.Text != text)
                 label.Text = text;

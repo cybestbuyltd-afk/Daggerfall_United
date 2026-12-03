@@ -89,6 +89,13 @@ addonSkillProgressInfo,                             Skill progress toward the ne
 addonSkillProgressBlurb,                            The character sheet shows how close each skill is to rising. Bars text and a notice when a skill is ready are under Configure. Turning this on or off counts for the game you start next.
 skillProgressSettings,                              Skill progress settings
 skillProgressSettingsInfo,                          Bars text colours and the notice when a skill is ready to rise.
+addonNewClassic,                                    New Classic UI
+addonNewClassicInfo,                                Slate panels brass borders and ivory lettering for the screens of the game.
+addonNewClassicBlurb,                               On: the character sheet inventory spellbook pause window and the screen while playing are drawn in the New Classic look. Off: every screen is the original one again. The talk window is chosen here too. In a headset the windows use the new look and the headset keeps its own display for health and compass. A change counts for the next window you open.
+newClassicHud,                                      Screen while playing
+newClassicHudInfo,                                  Quest tracker in the top left. Health fatigue and magicka in the bottom left. Framed quick bar in the middle. Compass in the bottom right. Off: the original bars and compass.
+newClassicWindows,                                  Windows
+newClassicWindowsInfo,                              Character sheet with skills. Inventory. Spellbook. Pause window. Off: the original stone windows.
 addonPeople,                                        New Townspeople
 addonPeopleInfo,                                    Repainted men women and children of the towns in place of the old pictures.
 addonPeopleBlurb,                                   On: the people of a town are drawn from the new high resolution pictures. Off: the old ones are back (the classic pictures or DREAM when DREAM is on). People who have no new picture yet keep the old one either way. A change counts for the people you meet from then on.

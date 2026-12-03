@@ -363,7 +363,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
         }
 
-        protected void SetupItemListScrollers()
+        protected virtual void SetupItemListScrollers()
         {
             localItemListScroller = new ItemListScroller(defaultToolTip)
             {
@@ -416,7 +416,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             return (remoteItems.Contains(item)) ? coinsAnimation.animatedTextures : null;
         }
 
-        Texture2D[] MagicItemForegroundAnimationHander(DaggerfallUnityItem item)
+        protected Texture2D[] MagicItemForegroundAnimationHander(DaggerfallUnityItem item)
         {
             return (item.IsEnchanted) ? magicAnimation.animatedTextures : null;
         }
@@ -1139,7 +1139,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             UpdateItemInfoPanel(tokens);
         }
 
-        protected void UpdateItemInfoPanel(TextFile.Token[] tokens)
+        protected virtual void UpdateItemInfoPanel(TextFile.Token[] tokens)
         {
             for (int tokenIdx = 0; tokenIdx < tokens.Length; tokenIdx++)
             {

@@ -386,6 +386,12 @@ namespace DaggerfallWorkshop
         public bool LiveSky { get; set; }
         /// <summary>Run the built-in Hotkey Bar (slots for weapons, spells and items on keys 1-9).</summary>
         public bool HotkeyBarEnabled { get; set; }
+        /// <summary>Draw the slate and brass New Classic UI (RetroUI); the two below choose its parts.</summary>
+        public bool NewClassicUI { get; set; }
+        /// <summary>New Classic UI: quest tracker, vitals, quick bar frame and compass on the screen while playing.</summary>
+        public bool NewClassicHUD { get; set; }
+        /// <summary>New Classic UI: character sheet, inventory, spellbook and pause window.</summary>
+        public bool NewClassicWindows { get; set; }
         public bool AssetInjection { get; set; }
         public bool CompressModdedTextures { get; set; }
         public bool NearDeathWarning { get; set; }
@@ -652,6 +658,9 @@ namespace DaggerfallWorkshop
             NpcVoicesEnabled = GetBool(sectionEnhancements, "NpcVoicesEnabled");
             LiveSky = GetBool(sectionEnhancements, "LiveSky");
             HotkeyBarEnabled = GetBool(sectionEnhancements, "HotkeyBarEnabled");
+            NewClassicUI = GetBool(sectionEnhancements, "NewClassicUI");
+            NewClassicHUD = GetBool(sectionEnhancements, "NewClassicHUD");
+            NewClassicWindows = GetBool(sectionEnhancements, "NewClassicWindows");
             AssetInjection = GetBool(sectionEnhancements, "AssetInjection");
             CompressModdedTextures = GetBool(sectionEnhancements, "CompressModdedTextures");
             NearDeathWarning = GetBool(sectionEnhancements, "NearDeathWarning");
@@ -875,6 +884,9 @@ namespace DaggerfallWorkshop
             SetBool(sectionEnhancements, "NpcVoicesEnabled", NpcVoicesEnabled);
             SetBool(sectionEnhancements, "LiveSky", LiveSky);
             SetBool(sectionEnhancements, "HotkeyBarEnabled", HotkeyBarEnabled);
+            SetBool(sectionEnhancements, "NewClassicUI", NewClassicUI);
+            SetBool(sectionEnhancements, "NewClassicHUD", NewClassicHUD);
+            SetBool(sectionEnhancements, "NewClassicWindows", NewClassicWindows);
             SetBool(sectionEnhancements, "AssetInjection", AssetInjection);
             SetBool(sectionEnhancements, "CompressModdedTextures", CompressModdedTextures);
             SetBool(sectionEnhancements, "NearDeathWarning", NearDeathWarning);

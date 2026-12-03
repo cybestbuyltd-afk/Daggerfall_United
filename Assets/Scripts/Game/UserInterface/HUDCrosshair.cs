@@ -24,6 +24,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
         public Texture2D CrosshairTexture;
         public float CrosshairScale = 1.0f;
+        Texture2D defaultTexture;
 
         public HUDCrosshair()
             : base()
@@ -39,6 +40,12 @@ namespace DaggerfallWorkshop.Game.UserInterface
             {
                 BackgroundTexture = CrosshairTexture;
                 Size = crosshairSize * CrosshairScale;
+                // Reason: the New Classic screen has its own small reticle; a mode picture used as crosshair stays
+                if (RetroUI.Hud && CrosshairTexture == defaultTexture && RetroUI.Tex("Reticle") != null)
+                {
+                    BackgroundTexture = RetroUI.Tex("Reticle");
+                    Size = RetroHud.ReticleSize;
+                }
 
                 // Adjust crosshair position when large HUD is docked to match new viewport size
                 if (DaggerfallUI.Instance.DaggerfallHUD != null &&
@@ -71,6 +78,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
         void LoadAssets()
         {
             CrosshairTexture = DaggerfallUI.GetTextureFromResources(defaultCrosshairFilename, out crosshairSize);
+            defaultTexture = CrosshairTexture;
         }
     }
 }

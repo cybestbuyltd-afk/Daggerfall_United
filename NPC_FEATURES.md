@@ -60,11 +60,11 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A Skills button in the talk lists every skill that person has learned, the level, and how they came by it.
 - An "AI settings" button opens the settings from the talk window.
 - A "How to talk (help)" page in the talk window explains free talk.
-- The new talk screen keeps the person in clear view and is drawn like an old role-playing game: gold-framed corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye.
+- The new talk screen keeps the person in clear view and wears the New Classic look of the game's own windows (slate panels in brass frames, serif lettering, the set's buttons and pictures): corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye.
 - The chosen reply on the new talk screen lies on a wine-red bar with an arrow and is picked with the pointer, or with Up, Down and Enter.
 - While the new talk screen is in use the old stone window is never drawn, not even for a moment when a talk starts.
 - On a monitor the new talk screen turns your view onto the person and tips it down so their head and shoulders stand above the dialogue box, and gives your view back when the talk ends.
-- The classic stone talk window is the one used until you choose otherwise, on the start screen under Built-in add-ons, NPC Minds, Talk window, or in game with F10, Talk window.
+- The classic stone talk window is the one used until you choose otherwise, on the start screen under Built-in add-ons, New Classic UI, Talk window, or in game with F10, Talk window.
 - Topics on the new talk screen holds everything the classic window offers, read from the game as it is now: Tell me about, Where is a place, a person or a thing with their groups such as banks, stores, guilds, temples, taverns and regional, Work, and the polite, normal or blunt tone.
 - A topic picked there is answered by the game's own facts, directions and map marks, and the person says them in their own words.
 - Topics also lists the NPC Minds questions, including giving, selling or showing an item from your pack.

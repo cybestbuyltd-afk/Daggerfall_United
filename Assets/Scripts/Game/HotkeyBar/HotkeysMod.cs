@@ -232,7 +232,8 @@ public partial class HotkeysMod : MonoBehaviour, IHasModSaveData
 		{
 			string text = null;
 			Type type = DaggerfallUI.UIManager.TopWindow.GetType();
-			if (type == typeof(HotkeysSpellBookWindow))
+			// Reason: the New Classic spellbook is built on this window and takes the same keys
+			if (type == typeof(HotkeysSpellBookWindow) || type.IsSubclassOf(typeof(HotkeysSpellBookWindow)))
 			{
 				hotkeyType = HotkeyType.Spell;
 			}

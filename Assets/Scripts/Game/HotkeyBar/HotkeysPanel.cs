@@ -78,6 +78,37 @@ namespace Assets.Scripts.MyMods
 
 		private bool lastLargeHUD;
 
+		// New Classic look: whether it was on at the last look, and the slot used last (-1 for none)
+		private bool lastRetro;
+
+		private int selectedSlot = -1;
+
+		// Measures of the framed bar in pixels of the design picture
+		const float retroSlot = 90f, retroHeight = 84f, retroBorder = 10f, retroIcon = 54f, retroBottom = 16f;
+
+		/// <summary>The framed New Classic bar is drawn (not while the large HUD strip takes the bottom of the screen).</summary>
+		static bool Retro
+		{
+			get { return RetroUI.Hud && !DaggerfallUnity.Settings.LargeHUD; }
+		}
+
+		// Left edge and top of the framed bar in design pixels, for the number of slots in use
+		float RetroLeft
+		{
+			get { return RetroUI.RefWidth * 0.5f - (iconPool.Length * retroSlot + retroBorder * 2) * 0.5f; }
+		}
+
+		static float RetroTop
+		{
+			get { return RetroUI.RefHeight - retroBottom - retroHeight; }
+		}
+
+		// A place given in design pixels as a place on this panel (which is the game's 320 wide screen, centred)
+		static Vector2 RetroToPanel(float x, float y)
+		{
+			return new Vector2(160f + (x - RetroUI.RefWidth * 0.5f) * RetroUI.Unit, y * RetroUI.Unit);
+		}
+
 		public HotkeysPanel()
 		{
 			iconPool = (Panel[])(object)new Panel[HotkeysMod.instance.MaxHotkeyBarSize];
@@ -90,6 +121,10 @@ namespace Assets.Scripts.MyMods
 
 		public void UpdateIconsHandler(object o, EventArgs e)
 		{
+			// Reason: the framed bar marks the slot used last
+			HotkeysMod.HotkeyEventArgs pressed = e as HotkeysMod.HotkeyEventArgs;
+			if (pressed != null && (int)pressed.HotKeyCode >= 49 && (int)pressed.HotKeyCode <= 57)
+				selectedSlot = (int)pressed.HotKeyCode - 49;
 			// Reason: the window stack is empty on the HUD, and TopWindow is null there
 			if (DaggerfallUI.Instance.UserInterfaceManager.TopWindow == null)
 			{
@@ -146,7 +181,7 @@ namespace Assets.Scripts.MyMods
 		private async Task FlashHotkey(Panel panel)
 		{
 			await Fade(panel, 0f, Color.white);
-			if (!HotkeySettingsGUI.useCustomPanels)
+			if (!HotkeySettingsGUI.useCustomPanels && !Retro)
 			{
 				await Fade(panel, 0.5f, new Color(0f, 0f, 0f, 0.5f));
 			}
@@ -178,10 +213,19 @@ namespace Assets.Scripts.MyMods
 				lastLargeHUD = ((BaseScreenComponent)DaggerfallUI.Instance.DaggerfallHUD.LargeHUD).Enabled;
 				UpdateIcons();
 			}
+			// Reason: the look can be switched in the settings while a game runs
+			if (Retro != lastRetro)
+			{
+				lastRetro = Retro;
+				InitIcons();
+				UpdateIcons();
+			}
 		}
 
 		public override void Draw()
 		{
+			if (Retro && displayHotkeyBar && Enabled)
+				DrawRetroBar();
 			base.Draw();
 			if ((GameManager.IsGamePaused || GameManager.Instance.PlayerMouseLook.cursorActive) && defaultToolTip != null)
 			{
@@ -239,7 +283,7 @@ namespace Assets.Scripts.MyMods
 			((Panel)this).Components.Clear();
 			iconPool = (Panel[])(object)new Panel[HotkeysMod.instance.MaxHotkeyBarSize];
 			selfIconsPositioning = new IconsPositioning(new Vector2((float)panelSize, (float)panelSize), new Vector2((float)panelXAxis, (float)panelYAxis), new Vector2((float)columnStep, 0f), new Vector2(0f, 24f), HotkeysMod.instance.MaxHotkeyBarSize);
-			if (HotkeySettingsGUI.useCustomPanels)
+			if (HotkeySettingsGUI.useCustomPanels && !Retro)
 			{
 				if (!LoadPNG(Path.Combine(Application.streamingAssetsPath, "Textures", "HotkeyPanel.png"), out var tex))
 				{
@@ -279,7 +323,7 @@ namespace Assets.Scripts.MyMods
 					AutoSize = (AutoSizeModes)0,
 					Enabled = true
 				};
-				if (!HotkeySettingsGUI.useCustomPanels)
+				if (!HotkeySettingsGUI.useCustomPanels && !Retro)
 				{
 					((BaseScreenComponent)iconPool[j]).BackgroundColor = new Color(0f, 0f, 0f, 0.5f);
 				}
@@ -386,7 +430,9 @@ namespace Assets.Scripts.MyMods
 				val4.ShadowPosition = Vector2.zero;
 				val4.TextScale = 0.75f;
 				val4.TextColor = DaggerfallUI.DaggerfallDefaultInputTextColor;
-				val3.Components.Add((BaseScreenComponent)(object)val4);
+				// Reason: the framed bar writes the slot numbers itself, in its own lettering
+				if (!Retro)
+					val3.Components.Add((BaseScreenComponent)(object)val4);
 				((BaseScreenComponent)val3).BackgroundTextureLayout = (BackgroundLayout)2;
 				if (icon.poolIndex == 0 && HotkeysMod.instance.MaxHotkeyBanks > 1)
 				{
@@ -422,6 +468,13 @@ namespace Assets.Scripts.MyMods
 				((BaseScreenComponent)val3).Position = val2;
 				AdjustIconPositionForLargeHUD(val3);
 				((BaseScreenComponent)val3).Size = iconsPositioning.iconSize;
+				if (Retro)
+				{
+					// The picture sits in its slot of the framed bar, a little right of and below the number
+					float slotX = RetroLeft + retroBorder + icon.poolIndex * retroSlot;
+					((BaseScreenComponent)val3).Position = RetroToPanel(slotX + (retroSlot - retroIcon) * 0.5f + 8f, RetroTop + (retroHeight - retroIcon) * 0.5f + 2f);
+					((BaseScreenComponent)val3).Size = new Vector2(retroIcon * RetroUI.Unit, retroIcon * RetroUI.Unit);
+				}
 				if (++num == iconsPositioning.iconColumns)
 				{
 					val += iconsPositioning.rowStep;
@@ -432,6 +485,40 @@ namespace Assets.Scripts.MyMods
 				{
 					val2 += iconsPositioning.columnStep;
 				}
+			}
+		}
+
+		// The New Classic bar: one long frame, a thin brass line between slots, a number in each, and the slot
+		// used last filled burgundy with a small pointer under it.
+		private void DrawRetroBar()
+		{
+			Rect area = Rectangle;
+			float scale = LocalScale.y;
+			float unit = RetroUI.Unit * scale;
+			float pixel = RetroUI.Pixel(scale);
+			Vector2 corner = RetroToPanel(RetroLeft, RetroTop);
+			Rect frame = new Rect(Mathf.Round(area.x + corner.x * scale), Mathf.Round(area.y + corner.y * scale),
+				Mathf.Round((iconPool.Length * retroSlot + retroBorder * 2) * unit), Mathf.Round(retroHeight * unit));
+			RetroUI.Draw9(frame, RetroUI.Tex("ButtonNormal"), pixel);
+
+			float inset = 6 * pixel;
+			float slotWidth = (frame.width - retroBorder * 2 * unit) / iconPool.Length;
+			for (int i = 0; i < iconPool.Length; i++)
+			{
+				Rect slot = new Rect(Mathf.Round(frame.x + retroBorder * unit + i * slotWidth), frame.y + inset, Mathf.Round(slotWidth), frame.height - inset * 2);
+				if (i == selectedSlot)
+				{
+					RetroUI.Fill(slot, RetroUI.Burgundy);
+					Texture2D pointer = RetroUI.Tex("ArrowUp");
+					if (pointer != null)
+					{
+						float side = pointer.width * pixel;
+						DaggerfallUI.DrawTexture(new Rect(Mathf.Round(slot.center.x - side * 0.5f), frame.yMax - side * 0.75f, side, side), pointer, ScaleMode.StretchToFill, true);
+					}
+				}
+				if (i > 0)
+					RetroUI.Fill(new Rect(slot.x - pixel, slot.y, pixel * 2, slot.height), new Color32(0x9A, 0x74, 0x36, 255));
+				RetroUI.Text(new Rect(slot.x + 8 * unit, slot.y + 2 * unit, slot.width, 30 * unit), (i + 1).ToString(), 24 * unit, RetroUI.Ivory, TextAnchor.UpperLeft);
 			}
 		}
 

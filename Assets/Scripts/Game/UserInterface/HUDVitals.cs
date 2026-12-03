@@ -215,6 +215,21 @@ namespace DaggerfallWorkshop.Game.UserInterface
             }
         }
 
+        public override void Draw()
+        {
+            // Reason: the New Classic screen shows the same three values as framed standing gauges
+            if (RetroUI.Hud)
+            {
+                if (Enabled && playerEntity != null)
+                    RetroHud.DrawVitals(
+                        playerEntity.CurrentHealth / (float)Mathf.Max(1, playerEntity.MaxHealth),
+                        playerEntity.CurrentFatigue / (float)Mathf.Max(1, playerEntity.MaxFatigue),
+                        playerEntity.CurrentMagicka / (float)Mathf.Max(1, playerEntity.MaxMagicka));
+                return;
+            }
+            base.Draw();
+        }
+
         void PositionIndicators()
         {
             // Most of this depends on Scale and LiveEndurance only,

@@ -163,6 +163,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             ParentPanel.Components.Add(compass);
             ParentPanel.Components.Add(interactionModeIcon);
             ParentPanel.Components.Add(flickerController);
+            ParentPanel.Components.Add(new RetroQuestTracker());
         }
 
         protected override void Setup()
@@ -256,6 +257,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             Rect screenRect = ParentPanel.Rectangle;
             float compassX = CenterCompass ? screenRect.x + (screenRect.width - compass.Size.x) * 0.5f : screenRect.x + screenRect.width - (compass.Size.x);
             float compassY = screenRect.y + screenRect.height - (compass.Size.y);
+            if (RetroUI.Hud && !CenterCompass)
+            {
+                // Reason: the framed compass keeps a little space to the corner instead of touching the edges
+                compassX -= RetroHud.CompassMargin.x;
+                compassY -= RetroHud.CompassMargin.y;
+            }
             compass.Position = new Vector2(compassX, compassY);
 
             // Update midscreen text timer and remove once complete

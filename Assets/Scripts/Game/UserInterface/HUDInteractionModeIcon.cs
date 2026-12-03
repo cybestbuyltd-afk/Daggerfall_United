@@ -127,6 +127,13 @@ namespace DaggerfallWorkshop.Game.UserInterface
                             break;
                     }
                     Position = new Vector2((barWidth * 5) + (HUDVitals.borderSize * 2), Screen.height - HUDVitals.borderSize - Size.y);
+                    if (RetroUI.Hud)
+                    {
+                        // Reason: the New Classic gauges are wider, and the picture stands on their floor beside them
+                        Rect place = RetroHud.ModeIconRect(Size);
+                        Position = place.position;
+                        Size = place.size;
+                    }
                 }
 
                 base.Update();

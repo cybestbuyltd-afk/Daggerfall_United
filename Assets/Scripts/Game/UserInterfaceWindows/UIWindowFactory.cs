@@ -156,6 +156,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             Type windowClassType;
             if (uiWindowImplementations.TryGetValue(windowType, out windowClassType))
             {
+                // Reason: the New Classic UI draws some windows itself while it is switched on
+                windowClassType = RetroWindows.Pick(windowType, windowClassType);
                 return (IUserInterfaceWindow)Activator.CreateInstance(windowClassType, args);
             }
             return null;
