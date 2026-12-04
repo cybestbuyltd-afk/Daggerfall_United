@@ -26,7 +26,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Actor AI: shared plans wait for another pack to ask. " + status);
+            Debug.Log("Living Actor AI: no pack places actors, so its brain drives nobody. Its stand-or-run rule decides for the town's own people. " + status);
         }
 
         /// <summary>Whether any brain has been attached.</summary>

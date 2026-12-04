@@ -14,6 +14,7 @@ namespace NpcMinds
             NpcBloodline.Describe(sb, p);
             NpcRoad.Describe(sb, p);
             NpcTastes.Describe(sb, p);
+            NpcNerve.Describe(sb, p);
         }
 
         public static void Run(TownState t, TownSim ts, List<NpcProfile> folk, int day)

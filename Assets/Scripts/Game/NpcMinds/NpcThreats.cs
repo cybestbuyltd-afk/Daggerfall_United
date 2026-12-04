@@ -201,13 +201,14 @@ namespace NpcMinds
         }
 
         /// <summary>The protected call the watch, the brave fight back, the rest run away.</summary>
-        static string ForcedReaction(NpcProfile p, string aiAction)
+        internal static string ForcedReaction(NpcProfile p, string aiAction)
         {
             if (p.Protected)
                 return NpcReactions.CallGuards;
             if (aiAction == NpcReactions.Defender || aiAction == NpcReactions.DriveOut)
                 return aiAction;
-            return IsBrave(p) && SocietySim.CanAct(p) ? NpcReactions.Fight : NpcReactions.Flee;
+            // Reason: brave is not a fixed thing - one who is already frightened, unwell or once burnt runs (NpcNerve).
+            return IsBrave(p) && NpcNerve.Holds(p) && SocietySim.CanAct(p) ? NpcReactions.Fight : NpcReactions.Flee;
         }
 
         public static bool IsBrave(NpcProfile p)
