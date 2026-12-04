@@ -340,9 +340,9 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         {
             if (!LivingWorldWanted())
                 return "Living World: off";
-            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, ruins and camps, settlement catalog, house designs, npc looks, actor plans, work catalog, journey records, faction records, war records, hero records, company records, crime records, vampire families, bloodlines, coven records, evidence records, quest leads, realms, directions, dungeons, rivers and roads, legends, diagnostics). "
+            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, ruins and camps, settlement catalog, house designs, npc looks, actor plans, work catalog, journey records, faction records, war records, hero records, company records, crime records, vampire families, bloodlines, coven records, evidence records, quest leads, main-quest records, realms, directions, dungeons, rivers and roads, legends, diagnostics). "
                 + "Realms open only when you enter one; the Iliac Bay stays NPC Minds. Held back: denizens (its own crowd; our people keep the knowing), "
-                + "main quest, world builder (it takes F8 and F9).";
+                + "world builder (it takes F8 and F9).";
         }
 
         // Reason: one GUID per module. A renamed file in Mods is still this pack.
@@ -399,7 +399,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             "waysidelifeeffects",
             "waysidefestivals",
             "waysidecartography",
-            "waysidescenery", "waysidelifestructures", "waysidesettlements", "waysidehouses", "waysidelifenpcfoundry", "waysidelivingactorai", "waysideprofessions", "waysidelife", "waysidefactions", "waysidepolitics", "waysideheroes", "waysidelifeadventuringparties", "waysidenightcrimes", "waysidevampiresociety", "waysidenightstalkers", "waysidewitches", "waysideinvestigations", "waysidelifequest", "waysidedungeons", "waysidedirections", "waysidediagnostics", "waysidelandscape", "waysidelegends"
+            "waysidescenery", "waysidelifestructures", "waysidesettlements", "waysidehouses", "waysidelifenpcfoundry", "waysidelivingactorai", "waysideprofessions", "waysidelife", "waysidefactions", "waysidepolitics", "waysideheroes", "waysidelifeadventuringparties", "waysidenightcrimes", "waysidevampiresociety", "waysidenightstalkers", "waysidewitches", "waysideinvestigations", "waysidelifequest", "waysidelifemainquest", "waysidedungeons", "waysidedirections", "waysidediagnostics", "waysidelandscape", "waysidelegends"
         };
 
         static void AddLivingWorld(List<string> wanted)
