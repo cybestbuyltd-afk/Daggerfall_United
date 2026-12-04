@@ -1091,6 +1091,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingLifeEffects.TakeOver();
                 LivingLandscape.TakeOver();
                 LivingLegends.TakeOver();
+                LivingScenery.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
