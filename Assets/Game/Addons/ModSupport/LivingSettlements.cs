@@ -1,5 +1,6 @@
-// Living World - the settlement catalog. Classic town layouts stay. A randomized world is not written over them,
-// and building variants are not applied on top.
+// Living World - settlements. Classic town layouts stay: a randomized world is not written over them, and no
+// home, shop, tavern, guild hall, temple, farm or manor is rebuilt, because the town's people live and work in
+// them. Outside the towns the pack does its work: dungeon and ruin exteriors that look like their names, and graveyards.
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -32,7 +33,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 return;
             logged = true;
             Debug.Log(held
-                ? "Living Settlements: the catalog is loaded. Classic town layouts stay."
+                ? "Living Settlements: classic town layouts and every town building stay; lairs, ruins and graveyards outside get the pack's exteriors."
                 : "Living Settlements: the catalog is loaded, but the town layouts could not be held.");
         }
 
@@ -58,11 +59,47 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             object current = Member(pass, "Current", null);
             if (current == null)
                 return false;
+            Type s = current.GetType();
+            // Reason: every place a townsperson lives or works in keeps its building; 0 percent means never swapped.
+            bool held = true;
+            foreach (string town in new[] { "TownHomes", "Shops", "Taverns", "Hovels", "Farms", "Manors", "Castles" })
+                held = SetInt(s, town, current, 0) && held;
+            foreach (string rebuild in new[] { "RebuildHomes", "RebuildShops", "RebuildTaverns", "RebuildGuildHalls", "RebuildTemples", "AddOns" })
+                held = Set(s, rebuild, current, false) && held;
             // Reason: the street pass removes loose dressing even when layouts are left alone. 100 keeps every piece.
-            bool held = Set(current.GetType(), "Enabled", current, false);
-            held = SetInt(current.GetType(), "StreetClutterPercent", current, 100) && held;
+            held = SetInt(s, "StreetClutterPercent", current, 100) && held;
             held = SetInt(pass, "TavernClutterPercent", null, 100) && held;
+            // The wilds: lairs, ruins and graveyards, and exteriors that look like the dungeon's name.
+            // Reason: left on, the pack reads every place of the Iliac Bay at each load (about 100 seconds more).
+            // It stays off, and LivingSettlementsWilds turns it on for one nearby dungeon or graveyard at a time.
+            held = Set(s, "Enabled", current, false) && held;
+            held = Set(s, "Namesake", current, true) && held;
+            LivingSettlementsWilds.Hook();
+            if (Number(s, "Lairs", current) <= 0) SetInt(s, "Lairs", current, 60);
+            if (Number(s, "Graveyards", current) <= 0) SetInt(s, "Graveyards", current, 60);
+            if (Number(s, "NamesakePercent", current) <= 0) SetInt(s, "NamesakePercent", current, 100);
             return held;
+        }
+
+        static int Number(Type type, string name, object target)
+        {
+            FieldInfo field = type != null ? type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static) : null;
+            object value = field != null ? field.GetValue(target) : null;
+            return value is int ? (int)value : 0;
+        }
+
+        /// <summary>What the exterior pass did at the last load: places and blocks swapped, exteriors matched to a name, and what is held at 0.</summary>
+        public static string Wilds()
+        {
+            Type pass = Find("WaysideSettlementsMod.StructureVariantPass");
+            object current = pass != null ? Member(pass, "Current", null) : null;
+            if (current == null)
+                return "missing";
+            Type s = current.GetType();
+            return LivingSettlementsWilds.Status() + " | whole-world pass=" + Member(s, "Enabled", current) + " lairs=" + Number(s, "Lairs", current) + "% graveyards=" + Number(s, "Graveyards", current) + "% namesake=" + Number(s, "NamesakePercent", current) +
+                   "% | town homes=" + Number(s, "TownHomes", current) + " shops=" + Number(s, "Shops", current) + " taverns=" + Number(s, "Taverns", current) + " farms=" + Number(s, "Farms", current) + " castles=" + Number(s, "Castles", current) +
+                   " | by name=" + Number(pass, "NamesakeSwaps", null) +
+                   " | error=" + Member(pass, "lastError", null);
         }
 
         static bool SetInt(Type type, string name, object target, int value)
