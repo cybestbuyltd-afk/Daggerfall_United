@@ -89,6 +89,7 @@ namespace NpcMinds
             NpcApproach.Reset();
             NpcPartnerBody.Reset(); NpcChildPlay.Reset();
             NpcStreetChatter.Reset();
+            NpcRoomTalk.Reset();
             NpcScenes.Reset();
             NpcNemesis.Reset();
             NpcPlanChoice.Reset();
@@ -196,7 +197,7 @@ namespace NpcMinds
                     WorldPresence.Tick, NpcCompanion.Tick, NpcReactions.Tick, NpcSurroundings.Tick, NpcLooks.Tick, NpcSightings.Tick,
                     NpcEmptyHomeDoor.Tick,
                     NpcLeads.Tick, NpcRescue.Tick, TownTalk.Tick, NpcFamilyLife.Tick, NpcPartnerBody.Tick, NpcChildPlay.Tick, NpcPlan.Tick, NpcApproach.Tick,
-                    NpcStreetChatter.Tick, NpcTalkShow.Tick, NpcScenes.Tick, NpcNemesis.Tick, NpcCrisis.Tick, NpcLetters.Tick, NpcRenown.Tick,
+                    NpcStreetChatter.Tick, NpcRoomTalk.Tick, NpcTalkShow.Tick, NpcScenes.Tick, NpcNemesis.Tick, NpcCrisis.Tick, NpcLetters.Tick, NpcRenown.Tick,
                     NpcMorale.Tick, NpcAlerts.Tick, NpcStoryBook.Tick, NpcPlanTrack.Tick, NpcJobs.Tick, NpcWaypoint.Tick,
                     NpcPlanOutcome.Tick, NpcAttackNotice.Tick, NpcStreetPaths.Tick, NpcStreetViolence.Tick, SlowTick,
                 };
@@ -306,6 +307,7 @@ namespace NpcMinds
             NpcApproach.Reset();
             NpcPartnerBody.Reset(); NpcChildPlay.Reset();
             NpcStreetChatter.Reset();
+            NpcRoomTalk.Reset();
             NpcScenes.Reset();
             NpcNemesis.Reset();
             NpcPlanChoice.Reset();

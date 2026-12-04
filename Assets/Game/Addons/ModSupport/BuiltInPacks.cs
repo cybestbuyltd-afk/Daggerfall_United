@@ -341,7 +341,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (!LivingWorldWanted())
                 return "Living World: off";
             return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, ruins and camps, settlement catalog, house designs, npc looks, actor plans, work catalog, journey records, faction records, war records, hero records, company records, crime records, vampire families, bloodlines, coven records, evidence records, quest leads, main-quest records, builder catalog, realms, directions, dungeons, rivers and roads, legends, diagnostics). "
-                + "Realms open only when you enter one; the Iliac Bay stays NPC Minds. Held back: denizens (its own crowd; our people keep the knowing). "
+                + "Realms open only when you enter one; the Iliac Bay stays NPC Minds. Held back: denizens (its own crowd stays out; its talk overheard indoors is spoken by our own people). "
                 + "The builder is the player's tool on Scroll Lock (Pause for test mode); F8 and F9 stay the game's.";
         }
 

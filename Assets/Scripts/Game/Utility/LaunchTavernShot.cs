@@ -101,6 +101,7 @@ namespace DaggerfallWorkshop.Game.Utility
             while (Time.realtimeSinceStartup < until && FindObjectsOfType<StaticNPC>().Length == 0)
                 yield return new WaitForSecondsRealtime(0.5f);
             yield return new WaitForSecondsRealtime(4f);
+            Debug.Log("Living Denizens people: " + NpcRoomTalk.Test());
             Debug.Log("Tavern shot: inside " + key + " " + GameManager.Instance.PlayerEnterExit.BuildingDiscoveryData.displayName + " - " + Doubles());
             Application.Quit();
         }
