@@ -1,5 +1,6 @@
-// Living World - the faction catalog. Native faction names stay available. The pack does not invent a rumor,
-// write a deed, or place an agent in town.
+// Living World - the faction catalog. The pack does not place its own agents or send its own rumors. Its book
+// of what each kind of faction does in public (Activity) is used instead: the townspeople who really belong to a
+// guild, order or temple carry it out (NpcMinds.NpcFactionDay).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -39,7 +40,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Factions: the catalog stays. No agents and no invented rumors. " + Status());
+            Debug.Log("Living Factions: the town's own guild members do what their faction does. No agents are placed. " + Status());
         }
 
         /// <summary>Whether the gates are shut, and how many native factions this region can name.</summary>
@@ -54,6 +55,38 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 + " rumors=" + Int(type, "rumorFrequency", mod)
                 + " scenes=" + Int(type, "maximumVisibleScenes", mod)
                 + " catalog=" + CatalogCount();
+        }
+
+        /// <summary>What a faction of this kind does in public, from the pack's book ("" when it cannot be read).</summary>
+        public static string Activity(string category, int seed)
+        {
+            Type type = Find("WaysideFactionsMod.FactionCatalog");
+            MethodInfo pick = type != null ? type.GetMethod("PickActivity", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static) : null;
+            if (pick == null)
+                return "";
+            try
+            {
+                return pick.Invoke(null, new object[] { category, false, false, seed }) as string ?? "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
+        /// <summary>True when a faction of this kind keeps what it does to itself.</summary>
+        public static bool Secret(string category)
+        {
+            Type type = Find("WaysideFactionsMod.FactionCatalog");
+            MethodInfo secret = type != null ? type.GetMethod("IsSecret", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static) : null;
+            try
+            {
+                return secret != null && (bool)secret.Invoke(null, new object[] { category });
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         static int CatalogCount()
