@@ -52,6 +52,8 @@ namespace NpcMinds
                         c.Evidence += 20;
                         NpcProfileStore.AddMemory(w, "I will speak as a witness against " + accused.Name + " for " + charge + ".");
                     }
+            // Reason: Living World Investigations - the region's book of evidence; a file already held weighs on the new case.
+            c.Evidence += NpcEvidence.Reported(t, c, witnesses);
             c.Evidence = Mathf.Clamp(c.Evidence, 0, 100);
             ts.Cases.Add(c);
             NpcProfileStore.AddMemory(accused, c.AccuserName + " reported me for " + charge + ".");
@@ -115,6 +117,10 @@ namespace NpcMinds
                 c.Status = "cleared";
                 return;
             }
+            // Reason: Living World Investigations - the region's courts weigh the deed; the book closes the case as exposed.
+            int weight = NpcEvidence.Guilty(t, c);
+            c.Fine = c.Fine * weight / 100;
+            int jail = Mathf.Max(1, JailDays * weight / 100);
             // Reason: pay fine from purse if they can; else jail. Guilt is recorded separately from standing.
             if (accused.Gold >= c.Fine)
             {
@@ -128,9 +134,9 @@ namespace NpcMinds
             else
             {
                 accused.Status = "jailed";
-                accused.StatusUntilDay = day + JailDays;
+                accused.StatusUntilDay = day + jail;
                 c.Status = "jailed";
-                NpcProfileStore.AddMemory(accused, "I was found guilty of " + c.Charge + " and jailed for " + JailDays + " days.");
+                NpcProfileStore.AddMemory(accused, "I was found guilty of " + c.Charge + " and jailed for " + jail + " days.");
                 NpcWorldStore.Record(t, c.AccusedName + " was jailed for " + c.Charge + ".");
                 NpcHandover.Dbg("H216", "justice jail", "{\"id\":" + c.Id + ",\"until\":" + accused.StatusUntilDay + "}");
             }

@@ -23,6 +23,7 @@ namespace NpcMinds
             Alms(t, folk, log);
             Flush(t, ref from, log);
             Occult(t, ts, folk, day, log);
+            Court(t, ts, folk, day, log);
             Flush(t, ref from, log);
             log.Add("CARRIERS after the days: " + NpcCarry.Test(t.Region, t.Town));
             Errand(t, folk, log);
@@ -189,6 +190,37 @@ namespace NpcMinds
             int had = giver.Gold;
             int given = NpcFactionDay.Give(giver, folk, d);
             log.Add("ALMS: ok=" + (given > 0 && giver.Gold == had - given && poor.Gold == given) + " " + giver.Name + " gold " + had + " -> " + giver.Gold + ", " + poor.Name + " gold 0 -> " + poor.Gold + " | poor: " + Last(poor));
+        }
+
+        static void Court(TownState t, TownSim ts, List<NpcProfile> folk, int day, List<string> log)
+        {
+            log.Add("EVIDENCE: " + NpcEvidence.Test(t.Region, t.Town));
+            List<NpcProfile> watch = NpcNightCrime.Watch(folk);
+            NpcProfile thief = folk.Find(p => p != null && SocietySim.CanAct(p) && p.Occupation == "thief" &&
+                                              (ts.Cases == null || !ts.Cases.Exists(x => x != null && x.AccusedKey == p.Key && x.Status != "fined" && x.Status != "jailed" && x.Status != "cleared" && x.Status != "appealed")));
+            if (watch.Count == 0 || thief == null)
+            {
+                log.Add("EVIDENCE: no guard or no free thief to try");
+                return;
+            }
+            // Two cases, one after the other, each run to its hearing: the second starts with the file from the first.
+            for (int round = 0; round < 2; round++)
+            {
+                int d = day + 20 + round * 5, before = LivingInvestigations.Confidence(thief.Name), gold = thief.Gold;
+                thief.Status = "home";
+                CourtCase c = NpcJustice.Report(t, ts, watch[0], thief, "housebreaking", new List<NpcProfile> { watch[0] }, d);
+                if (c == null)
+                {
+                    log.Add("EVIDENCE round " + round + ": the court would not open a case");
+                    return;
+                }
+                int opened = c.Evidence;
+                string booked = LivingInvestigations.Knowledge(thief.Name) + " " + LivingInvestigations.Confidence(thief.Name);
+                NpcJustice.Day(t, ts, folk, d + 1);
+                NpcJustice.Day(t, ts, folk, d + 2);
+                log.Add("EVIDENCE round " + round + ": ok=" + (LivingInvestigations.Confidence(thief.Name) > before || before >= 100) + " " + thief.Name + " book before " + before + ", after the report " + booked +
+                        ", case evidence " + opened + " -> " + c.Status + " (fine " + c.Fine + ", gold " + gold + " -> " + thief.Gold + ") | book now " + LivingInvestigations.Knowledge(thief.Name) + " | " + Last(thief));
+            }
         }
 
         static void Occult(TownState t, TownSim ts, List<NpcProfile> folk, int day, List<string> log)

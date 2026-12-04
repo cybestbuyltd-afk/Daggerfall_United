@@ -1659,3 +1659,4 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A launch option walks into the Fighters Guild, joins, takes a real contract through talk and asks the trainer for training, for checking.
 - One of the town's own people may secretly be of the region's vampire house: every few nights they feed on a sleeping neighbour, who wakes ill with wounds at the neck, and a night guard who sees them three times names them and they flee the town.
 - When a coven of the region gathers by night, the town's own herbalists, alchemists and curious loners go out to it in secret and learn lore, a sharp neighbour may see one slip out, and word of the gathering reaches the town as hearsay.
+- Every report and witness in the town's court is written into the region's book of evidence, a file already held on someone weighs on their next case, and a guilty verdict is sentenced lighter or heavier by how that region's courts look on the deed.
