@@ -76,7 +76,7 @@ namespace NpcMinds
             if (r.FromAi && !p.BioFromAi && !string.IsNullOrEmpty(r.Bio))
             {
                 p.Bio = NpcProfileStore.Clip(NpcKinFacts.CleanBio(p, r.Bio), 400); // Reason: an AI-written story may not add a family the records do not hold.
-                if (!string.IsNullOrEmpty(r.Personality)) p.Personality = NpcProfileStore.Clip(r.Personality, 80);
+                if (!string.IsNullOrEmpty(r.Personality) && !NpcCharacter.Owns(p.Personality)) p.Personality = NpcProfileStore.Clip(r.Personality, 80);
                 if (!string.IsNullOrEmpty(r.Goal)) p.Goal = NpcProfileStore.Clip(NpcKinFacts.CleanOne(p, r.Goal, p.Goal), 120);
                 if (!string.IsNullOrEmpty(r.Secret)) p.Secret = NpcProfileStore.Clip(NpcKinFacts.CleanOne(p, r.Secret, p.Secret), 120);
                 p.BioFromAi = true;

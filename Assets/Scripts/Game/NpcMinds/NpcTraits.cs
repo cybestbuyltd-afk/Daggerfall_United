@@ -107,7 +107,12 @@ namespace NpcMinds
             }
             Clamp(l);
             if (!string.IsNullOrEmpty(lesson))
+            {
                 NpcSimStore.Lesson(l, lesson);
+                // Reason: one point from a civil word must not retitle the person mid-sentence.
+                if (System.Math.Abs(delta) >= 4)
+                    NpcCharacter.Refresh(p);
+            }
             NpcSimStore.MarkDirty();
         }
 

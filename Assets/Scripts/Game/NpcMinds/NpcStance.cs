@@ -48,6 +48,8 @@ namespace NpcMinds
             RegexOptions.IgnoreCase);
         static readonly Regex Question = new Regex(
             @"\?|^\W*(who|what|where|when|why|how|which|can|could|do|does|did|is|are|will|would|have|tell\s+me|describe|show\s+me|explain)\b", RegexOptions.IgnoreCase);
+        static readonly Regex Practical = new Regex(
+            @"\b(where|meal|food|tavern|inn|eat|drink|shelter|directions?)\b", RegexOptions.IgnoreCase);
 
         static readonly Dictionary<string, int> askedWhy = new Dictionary<string, int>();
         static readonly Dictionary<string, int> hadEnough = new Dictionary<string, int>();
@@ -108,7 +110,7 @@ namespace NpcMinds
             // Reason: someone who just said "enough" has not got their patience back a minute later.
             if (hadEnough.TryGetValue(p.Key, out ended) && NpcProfileStore.CurrentMinute() - ended <= HadEnoughMinutes && NpcProfileStore.CurrentMinute() >= ended)
                 return 2;
-            return Mathf.Clamp(t, 6, 40);
+            return Mathf.Clamp(t, 8, 40);
         }
 
         static int Turn(NpcProfile p)
@@ -176,6 +178,9 @@ namespace NpcMinds
                 // Reason: "I will fetch the herbs" was cut off with "I must get on with my day."
                 if (NpcManner.OffersHelp(playerLine) && r > Hostile)
                     return Set(s, Plain, "they are offering to do something for you - say what you actually need, or that you need nothing today. Do not send them away for offering");
+                // Reason: "where can I get a meal?" was cut off with the same farewell as goodbye.
+                if (Practical.IsMatch(playerLine ?? "") && r > Hostile)
+                    return Set(s, Plain, "you are short of time, but answer this practical question in your own words. Do not send them off without the answer");
                 s.Budget = true;
                 return Set(s, End, busy ? "you have given them all the time your work (" + l.Doing + ") allows" :
                                    l.Energy <= 20 ? "you are worn out and have talked enough" : "you have answered enough questions for one meeting");
@@ -296,8 +301,9 @@ namespace NpcMinds
                            "with what you were telling them before - what you told them earlier was before this.";
                 case End:
                     return why + "do NOT answer what they just said. " +
-                           (s.Budget ? "Say in one short sentence that you must get on with your day now, and bid them good day" : "Say in one short sentence that you will not talk to them, and why") +
-                           " - your own words, nothing else: these are your last words in this talk (end_conversation true).";
+                           (s.Budget ? "In one short sentence of your own, about the work in front of you, say you have to stop. Do not say \"I must get on with my day\" or \"good day to you\""
+                                     : "Say in one short sentence of your own that you will not talk to them, and why") +
+                           ". These are your last words in this talk (end_conversation true).";
                 case HearOut:
                     return why + "but they speak of putting it right: hear them out, do not forgive at once, and say what it would take.";
                 case Disagree:
@@ -465,6 +471,7 @@ namespace NpcMinds
                   .Append(Close(p) ? "they are close to you." : !Grounds(p) && r < Guarded ? "you have no reason to trust them yet, and you trust slowly." :
                           r <= Hostile ? "you want nothing to do with them." : r <= Cold ? "you are cool towards them and owe them nothing." :
                           r < Guarded ? "you have no reason to trust them yet, and you trust slowly." : r >= Warm ? "you think well of them." : "you take them as you find them.")
+                  .Append(p.Disposition <= -20 ? " Your opinion of them is poor: be civil, and do not greet them as a friend or say you are glad to see them." : "")
                   .Append(l.Honesty >= 60 && l.Courage >= 50 ? " You say so plainly when you think someone is wrong; you do not agree just to please." :
                           l.Courage < 40 && l.Patience >= 50 ? " You avoid quarrels: rather than contradict someone you turn the talk to something else." : "")
                   .Append(NpcLifeStage.IsElder(p) ? " You are old and have time to talk; you like to say how things used to be." : "").Append('\n');

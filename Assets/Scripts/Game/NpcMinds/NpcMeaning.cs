@@ -218,19 +218,27 @@ namespace NpcMinds
             // #endregion
         }
 
+        static readonly System.Text.RegularExpressions.Regex Along = new System.Text.RegularExpressions.Regex(
+            @"\b(come with|walk with|go with|join me|take me|lead me|let'?s go|accompany)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
         /// <summary>
         /// The player asked to go somewhere together (or said yes to it). Reason: an outing the AI picked on its own after
         /// "how was your day?" ended in "(he does not trust you enough to go anywhere with you)" nobody had asked for.
         /// </summary>
         public static bool AskedToGo(string action, string playerLine)
         {
-            if (!current.Known || action == "none" || string.IsNullOrEmpty(action))
+            if (action == "none" || string.IsNullOrEmpty(action))
                 return true;
+            // Reason: "where can I sleep?" is a direction. It was starting a walk to the tavern.
+            bool along = Along.IsMatch(playerLine ?? "");
+            if (!current.Known)
+                return along;
             string k = current.Player;
             // Reason: "How do I get to the Toad and Goat?" was judged answer yes, and the herbalist set off to walk there with
             // the player - a question is never the yes to going somewhere together.
             bool yes = current.Answer == "yes" && !(playerLine ?? "").TrimEnd().EndsWith("?");
-            bool asked = k == Request || k == Date || k == Flirt || k == AskWay || k == FindPerson || yes || current.Deal.Length > 0;
+            bool asked = k == Date || k == Flirt || yes || along;
             // #region agent log
             NpcHandover.Dbg("H57", "asked to go", "{\"action\":" + NpcHandover.Q(action) + ",\"player\":" + NpcHandover.Q(k) + ",\"asked\":" + NpcHandover.B(asked) + "}");
             // #endregion

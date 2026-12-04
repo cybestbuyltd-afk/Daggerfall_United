@@ -340,11 +340,9 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         {
             if (!LivingWorldWanted())
                 return "Living World: off";
-            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, realm mood). "
-                + "Held back while NPC Minds runs the town: life, parties, heroes, professions, denizens, actor AI, "
-                + "npc foundry, night crimes, nightstalkers, vampire society, witches, investigations, quests, "
-                + "main quest, politics, factions, houses, settlements, structures, legends (it writes into talk), "
-                + "directions (it changes the journal), landscape (rivers), realms, world builder (it takes F8 and F9), diagnostics.";
+            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, realms, directions, dungeons, diagnostics). "
+                + "Realms open only when you enter one; the Iliac Bay stays NPC Minds. Held back: life, parties, heroes, professions, denizens (its own crowd; our people keep the knowing), actor AI, npc foundry, night crimes, nightstalkers, vampire society, witches, investigations, quests, "
+                + "main quest, politics, factions, houses, settlements, structures, legends (it writes into talk), landscape (rivers), world builder (it takes F8 and F9).";
         }
 
         // Reason: one GUID per module. A renamed file in Mods is still this pack.
@@ -390,16 +388,18 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             return setting;
         }
 
-        // Reason: these do not spawn a second population and do not replace town blocks or house interiors.
-        // Asset forge is the mesh library the others build with, so it is first.
+        // Reason: forge first, then the realm packs, then the mood that follows the realm you are in.
+        // These do not spawn a second population over the Iliac Bay.
         static readonly string[] livingWorldWithTown =
         {
             "waysideassetforge",
+            "waysidefoundryworlds",
+            "waysidearchitecturefoundry",
+            "waysidefoundryatmospheres",
             "waysidelifeeffects",
             "waysidefestivals",
             "waysidecartography",
-            "waysidescenery",
-            "waysidefoundryatmospheres"
+            "waysidescenery", "waysidedungeons", "waysidedirections", "waysidediagnostics"
         };
 
         static void AddLivingWorld(List<string> wanted)

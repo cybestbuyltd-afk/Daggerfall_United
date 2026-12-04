@@ -94,7 +94,8 @@ namespace NpcMinds
                 }
                 c.Turn++;
                 NpcProfile who = c.Turn % 2 == 1 ? a : b;
-                string line = who.Name + ": " + NpcManner.Between(who, c.Topic, c.Turn);
+                NpcProfile heard = who == a ? b : a;
+                string line = who.Name + ": " + NpcManner.Between(who, c.Topic, c.Turn, heard != null ? heard.Name : null);
                 if (c.Lines == null) c.Lines = new List<string>();
                 c.Lines.Add(line);
                 while (c.Lines.Count > 6)

@@ -53,7 +53,9 @@ namespace NpcMinds
             sb.Append("What you are told, you remember, and it changes what you say next time.\n");
             sb.Append("You are not on trial. A greeting, a question, news, or an offer to work for you is answered ")
               .Append("in this manner: interested, bored, amused, busy or warm. ");
-            sb.Append("Be short if that is your nature. Do not be hostile, and do not say \"mind your own tasks\", ")
+            sb.Append("Be short if that is your nature: two sentences when you speak in short sentences. ")
+              .Append("Do not read your traits aloud. A person's name is a name: never put \"the\" in front of it. ")
+              .Append("Do not be hostile, and do not say \"mind your own tasks\", ")
               .Append("\"stick to your own tasks\" or a proverb, unless they just threatened or insulted you. ");
             sb.Append("If they offer to help, say what you actually need, or that you need nothing today. ")
               .Append("Do not open with \"Greetings, traveler\" or call the town humble. ")
@@ -96,41 +98,93 @@ namespace NpcMinds
             return (p.Key ?? p.Name ?? "").GetHashCode() & 0x7fffffff;
         }
 
-        /// <summary>What one neighbour says to another about a real topic. Not the same three sentences for the whole town.</summary>
-        public static string Between(NpcProfile speaker, string topic, int turn)
+        /// <summary>What one neighbour says to another about a real topic. They use the other person's name, and the topic sits inside the sentence.</summary>
+        public static string Between(NpcProfile speaker, string topic, int turn, string other)
         {
-            string about = NpcProfileStore.Clip(string.IsNullOrEmpty(topic) ? "the day" : topic, 70);
+            string raw = NpcProfileStore.Clip(string.IsNullOrEmpty(topic) ? "the day" : topic, 70);
+            string low = Fit(raw, false);
+            string up = Fit(raw, true);
             if (speaker == null)
-                return "About " + about + ".";
+                return To(other, "About " + low + ".");
             LifeState l = NpcSimStore.Life(speaker);
+            string work = Work(speaker);
             bool last = turn >= 4;
             if (last)
             {
                 if (l.Patience <= 40)
-                    return "That is enough of " + about + " for me.";
+                    return To(other, "That is enough about " + low + ".");
                 if (l.Sociability >= 60)
-                    return "Come and tell me if you hear more about " + about + ".";
-                return "We can leave " + about + " there.";
+                    return To(other, "Tell me if you hear more about " + low + ".");
+                return To(other, "We can leave " + low + " there.");
             }
             if (turn <= 1)
             {
                 if (l.Curiosity >= 58)
-                    return "About " + about + ". What have you heard?";
+                    return To(other, "Have you heard anything about " + low + "?");
                 if (l.Caution >= 62)
-                    return about + ". I am not sure I believe all of it.";
+                    return To(other, "I am not sure I believe it, this talk of " + low + ".");
                 if (l.Sociability <= 38)
-                    return about + ". Well?";
-                return "About " + about + ". It has been on my mind.";
+                    return up + ". Well?";
+                return To(other, "I have been thinking about " + low + ".");
             }
             if (l.Honesty >= 60)
-                return "I will say it plain. " + about + " matters to me.";
+                return "I will say it plain. " + up + " matters to me." + work;
             if (l.Generosity <= 38)
-                return about + ". What does it cost us?";
+                return "If " + low + ", what does it cost us?" + work;
             if (l.Empathy >= 60)
-                return "I keep thinking who " + about + " falls on.";
+                return "I keep thinking who gets hurt, if " + low + ".";
             if (l.Ambition >= 62)
-                return about + ". There may be something in it for us.";
-            return "I have turned " + about + " over, and I am not done with it.";
+                return "There may be something in it for us, this business of " + low + ".";
+            return "I have turned it over. " + up + " is not settled." + work;
+        }
+
+        /// <summary>The other person's first name, then the sentence with a small letter, as speech does.</summary>
+        static string To(string other, string sentence)
+        {
+            if (string.IsNullOrEmpty(sentence))
+                return "";
+            if (string.IsNullOrEmpty(other))
+                return sentence;
+            int cut = other.IndexOf(' ');
+            string first = cut < 0 ? other : other.Substring(0, cut);
+            return first + ", " + char.ToLower(sentence[0]) + (sentence.Length > 1 ? sentence.Substring(1) : "");
+        }
+
+        /// <summary>A small true detail of their trade, never a made-up event.</summary>
+        static string Work(NpcProfile p)
+        {
+            if (p == null || string.IsNullOrEmpty(p.Occupation) || p.Occupation == "child")
+                return "";
+            return " It sits with my work as a " + p.Occupation + ".";
+        }
+
+        /// <summary>A common first word is lowered inside a sentence. A name stays as it was written.</summary>
+        static string Fit(string s, bool start)
+        {
+            if (string.IsNullOrEmpty(s))
+                return s;
+            int cut = s.IndexOf(' ');
+            string first = cut < 0 ? s : s.Substring(0, cut);
+            bool common = first.Equals("whether", System.StringComparison.OrdinalIgnoreCase)
+                || first.Equals("the", System.StringComparison.OrdinalIgnoreCase)
+                || first.Equals("a", System.StringComparison.OrdinalIgnoreCase)
+                || first.Equals("an", System.StringComparison.OrdinalIgnoreCase)
+                || first.Equals("if", System.StringComparison.OrdinalIgnoreCase)
+                || first.Equals("how", System.StringComparison.OrdinalIgnoreCase)
+                || first.Equals("what", System.StringComparison.OrdinalIgnoreCase)
+                || first.Equals("who", System.StringComparison.OrdinalIgnoreCase);
+            if (!common)
+                return s;
+            if (start)
+                return Cap(s);
+            return char.ToLower(s[0]) + (s.Length > 1 ? s.Substring(1) : "");
+        }
+
+        static string Cap(string s)
+        {
+            if (string.IsNullOrEmpty(s))
+                return s;
+            return char.ToUpper(s[0]) + (s.Length > 1 ? s.Substring(1) : "");
         }
 
         /// <summary>A civil talk moves the person a little: an offer is remembered, curiosity grows, trust a step.</summary>
@@ -145,7 +199,8 @@ namespace NpcMinds
             if (OffersHelp(line))
             {
                 NpcTraits.Shape(p, "trust", 1, null);
-                NpcFeelings.Feel(p, 8, 0, 0, 0, 0, "they offered to help");
+                NpcFeelings.Feel(p, 16, 0, 0, 0, 0, "they offered to help");
+                NpcFeelings.SyncMoodWord(p);
                 NpcProfileStore.AddMemory(p, "They offered to help me: " + NpcProfileStore.Clip(line, 80));
                 return;
             }

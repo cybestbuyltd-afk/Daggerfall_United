@@ -69,6 +69,7 @@ namespace NpcMinds
             c.HomeName = mother.HomeName;
             c.Bio = name + " is the newborn child of " + mother.Name + " and " + father.Name + ".";
             LinkNewborn(c, mother, father, folk, girl, given, t);
+            NpcCharacter.Inherit(c, mother, father);
             return c;
         }
 
@@ -372,6 +373,7 @@ namespace NpcMinds
             c.HomeName = mother.HomeName;
             c.Bio = name + " is the newborn child of " + mother.Name + " and " + father.Name + ".";
             LinkNewborn(c, mother, father, folk, girl, given, t);
+            NpcCharacter.Inherit(c, mother, father);
             return c;
         }
 

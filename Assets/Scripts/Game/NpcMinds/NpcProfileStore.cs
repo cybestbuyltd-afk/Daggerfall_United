@@ -326,6 +326,8 @@ namespace NpcMinds
             p.Skill = SocietySim.StartingSkill(p.Occupation, rng);
             p.Gold = 30 + rng.Next(0, 120);
             p.Bio = OfflineBio(p);
+            NpcCharacter.Form(p);
+            p.Bio = OfflineBio(p);
             NpcGuildLife.FromWorkplace(p, target);
             profiles.Add(p);
             MarkDirty(); // Reason: was Save() ~370ms/folk on heal/discovery (F-profile-create-save).
@@ -453,6 +455,21 @@ namespace NpcMinds
         public static string RandomGoal(System.Random rng)
         {
             return Goals[rng.Next(Goals.Length)];
+        }
+
+        public static bool IsStockPersonality(string s) { return Listed(Personalities, s); }
+        public static bool IsStockGoal(string s) { return Listed(Goals, s); }
+        public static bool IsStockSecret(string s) { return Listed(Secrets, s); }
+
+        static bool Listed(string[] list, string s)
+        {
+            if (string.IsNullOrEmpty(s) || list == null)
+                return false;
+            string t = s.Trim();
+            for (int i = 0; i < list.Length; i++)
+                if (string.Equals(list[i], t, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            return false;
         }
 
         public static List<NpcProfile> AllBonded()

@@ -11,6 +11,7 @@
 
 using UnityEngine;
 using System;
+using System.Reflection;
 using System.Collections;
 using System.Collections.Generic;
 using DaggerfallWorkshop.Utility;
@@ -536,7 +537,9 @@ namespace DaggerfallWorkshop.Game
                 world.TeleportToCoordinates(pos.X, pos.Y, StreamingWorld.RepositionMethods.None);
                 dfUnity.ContentReader.GetLocation(summary.RegionIndex, summary.MapIndex, out location);
                 StartDungeonInterior(location, true, importEnemies);
-                world.suppressWorld = false;
+                // Reason: a Foundry realm is still open. The bay stays hidden under it.
+                if (!FoundryRealmOpen())
+                    world.suppressWorld = false;
             }
             else if (hasLocation && insideBuilding && exteriorDoors != null)
             {
@@ -1073,7 +1076,9 @@ namespace DaggerfallWorkshop.Game
             DisableAllParents(false);
             if (ExteriorParent != null) ExteriorParent.SetActive(true);
 
-            world.suppressWorld = false;
+            // Reason: leaving a shop in a realm must not put the Iliac Bay back under that realm.
+            if (!FoundryRealmOpen())
+                world.suppressWorld = false;
             isPlayerInside = false;
             isPlayerInsideDungeon = false;
 
@@ -1120,6 +1125,20 @@ namespace DaggerfallWorkshop.Game
         /// <summary>
         /// Hide the street that is still being drawn. The shop is built on that same ground.
         /// </summary>
+        /// <summary>True while Wayside Architecture Foundry has a realm open. The Iliac Bay stays hidden.</summary>
+        static bool FoundryRealmOpen()
+        {
+            GameObject go = GameObject.Find("Wayside Architecture Foundry");
+            if (go == null)
+                return false;
+            Component foundry = go.GetComponent("WaysideArchitectureFoundry");
+            if (foundry == null)
+                return false;
+            PropertyInfo prop = foundry.GetType().GetProperty("InWorld");
+            object value = prop != null ? prop.GetValue(foundry, null) : null;
+            return value is bool && (bool)value;
+        }
+
         void SealStreet()
         {
             // Reason: old windows and grass were still solid inside the shop, so the player

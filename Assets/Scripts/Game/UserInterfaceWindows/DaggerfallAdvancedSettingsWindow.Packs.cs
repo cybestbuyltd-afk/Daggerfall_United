@@ -229,7 +229,69 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             // Reason: "book" is not a menu picture, so this row had no icon and the title sat in the middle.
             addonLivingWorldEnabled = BeginAddonPage("addonLivingWorld", "scroll", DaggerfallUnity.Settings.LivingWorld);
             AddPackFiles("packsFiles", BuiltInPacks.LivingWorldFolder);
+            // Reason: every dfmod in the folder, including ones added later, gets a line. Configure opens that module's settings.
+            string[] living = LivingWorldList.Files();
+            Debug.Log("Living World page: " + living.Length + " modules listed.");
+            if (DaggerfallWorkshop.Game.Utility.SceneControl.HasLaunchArg("-uishot"))
+                LogLivingSettings(living);
+            for (int i = 0; i < living.Length; i++)
+            {
+                string file = living[i];
+                AddLink(LivingWorldList.Title(file), "This module's own settings.", "unitedConfigure",
+                    () => OpenLivingModule(file), () => LivingWorldList.Running(file) ? "Live" : "Held");
+            }
             AddNote(GetText("addonLivingWorldBlurb"));
+        }
+
+        // Reason: the picture run builds this page before it can be seen. Confirm a live module and a held one both open their settings.
+        static void LogLivingSettings(string[] living)
+        {
+            string live = null;
+            string held = null;
+            for (int i = 0; i < living.Length; i++)
+            {
+                if (live == null && LivingWorldList.Running(living[i]))
+                    live = living[i];
+                else if (held == null && !LivingWorldList.Running(living[i]))
+                    held = living[i];
+            }
+            LogOne(live, "live");
+            LogOne(held, "held");
+        }
+
+        static void LogOne(string file, string kind)
+        {
+            if (file == null)
+                return;
+            try
+            {
+                Mod mod = LivingWorldList.ForSettings(file);
+                Debug.Log("Living World settings " + kind + ": " + LivingWorldList.Title(file) + " " + (mod == null ? "has none" : "opens (" + mod.Title + ")"));
+            }
+            catch (Exception ex)
+            {
+                Debug.Log("Living World settings " + kind + ": " + ex.Message);
+            }
+        }
+
+        void OpenLivingModule(string file)
+        {
+            ApplyPackSettings();
+            Mod mod = null;
+            try
+            {
+                mod = LivingWorldList.ForSettings(file);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Living World settings: " + ex.Message);
+            }
+            if (mod == null)
+            {
+                shell.Note("This module has no settings of its own.");
+                return;
+            }
+            uiManager.PushWindow(new DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ModSettingsWindow(uiManager, mod));
         }
 
         void BuildSkillProgressPage()

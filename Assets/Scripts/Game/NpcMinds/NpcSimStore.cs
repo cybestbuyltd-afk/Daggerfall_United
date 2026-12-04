@@ -184,6 +184,7 @@ namespace NpcMinds
                 l.Treated = new List<string>();
             if (string.IsNullOrEmpty(l.Was))
                 NpcSelfKnow.Baseline(l);
+            NpcCharacter.Apply(p, l);
             return l;
         }
 

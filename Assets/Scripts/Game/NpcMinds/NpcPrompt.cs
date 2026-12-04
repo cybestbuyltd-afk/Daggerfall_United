@@ -62,11 +62,7 @@ namespace NpcMinds
                 sb.Append(" Your last conversation ended ").Append(NpcGreeting.Ago(p)).Append(" ago.");
             else if (daysSince >= 0)
                 sb.Append(" Days since last meeting: ").Append(daysSince).Append('.');
-            // Reason: TimesMet>0 must force recognition - "hey stranger" / "I do not know you" were false for acquaintances.
-            if (NpcClever.KnowsPlayer(p))
-                sb.Append(" You KNOW this person - never call them a stranger, never pretend you do not know them, and if they ask whether you know them, say yes and how you know them.");
-            else
-                sb.Append(" You have not spoken before - they are a stranger until this talk.");
+            sb.Append(NpcTalkFacts.Knowing(p));
             sb.Append('\n');
             NpcRomance.Describe(sb, p);
             NpcDates.Describe(sb, p);

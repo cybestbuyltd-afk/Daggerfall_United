@@ -60,7 +60,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A Skills button in the talk lists every skill that person has learned, the level, and how they came by it.
 - An "AI settings" button opens the settings from the talk window.
 - A "How to talk (help)" page in the talk window explains free talk.
-- The new talk screen keeps the person in clear view and wears the New Classic look of the game's own windows (slate panels in brass frames, serif lettering, the set's buttons and pictures): corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye. The typing line stays open while they are thinking; Enter sends that line when the reply arrives, the same as a spoken line. Each person speaks from their own traits, trade and mood, which are saved and shift when they are offered help or spoken to civilly; a question or an offer is not treated as an attack.
+- The new talk screen keeps the person in clear view and wears the New Classic look of the game's own windows (slate panels in brass frames, serif lettering, the set's buttons and pictures): corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye. The typing line stays open while they are thinking; Enter sends that line when the reply arrives, the same as a spoken line. Each person is given a character from their own traits and trade, saved and shifted by what they live through; a newborn starts between the parents and coming of age writes it again.
 - The chosen reply on the new talk screen lies on a wine-red bar with an arrow and is picked with the pointer, or with Up, Down and Enter.
 - While the new talk screen is in use the old stone window is never drawn, not even for a moment when a talk starts.
 - On a monitor the new talk screen turns your view onto the person and tips it down so their head and shoulders stand above the dialogue box, and gives your view back when the talk ends.
@@ -81,7 +81,8 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 
 ### Greetings and normal topics
 
-- People who met you before never call you a stranger and never deny knowing you.
+- People who met you before never call you a stranger and never deny knowing you. A first meeting is only that; a few meetings make an acquaintance; many meetings mean they know you.
+- During a conversation the regional-places key lists real towns, inns and landmarks in this region and gives a bearing; it does not replace what the person says.
 - Asking "tell me about yourself" always gets a real answer.
 - Empty or evasive lines from the AI are rewritten before you read them.
 - A person who is hostile can be asked a second time.
@@ -1074,7 +1075,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - Dialogue, memories and reports never state what did not happen in the simulation.
 - The AI proposes and the game checks and carries out, so the AI alone changes nothing.
 - An event ledger records every real event with a number.
-- "Strict truth" is on by default and cuts any person, place, event, creature, treasure or trouble that is not already in the world before you read it.
+- "Strict truth" is on by default and cuts any person, place, event, creature, treasure or trouble that is not already in the world before you read it. Calling it a rumour does not let a treasure tale through, and it is not written into the town.
 - Every AI request holds only real places.
 - A made-up place in an AI answer is swapped for a real one.
 - A boast about deeds you did not do is caught.
@@ -1469,7 +1470,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A part "Your conversations" lists every talk still in the story log, and each one opens its day.
 - A part "The last words between you" shows the end of your latest talks word for word.
 - A pause is shown where you came back to a talk days later.
-- A part about the person and the neighbours shows their talk with other townsfolk, marked as not said to you.
+- A part about the person and the neighbours shows their talk with other townsfolk, marked as not said to you. They address each other by name, and a topic such as the roads sits inside the sentence.
 - A part "What they remember" lists their memories of you and of what the town knows, newest first.
 - A part "Their secret" appears once you learned it and says whether you spread it.
 - A part "In the town's record" lists the newest 60 events that name them.

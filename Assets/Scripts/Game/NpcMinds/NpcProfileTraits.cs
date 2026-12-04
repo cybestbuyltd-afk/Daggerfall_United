@@ -30,14 +30,8 @@ namespace NpcMinds
             // Reason: L15 - the player's council record has no character, dream or secret; none is rolled for it.
             if (p == null || NpcPlayerCouncil.IsPlayerKey(p.Key))
                 return;
-            var rng = new System.Random((p.Key ?? p.Name ?? "").GetHashCode());
-            bool fixedOne = false;
-            if (IsPlaceholder(p.Personality)) { p.Personality = NpcProfileStore.Personalities[rng.Next(NpcProfileStore.Personalities.Length)]; fixedOne = true; }
-            if (IsPlaceholder(p.Goal)) { p.Goal = NpcProfileStore.RandomGoal(rng); fixedOne = true; }
-            if (IsPlaceholder(p.Secret)) { p.Secret = NpcProfileStore.Secrets[rng.Next(NpcProfileStore.Secrets.Length)]; fixedOne = true; }
-            // #region agent log
-            if (fixedOne) NpcHandover.Dbg("H96", "placeholder traits repaired", "{\"npc\":" + NpcHandover.Q(p.Name) + ",\"personality\":" + NpcHandover.Q(p.Personality) + ",\"goal\":" + NpcHandover.Q(p.Goal) + "}");
-            // #endregion
+            if (IsPlaceholder(p.Personality) || IsPlaceholder(p.Goal) || IsPlaceholder(p.Secret))
+                NpcCharacter.Apply(p, NpcSimStore.Life(p));
         }
     }
 }

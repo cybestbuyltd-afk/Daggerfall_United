@@ -254,13 +254,13 @@ namespace NpcMinds
             }
             if (Rumour.IsMatch(s))
             {
-                // Reason: every Daggerfall dungeon holds loot, so treasure in a real one is true - it becomes a lead on the map.
+                // Reason: every Daggerfall dungeon holds loot, so treasure told as fact in a real one becomes a lead.
+                // "A rumor of treasure" is not a fact: it must not be written into the town or marked on the map.
                 // Treasure in a place that does not exist ("in the vaults of Eastwick") can never be found, so it is cut.
-                // Reason: "treasure in those ruins" means the place this talk is about - not the nearest ruin somewhere else.
                 NpcWorldPlaces.Place place = NpcWorldPlaces.ByName(s) ?? NpcWorldPlaces.ByName(talkSoFar) ?? NpcWorldPlaces.ByKind(s);
                 if (place != null)
                 {
-                    if (!leads.Exists(x => x.Name == place.Name))
+                    if (NpcTruthStrict.HoardKnown(p, place.Name) && !leads.Exists(x => x.Name == place.Name))
                         leads.Add(place);
                 }
                 else if (NamedSpot.IsMatch(s))

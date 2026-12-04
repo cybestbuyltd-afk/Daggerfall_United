@@ -330,6 +330,21 @@ namespace NpcMinds
             return result;
         }
 
+        /// <summary>One change, once. "since open their own shop" was being pasted on every time the dream landed.</summary>
+        static void Grew(NpcProfile p, string dream, bool dark)
+        {
+            string tail = NpcWords.Third(dream);
+            if (string.IsNullOrEmpty(tail))
+                return;
+            if (!tail.StartsWith("they ", System.StringComparison.OrdinalIgnoreCase))
+                tail = "they managed to " + tail;
+            string have = p.Personality ?? "";
+            if (have.IndexOf(tail, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return;
+            string bit = (dark ? "hardened and ruthless since " : "proud and generous since ") + tail;
+            p.Personality = NpcProfileStore.Clip(have.Length == 0 ? bit : have + ", " + bit, 200);
+        }
+
         static string Prompt(NpcProfile p, string dream, bool helped)
         {
             var sb = new StringBuilder();
@@ -360,10 +375,8 @@ namespace NpcMinds
                 p.Occupation = NpcProfileStore.Clip(job.ToLowerInvariant(), 40);
             if (title.Length > 0)
                 p.Bio = NpcProfileStore.Clip((p.Bio ?? "") + " Now " + title + ".", 600);
-            if (path == "dark")
-                p.Personality = NpcProfileStore.Clip((p.Personality ?? "") + ", hardened and ruthless since " + dream, 200);
-            else if (path == "good")
-                p.Personality = NpcProfileStore.Clip((p.Personality ?? "") + ", proud and generous since " + dream, 200);
+            if (path == "dark" || path == "good")
+                Grew(p, dream, path == "dark");
             if (next.Length > 0)
             {
                 p.Goal = NpcProfileStore.Clip(next, 120);

@@ -43,7 +43,24 @@ namespace NpcMinds
             string w = TalkWindowBridge.OpinionWord(p.Disposition);
             if (w != "neutral")
                 return Cap(w);
-            return p.TimesMet <= 1 ? "Stranger" : "Acquaintance";
+            // Reason: Denizens remembered a first meeting apart from an old acquaintance. One hello is not years of knowing.
+            if (p.TimesMet <= 0)
+                return "Stranger";
+            if (p.TimesMet <= 1)
+                return "Met once";
+            return p.TimesMet < 5 ? "Acquaintance" : "Known";
+        }
+
+        /// <summary>What the speaker is told about knowing the player. A first hello is not an old acquaintance.</summary>
+        public static string Knowing(NpcProfile p)
+        {
+            if (p == null || !NpcClever.KnowsPlayer(p))
+                return " You have not spoken before - they are a stranger until this talk.";
+            if (p.TimesMet <= 1)
+                return " You have met once. You know their face. Do not call them a stranger, and do not speak as if you have known them for years.";
+            if (p.TimesMet < 5)
+                return " You KNOW this person as an acquaintance. Never call them a stranger. You do not know their whole life.";
+            return " You KNOW this person well. Never call them a stranger, and if they ask whether you know them, say yes and how you know them.";
         }
 
         /// <summary>Adds the three lines to the classic talk window, once.</summary>

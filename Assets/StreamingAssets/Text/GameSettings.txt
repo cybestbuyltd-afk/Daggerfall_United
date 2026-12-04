@@ -135,7 +135,7 @@ wildernessSettings,                               Wilderness settings
 wildernessSettingsInfo,                           Seed clearance around towns fireflies and shooting stars. A change here is read when the game starts.
 addonLivingWorld,                                  Living World
 addonLivingWorldInfo,                              Festivals wilderness sites an atlas and weather by Lord_Santa. The town stays with NPC Minds.
-addonLivingWorldBlurb,                             On: festivals wilderness sites a carried atlas and weather particles run with the game. The modules that make their own people houses quests or that raze towns stay off because NPC Minds already runs the town. A standalone copy in the Mods folder is ignored. A change made here counts for the game you start next.
+addonLivingWorldBlurb,                             On: festivals wilderness sites a carried atlas and weather particles run with the game. Every module in the folder is listed here and Configure opens its settings. A new module placed in the folder is listed too. The modules that make their own people houses quests or that raze towns stay off because NPC Minds already runs the town. A standalone copy in the Mods folder is ignored. A change made here counts for the game you start next.
 addonSkillProgress,                                 Viewable Skill Progress
 addonSkillProgressInfo,                             Skill progress toward the next level on the character sheet by Kirk.O.
 addonSkillProgressBlurb,                            The character sheet shows how close each skill is to rising. Bars text and a notice when a skill is ready are under Configure. Turning this on or off counts for the game you start next.

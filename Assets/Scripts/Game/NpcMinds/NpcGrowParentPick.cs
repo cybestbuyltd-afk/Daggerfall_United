@@ -57,6 +57,7 @@ namespace NpcMinds
             if (t != null)
                 NpcWorldStore.AddEvent(t, text);
             NpcProfileStore.AddMemory(p, "I am grown now. I work as " + NpcWords.A(p.Occupation) + ".");
+            NpcCharacter.Grown(p);
         }
     }
 }

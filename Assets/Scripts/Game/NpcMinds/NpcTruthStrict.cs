@@ -28,6 +28,16 @@ namespace NpcMinds
             bool seen = NpcTruth.Seen.IsMatch(s);
             if (NpcTruth.NoSuchCreature.IsMatch(s) && (seen || inDungeon))
                 return Cut(p, "no such creature", s);
+            // Reason: "a rumor of treasure in the Convocation" contains "rumor", so it used to pass as no fact,
+            // get spoken, and mark the dungeon. A treasure tale still has to already be in the world.
+            if (NpcTruth.Rumour.IsMatch(s))
+            {
+                // Reason: imps were already recorded at Perynak Laboratory, so the place name alone
+                // let a new treasure tale through. The hoard itself has to be on record.
+                NpcWorldPlaces.Place hoard = NpcWorldPlaces.ByName(s) ?? NpcWorldPlaces.ByName(talk);
+                if (hoard == null || !HoardKnown(p, hoard.Name))
+                    return Cut(p, "treasure nobody knows of", s);
+            }
             // Reason: "I hope", "if", "never" state no fact. Cutting them threw away a true caution.
             if (NpcTruth.NotFact.IsMatch(s))
                 return true;
@@ -39,12 +49,6 @@ namespace NpcMinds
                 NpcWorldPlaces.Place place = NpcWorldPlaces.ByName(s) ?? NpcWorldPlaces.ByName(talk);
                 if (place == null || !p.Memories.Exists(m => m.Contains(place.Name)))
                     return Cut(p, "trip never made", s);
-            }
-            if (NpcTruth.Rumour.IsMatch(s))
-            {
-                NpcWorldPlaces.Place place = NpcWorldPlaces.ByName(s) ?? NpcWorldPlaces.ByName(talk);
-                if (place == null || !InRecord(p, place.Name.ToLowerInvariant()))
-                    return Cut(p, "treasure nobody knows of", s);
             }
             if (NpcTruth.Problem.IsMatch(s))
             {
@@ -106,6 +110,33 @@ namespace NpcMinds
                     kept.Add(real.Trim());
             }
             return string.Join(" ", kept.ToArray());
+        }
+
+        /// <summary>True when this place already has treasure in the journal, the news, or the speaker's own memories.</summary>
+        public static bool HoardKnown(NpcProfile p, string place)
+        {
+            if (p == null || string.IsNullOrEmpty(place))
+                return false;
+            string n = place.ToLowerInvariant();
+            if (n.StartsWith("the "))
+                n = n.Substring(4);
+            TownState town = NpcWorldStore.Town(p.Region, p.Town);
+            if (town != null && town.Journal.Exists(e => !NpcTruth.IsReport(e) && HoardLine(e, n)))
+                return true;
+            foreach (string news in NpcWorldStore.NewsFor(p.Region, p.Town, 10))
+                if (HoardLine(news, n))
+                    return true;
+            if (!string.IsNullOrEmpty(p.OwnNews) && HoardLine(p.OwnNews, n))
+                return true;
+            return p.Memories != null && p.Memories.Exists(m => !NpcTruth.IsToldMemory(m) && HoardLine(m, n));
+        }
+
+        static bool HoardLine(string line, string place)
+        {
+            if (string.IsNullOrEmpty(line))
+                return false;
+            string l = line.ToLowerInvariant();
+            return l.Contains(place) && (l.Contains("treasure") || l.Contains("hoard") || l.Contains("riches") || l.Contains("hidden gold"));
         }
 
         /// <summary>The town's journal, real news or the speaker's memories mention this.</summary>
