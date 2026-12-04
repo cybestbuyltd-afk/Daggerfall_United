@@ -1,4 +1,4 @@
-﻿// NPC Minds - the picture the game itself draws a house, shop or temple person with, read from the town's own
+// NPC Minds - the picture the game itself draws a house, shop or temple person with, read from the town's own
 // layout (Request M: a person's picture is never replaced).
 // Reason: a person the game placed in a building has a standing picture there whether the player has seen it yet
 // or not. Without this, someone met only by name (a keeper who came to the tavern, a visitor at the door) was given
@@ -41,6 +41,31 @@ namespace NpcMinds
         public static bool InteriorOf(string region, string townName, int building, out DFBlock.RmbBlockData inside, out DFLocation location)
         {
             inside = new DFBlock.RmbBlockData();
+            DFBlock[] blocks = BlocksOf(region, townName, out location);
+            if (blocks == null)
+                return false;
+            int layoutX, layoutY, index;
+            BuildingDirectory.ReverseBuildingKey(building, out layoutX, out layoutY, out index);
+            int width = location.Exterior.ExteriorData.Width;
+            int at = layoutY * width + layoutX;
+            if (layoutX < 0 || layoutX >= width || at < 0 || at >= blocks.Length || blocks[at].RmbBlock.SubRecords == null ||
+                index < 0 || index >= blocks[at].RmbBlock.SubRecords.Length)
+                return false;
+            inside = blocks[at].RmbBlock.SubRecords[index].Interior;
+            return true;
+        }
+
+        /// <summary>Drops the layout kept for a town the player is not in (NpcTownAhead reads many towns once).</summary>
+        public static void Forget(string region, string townName)
+        {
+            string town = region + "|" + townName;
+            towns.Remove(town);
+            places.Remove(town);
+        }
+
+        /// <summary>The blocks of a town's layout with their building data, or null. Read once for each town.</summary>
+        public static DFBlock[] BlocksOf(string region, string townName, out DFLocation location)
+        {
             string town = region + "|" + townName;
             DFBlock[] blocks;
             if (!towns.TryGetValue(town, out blocks))
@@ -50,7 +75,7 @@ namespace NpcMinds
                 if (gps.CurrentLocation.Loaded && gps.CurrentRegionName == region && gps.CurrentLocation.Name == townName)
                     location = gps.CurrentLocation;
                 else if (!DaggerfallUnity.Instance.ContentReader.GetLocation(region, townName, out location))
-                    return false;
+                    return null;
                 // Reason: the parameter is declared 'in'; see NpcSiteModel.BlockName for the two compilers.
 #if DFU_CORE_NPC
                 blocks = RMBLayout.GetLocationBuildingData(location);
@@ -62,16 +87,8 @@ namespace NpcMinds
             }
             location = new DFLocation();
             if (blocks == null || !places.TryGetValue(town, out location))
-                return false;
-            int layoutX, layoutY, index;
-            BuildingDirectory.ReverseBuildingKey(building, out layoutX, out layoutY, out index);
-            int width = location.Exterior.ExteriorData.Width;
-            int at = layoutY * width + layoutX;
-            if (layoutX < 0 || layoutX >= width || at < 0 || at >= blocks.Length || blocks[at].RmbBlock.SubRecords == null ||
-                index < 0 || index >= blocks[at].RmbBlock.SubRecords.Length)
-                return false;
-            inside = blocks[at].RmbBlock.SubRecords[index].Interior;
-            return true;
+                return null;
+            return blocks;
         }
 
         /// <summary>The standing picture the game draws this person with in their building, when they are one of its own.</summary>

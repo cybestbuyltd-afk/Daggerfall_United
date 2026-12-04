@@ -54,7 +54,7 @@ namespace NpcMinds
                                 NpcOffice.Stamp(NpcProfileStore.FindByKey(key), post);
                             continue;
                         }
-                        if (Make(region, town, b, o, key, seed, gps, place, house) == null)
+                        if (Make(region, town, b, o, key, seed, gps.GetNameBankOfCurrentRegion(), place, house) == null)
                             continue;
                         known.Add(key);
                         LastNew++;
@@ -88,7 +88,7 @@ namespace NpcMinds
             return p.Key != null && !p.Key.Contains("|past");
         }
 
-        static bool StoryPerson(int factionId)
+        internal static bool StoryPerson(int factionId)
         {
             FactionFile.FactionData fd;
             return factionId != 0 && GameManager.Instance.PlayerEntity.FactionData.GetFactionData(factionId, out fd) &&
@@ -111,12 +111,13 @@ namespace NpcMinds
             return string.IsNullOrEmpty(name) ? type.ToString() : name;
         }
 
-        static NpcProfile Make(string region, string town, BuildingSummary b, DFBlock.RmbBlockPeopleRecord o, string key, int nameSeed, PlayerGPS gps, string place, bool house)
+        /// <summary>Makes one grown person of a building. The name bank is that of the town's own region.</summary>
+        internal static NpcProfile Make(string region, string town, BuildingSummary b, DFBlock.RmbBlockPeopleRecord o, string key, int nameSeed, DaggerfallWorkshop.Game.Utility.NameHelper.BankTypes bank, string place, bool house)
         {
             Genders gender = (o.Flags & 32) == 32 ? Genders.Female : Genders.Male;
             uint was = DFRandom.Seed;
             DFRandom.srand(nameSeed);
-            string name = DaggerfallUnity.Instance.NameHelper.FullName(gps.GetNameBankOfCurrentRegion(), gender);
+            string name = DaggerfallUnity.Instance.NameHelper.FullName(bank, gender);
             DFRandom.Seed = was;
             Races race = StaticNPC.GetRaceFromFaction(o.FactionID);
             bool service = NpcTarget.IsServiceBuilding(b.BuildingType.ToString());

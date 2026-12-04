@@ -70,7 +70,7 @@ namespace NpcMinds
                         string key = KeyOf(region, town, b.buildingKey, o, location.LocationIndex, out seed);
                         if (known.Contains(key) || MovedAway(known, key))
                             continue;
-                        if (Make(region, town, b, o, key, seed, gps) == null)
+                        if (Make(region, town, b, o, key, seed, gps.GetNameBankOfCurrentRegion()) == null)
                             continue;
                         known.Add(key);
                         LastNew++;
@@ -95,7 +95,7 @@ namespace NpcMinds
             return false;
         }
 
-        static NpcProfile Make(string region, string town, BuildingSummary b, DFBlock.RmbBlockPeopleRecord o, string key, int nameSeed, PlayerGPS gps)
+        internal static NpcProfile Make(string region, string town, BuildingSummary b, DFBlock.RmbBlockPeopleRecord o, string key, int nameSeed, DaggerfallWorkshop.Game.Utility.NameHelper.BankTypes bank)
         {
             // Reason: one of the game's named people belongs to its story; the story decides about them.
             FactionFile.FactionData fd;
@@ -107,7 +107,7 @@ namespace NpcMinds
             // house is this person by name too. The game's own random numbers are left where they were.
             uint was = DFRandom.Seed;
             DFRandom.srand(nameSeed);
-            string name = DaggerfallUnity.Instance.NameHelper.FullName(gps.GetNameBankOfCurrentRegion(), gender);
+            string name = DaggerfallUnity.Instance.NameHelper.FullName(bank, gender);
             DFRandom.Seed = was;
             Races race = StaticNPC.GetRaceFromFaction(o.FactionID);
             string house = NpcEmptyHomeDoor.OwnerLabel(b.buildingKey, region, town);

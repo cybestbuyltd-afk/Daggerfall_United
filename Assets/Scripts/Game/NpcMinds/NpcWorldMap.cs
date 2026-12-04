@@ -88,6 +88,29 @@ namespace NpcMinds
             return found;
         }
 
+        /// <summary>Real towns within reach map squares of a map square, nearest first.</summary>
+        public static List<Town> Around(int x, int y, int reach)
+        {
+            var found = new List<Town>();
+            try
+            {
+                Load();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("NPC Minds world map: " + ex.Message);
+                return found;
+            }
+            foreach (Town o in all)
+            {
+                int d = Mathf.Max(Mathf.Abs(o.X - x), Mathf.Abs(o.Y - y));
+                if (d <= reach)
+                    found.Add(new Town { Name = o.Name, Region = o.Region, X = o.X, Y = o.Y, Distance = d });
+            }
+            found.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+            return found;
+        }
+
         /// <summary>"Daggerfall" or "Shedungent (in Daggerfall)" when the town lies in another region.</summary>
         public static string Label(Town t, string homeRegion)
         {
