@@ -1099,6 +1099,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingActorAi.TakeOver();
                 LivingProfessions.TakeOver();
                 LivingLife.TakeOver();
+                LivingFestivals.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
