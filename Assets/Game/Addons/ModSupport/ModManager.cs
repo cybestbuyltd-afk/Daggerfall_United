@@ -1107,6 +1107,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingNightCrimes.TakeOver();
                 LivingVampireSociety.TakeOver();
                 LivingNightstalkers.TakeOver();
+                LivingWitches.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
