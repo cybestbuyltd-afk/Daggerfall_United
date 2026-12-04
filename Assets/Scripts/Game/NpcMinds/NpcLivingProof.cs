@@ -22,6 +22,8 @@ namespace NpcMinds
             Flush(t, ref from, log);
             Alms(t, folk, log);
             Flush(t, ref from, log);
+            log.Add("CARRIERS after the days: " + NpcCarry.Test(t.Region, t.Town));
+            Errand(t, folk, log);
             Ends(t, folk, day, log);
             Flush(t, ref from, log);
             return log;
@@ -185,6 +187,25 @@ namespace NpcMinds
             int had = giver.Gold;
             int given = NpcFactionDay.Give(giver, folk, d);
             log.Add("ALMS: ok=" + (given > 0 && giver.Gold == had - given && poor.Gold == given) + " " + giver.Name + " gold " + had + " -> " + giver.Gold + ", " + poor.Name + " gold 0 -> " + poor.Gold + " | poor: " + Last(poor));
+        }
+
+        static void Errand(TownState t, List<NpcProfile> folk, List<string> log)
+        {
+            // Reason: the town has no priest with a full larder and someone unwell on the same day; a well-off
+            // person stands in as the sender and a wounded one is taken from those hurt in the proofs above.
+            List<NpcProfile> free = NpcCarry.Carriers(folk);
+            NpcProfile sender = folk.Find(p => p != null && SocietySim.CanAct(p) && p.Gold >= 5 && !free.Contains(p));
+            NpcProfile hurt = folk.Find(p => p != null && p.Status == "injured" && p != sender);
+            if (free.Count == 0 || sender == null || hurt == null)
+            {
+                log.Add("ERRAND: cannot be set up (carriers " + free.Count + ", hurt " + (hurt != null) + ")");
+                return;
+            }
+            NpcSimStore.Life(sender).Food = 3;
+            int food = NpcSimStore.Life(hurt).Food, gold = free[0].Gold;
+            NpcCarry.Do(t, new NpcCarry.Job { Kind = "errand", Payer = sender, Carrier = free[0], To = hurt });
+            log.Add("ERRAND: ok=" + (NpcSimStore.Life(sender).Food == 2 && NpcSimStore.Life(hurt).Food == food + 1 && free[0].Gold == gold + 1) + " sender food 3 -> " + NpcSimStore.Life(sender).Food +
+                    ", " + hurt.Name + " food " + food + " -> " + NpcSimStore.Life(hurt).Food + ", carrier gold " + gold + " -> " + free[0].Gold + " | hurt: " + Last(hurt));
         }
 
         static void Ends(TownState t, List<NpcProfile> folk, int day, List<string> log)

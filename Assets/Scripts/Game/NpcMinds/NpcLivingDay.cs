@@ -21,6 +21,8 @@ namespace NpcMinds
             NpcLegends.Day(t, folk, day);
             // Professions: a crafter who is good enough may finish a masterwork.
             NpcTradeWork.Day(t, folk, day);
+            // Professions: the poor and idle carry for pay - porters, couriers, temple errands.
+            NpcCarry.Day(t, ts, folk, day);
             // Factions: guild, order and temple members do what their faction does in public.
             NpcFactionDay.Day(t, folk, day);
             // Politics: a war of the province reaches the town as word, fear and drills.

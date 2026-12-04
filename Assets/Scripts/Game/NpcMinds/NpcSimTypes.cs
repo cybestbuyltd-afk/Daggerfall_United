@@ -237,6 +237,7 @@ namespace NpcMinds
         // Reason: Living World night crimes - goods taken in a break-in and not yet sold, and the last night run.
         public List<Haul> Hauls = new List<Haul>();
         public int NightCrimeDay = -1;
+        public int CarryDay = -1;               // the last day the porters and couriers were hired (NpcCarry)
         // Reason: T6.08 - neighbour standing "otherTown|standing|pact|disputeDay" (-50..50).
         public List<string> Relations = new List<string>();
         // Reason: T6.09 - replacements still owed after the watch takes losses.

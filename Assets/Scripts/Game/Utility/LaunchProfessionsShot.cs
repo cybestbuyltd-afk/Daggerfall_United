@@ -58,6 +58,7 @@ namespace DaggerfallWorkshop.Game.Utility
                 yield break;
             }
             Debug.Log("Living Professions people: " + NpcMinds.NpcTradeWork.Test(game.PlayerGPS.CurrentRegionName, where));
+            Debug.Log("Living Professions carriers: " + NpcMinds.NpcCarry.Test(game.PlayerGPS.CurrentRegionName, where));
             // Reason: the save stands before dawn, when nobody is at work. The clock is moved to mid-morning for the look inside.
             DaggerfallDateTime now = DaggerfallUnity.Instance.WorldTime.Now;
             if (now.Hour < 9 || now.Hour > 16)
