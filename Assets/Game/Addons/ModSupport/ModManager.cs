@@ -1104,6 +1104,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingPolitics.TakeOver();
                 LivingHeroes.TakeOver();
                 LivingParties.TakeOver();
+                LivingNightCrimes.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
