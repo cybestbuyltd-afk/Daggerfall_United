@@ -340,9 +340,9 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         {
             if (!LivingWorldWanted())
                 return "Living World: off";
-            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, realms, directions, dungeons, rivers and roads, legends, diagnostics). "
+            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, ruins and camps, realms, directions, dungeons, rivers and roads, legends, diagnostics). "
                 + "Realms open only when you enter one; the Iliac Bay stays NPC Minds. Held back: life, parties, heroes, professions, denizens (its own crowd; our people keep the knowing), actor AI, npc foundry, night crimes, nightstalkers, vampire society, witches, investigations, quests, "
-                + "main quest, politics, factions, houses, settlements, structures, world builder (it takes F8 and F9).";
+                + "main quest, politics, factions, houses, settlements, world builder (it takes F8 and F9).";
         }
 
         // Reason: one GUID per module. A renamed file in Mods is still this pack.
@@ -399,7 +399,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             "waysidelifeeffects",
             "waysidefestivals",
             "waysidecartography",
-            "waysidescenery", "waysidedungeons", "waysidedirections", "waysidediagnostics", "waysidelandscape", "waysidelegends"
+            "waysidescenery", "waysidelifestructures", "waysidedungeons", "waysidedirections", "waysidediagnostics", "waysidelandscape", "waysidelegends"
         };
 
         static void AddLivingWorld(List<string> wanted)
