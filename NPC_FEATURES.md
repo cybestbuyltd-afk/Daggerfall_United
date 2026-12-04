@@ -588,6 +588,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - The town's adventurers, mercenaries and guild fighters band together as a named company, take a contract from the guild job board, really leave for the place, and are paid by the guild when most come home unhurt; the company keeps its record of contracts kept and lost and takes on new people when it loses some.
 - At night someone tempted breaks into a sleeping neighbour's house or shop for coin and goods, the guards of the night watch may catch them at the door and bring them to court, the goods are sold next day to a dishonest trader who asks nothing, and rarely someone pays a hard person to kill an enemy in the night.
 - The town's labourers and people out of work carry for pay, the poorest first: a shopkeeper pays a porter for the day, someone pays a courier to take word to a friend who is glad of it, and a priest sends a runner with a meal from his own larder to someone hurt or ill.
+- The town's labourers and people out of work carry for pay, the poorest first: a shopkeeper pays a porter for the day, someone pays a courier to take word to a friend who is glad of it, and a priest sends a runner with a meal from his own larder to someone hurt or ill.
 - Goals of people move forward each day.
 - People make friends, become rivals, fight and steal.
 - Every town you know lives each day, also while you are away.
