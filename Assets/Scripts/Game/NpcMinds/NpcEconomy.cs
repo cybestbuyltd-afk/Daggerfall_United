@@ -176,8 +176,7 @@ namespace NpcMinds
             NpcCustoms.Day(t, ts, folk, day, rng);
             int c3 = Coin(ts, folk);
             NpcFestivals.Day(t, ts, folk, day);
-            // Reason: Living World Festivals - the town's own people keep the calendar's holidays.
-            NpcHoliday.Day(t, ts, folk, day);
+            NpcLivingDay.Run(t, ts, folk, day); // Reason: what the Living World packs add is done by the town's own people.
             NpcTownFair.Day(t, ts, folk, day);
             NpcTownClean.Day(t, ts, folk, day);
             NpcMigration.Day(t, ts, folk, day, rng);

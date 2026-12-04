@@ -379,6 +379,7 @@ namespace NpcMinds
                 return;
             EnsureLoaded();
             world.News.Add(region + "|" + town + "|" + DayTag() + NpcProfileStore.Clip(text, 160));
+            NpcLegends.Tell(region, town, text); // Reason: the history book holds what the town really lived.
             NpcProfileStore.TrimList(world.News, NewsCap);
             dirty = true;
         }
@@ -391,6 +392,7 @@ namespace NpcMinds
             EnsureLoaded();
             // Reason: NewsFor only returns other towns after Arrived; same-day AddNews never heeds.
             world.News.Add(region + "|" + town + "|Day " + day + ": " + NpcProfileStore.Clip(text, 160));
+            NpcLegends.Tell(region, town, text);
             NpcProfileStore.TrimList(world.News, NewsCap);
             dirty = true;
         }

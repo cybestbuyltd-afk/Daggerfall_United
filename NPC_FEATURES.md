@@ -580,6 +580,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - When a known person leaves town, their walker turns into an unknown passer-by while you are not looking.
 - Guards keep a day watch and a night watch.
 - On each named holiday every townsperson takes a part that suits their trade and nature (tavern, market, temple, alms, contests, tales, home), paying real coin, giving real alms, practising at the contests, remembering it, and the town records the day.
+- The news a town sends down the road is also written into the Bay's history book, and once a day a townsperson who meets travellers hears a piece of the wider world's news or an old tale, remembers it as hearsay, and the town notes that word came.
 - Goals of people move forward each day.
 - People make friends, become rivals, fight and steal.
 - Every town you know lives each day, also while you are away.
