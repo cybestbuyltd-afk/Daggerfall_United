@@ -78,6 +78,24 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             }
         }
 
+        /// <summary>The land at a map square as the history has it: [4] how settled, [5] how savage, [7] how dangerous (0 to 1). Null when unknown.</summary>
+        public static float[] Land(int mapX, int mapY)
+        {
+            Type type;
+            object book = Book(out type);
+            if (book == null || !Ready())
+                return null;
+            try
+            {
+                MethodInfo at = type.GetMethod("FieldAt", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                return at != null ? at.Invoke(book, new object[] { mapX, mapY }) as float[] : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         /// <summary>The news of the wider world that has reached this region, told as rumour.</summary>
         public static string[] News(string region, int max, int withinDays)
         {

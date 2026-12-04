@@ -1,5 +1,6 @@
-// Living World - journey records. The pack keeps its book of companies. It does not place travellers,
-// bandits, werewolves, or rumors. The town's people stay ours.
+// Living World - journeys. The pack places no travellers, bandits, werewolves or rumors: the people on the road
+// are the town's own (NpcMinds.NpcTrips). Its idea that the danger of a road follows how settled or savage the
+// country is lives in NpcMinds.NpcRoad, which reads the same land the pack reads (LivingLegends.Land).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -53,7 +54,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Life: journey records only. No travellers are placed. " + Status());
+            Debug.Log("Living Life: the town's own people travel; the road's danger follows the land. No travellers are placed. " + Status());
         }
 
         /// <summary>Whether a scene is live, and whether the gates that place people are shut.</summary>

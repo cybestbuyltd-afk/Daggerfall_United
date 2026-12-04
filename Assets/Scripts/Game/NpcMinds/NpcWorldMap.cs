@@ -43,6 +43,20 @@ namespace NpcMinds
             }
         }
 
+        /// <summary>The real town of this name (in this region first), or null.</summary>
+        public static Town At(string region, string town)
+        {
+            try
+            {
+                Load();
+            }
+            catch (System.Exception)
+            {
+                return null;
+            }
+            return all.Find(x => x.Name == town && x.Region == region) ?? all.Find(x => x.Name == town);
+        }
+
         /// <summary>Real towns nearest to this one (any region), nearest first, within maxDistance map squares.</summary>
         public static List<Town> Near(string region, string town, int max, int maxDistance = 40)
         {

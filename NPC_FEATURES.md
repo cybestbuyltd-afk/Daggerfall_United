@@ -1663,3 +1663,4 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - When a company of townsfolk comes back beaten from a guild contract, the survivors know first-hand what still holds that dungeon, and telling the player makes it a real lead with the creatures really inside.
 - The player's own stories with the townsfolk lean toward one greater tale drawn for that character (a premise, a mystery, a threat and two powers), and a story that ends is written into the history of the land.
 - The World Builder is the player's own tool on Scroll Lock (Pause for its test mode, so F8 and F9 stay the game's), and what the player builds or takes down in a town goes into that town's record and news and is remembered by townsfolk.
+- A trader's chance of being robbed on a trip follows how settled or savage the country along that road is, and merchants, guards, hunters and travellers know which of their roads cross dangerous country.

@@ -237,6 +237,8 @@ namespace NpcMinds
                 if (guard == null)
                     l.Escort = "";
                 int risk = RobPercent + (l.Caution < 30 ? 6 : 0) + NpcPublicWorks.RobBonus(NpcSimStore.Town(p.Region, p.Town));
+                // Reason: Living World Life - a road is as dangerous as the country it crosses.
+                risk = NpcRoad.Adjust(risk, p.Region, p.Town, l.TripRegion, where);
                 int chance = NpcKnowHow.RobPercent(risk, l);
                 // Reason: D21 - robbers who come may be fought off by a trader or guard who can fight.
                 bool robbed = NpcSkillFight.Road(p, guard, where, rng.Next(100), chance);

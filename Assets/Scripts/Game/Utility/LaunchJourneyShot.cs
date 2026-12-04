@@ -49,7 +49,9 @@ namespace DaggerfallWorkshop.Game.Utility
             string where = "nowhere";
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
-            Debug.Log("Living Life in town: where=" + where + " " + LivingLife.Status());
+            Debug.Log("Living Life in town: where=" + where + " " + LivingLife.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living Life people: " + NpcMinds.NpcRoad.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }
