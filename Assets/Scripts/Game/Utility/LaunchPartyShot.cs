@@ -50,6 +50,8 @@ namespace DaggerfallWorkshop.Game.Utility
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
             Debug.Log("Living Parties in town: where=" + where + " " + LivingParties.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living Parties people: " + NpcMinds.NpcCompany.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }

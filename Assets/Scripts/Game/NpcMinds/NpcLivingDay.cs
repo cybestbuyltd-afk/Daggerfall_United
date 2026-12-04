@@ -6,6 +6,13 @@ namespace NpcMinds
 {
     public static class NpcLivingDay
     {
+        /// <summary>What a person knows from the packs' side of life: a war of the province, their own company.</summary>
+        public static void Describe(System.Text.StringBuilder sb, NpcProfile p)
+        {
+            NpcWarTime.Describe(sb, p);
+            NpcCompany.Describe(sb, p);
+        }
+
         public static void Run(TownState t, TownSim ts, List<NpcProfile> folk, int day)
         {
             // Festivals: the people keep the calendar's holidays.
@@ -14,6 +21,16 @@ namespace NpcMinds
             NpcLegends.Day(t, folk, day);
             // Professions: a crafter who is good enough may finish a masterwork.
             NpcTradeWork.Day(t, folk, day);
+            // Factions: guild, order and temple members do what their faction does in public.
+            NpcFactionDay.Day(t, folk, day);
+            // Politics: a war of the province reaches the town as word, fear and drills.
+            NpcWarTime.Day(t, folk, day);
+            // Heroes: the rival agent of the Emperor is hosted when their road brings them here.
+            NpcHeroVisit.Day(t, folk, day);
+            // Parties: the town's own fighters band together and take the guild board's contracts.
+            NpcCompany.Day(t, ts, folk, day);
+            // Night Crimes: the town's own tempted people break in by night, the night watch may catch them.
+            NpcNightCrime.Day(t, ts, folk, day);
         }
     }
 }

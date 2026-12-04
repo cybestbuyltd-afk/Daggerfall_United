@@ -1,5 +1,6 @@
-// Living World - company records. A company's name can be kept. The pack does not send a party into town,
-// post a second quest, or write a deed into the rumour mill.
+// Living World - adventuring companies. The pack's guild job board is kept and used: the town's own fighters
+// band together, claim its contracts and settle them (NpcMinds.NpcCompany). The pack sends no party of its own
+// into town, posts no second quest and writes no deed into the rumour mill.
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -24,6 +25,78 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
 
         static bool logged;
 
+        const string BoardType = "WaysideLifeAdventuringPartiesMod.CompanyGuildJobBoard";
+        const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+
+        // Reason: the pack switches its board off with its own companies; ours need it open each time it is used.
+        static Type Board()
+        {
+            Type board = Find(BoardType);
+            if (board == null)
+                return null;
+            MethodInfo configure = board.GetMethod("Configure", Any);
+            if (configure == null)
+                return null;
+            configure.Invoke(null, new object[] { true, 2, 24, false });
+            return board;
+        }
+
+        /// <summary>A company takes an open contract of this guild from the board. Returns id, guild, objective - or null.</summary>
+        public static string[] Claim(string guild, string company)
+        {
+            try
+            {
+                Type board = Board();
+                MethodInfo claim = board != null ? board.GetMethod("TryClaimJob", Any) : null;
+                if (claim == null)
+                    return null;
+                object[] args = { guild, company, null };
+                if (!(bool)claim.Invoke(null, args) || args[2] == null)
+                    return null;
+                Type job = args[2].GetType();
+                return new string[]
+                {
+                    Convert.ToString(job.GetField("JobId").GetValue(args[2])),
+                    Convert.ToString(job.GetField("GuildName").GetValue(args[2])),
+                    Convert.ToString(job.GetField("ObjectiveText").GetValue(args[2]))
+                };
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>Writes how a claimed contract ended on the board.</summary>
+        public static void Resolve(string jobId, bool won)
+        {
+            try
+            {
+                Type board = Board();
+                MethodInfo resolve = board != null ? board.GetMethod("ResolveJob", Any) : null;
+                if (resolve != null && !string.IsNullOrEmpty(jobId))
+                    resolve.Invoke(null, new object[] { jobId, won });
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        /// <summary>The board as it stands: every contract, who holds it and how it ended.</summary>
+        public static string BoardNow()
+        {
+            try
+            {
+                Type board = Board();
+                MethodInfo status = board != null ? board.GetMethod("DebugStatus", Any) : null;
+                return status != null ? Convert.ToString(status.Invoke(null, null)).Replace("\r", "").Replace("\n", " ; ") : "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
         /// <summary>Called after every mod has started.</summary>
         public static void TakeOver()
         {
@@ -46,7 +119,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Parties: company records only. No party is sent out. " + Status());
+            Debug.Log("Living Parties: the town's own fighters take the guild board's contracts. The pack sends no party out. " + Status());
         }
 
         /// <summary>Whether a party is allowed, and how many members are standing in the world.</summary>

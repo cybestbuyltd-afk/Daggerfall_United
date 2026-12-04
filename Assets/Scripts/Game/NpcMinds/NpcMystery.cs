@@ -33,6 +33,19 @@ namespace NpcMinds
             Open(t, Theft, thief, victim, folk, rng);
         }
 
+        /// <summary>A killing in the night nobody saw clearly (NpcNightCrime): the town has a case.</summary>
+        public static void FromMurder(TownState t, NpcProfile killer, NpcProfile victim, List<NpcProfile> folk, System.Random rng)
+        {
+            Open(t, Murder, killer, victim, folk, rng);
+        }
+
+        /// <summary>True when a new case could open now for these two - a hired killing waits until it can.</summary>
+        public static bool CanOpen(NpcProfile culprit, NpcProfile victim, List<NpcProfile> folk)
+        {
+            return Case == null && NpcMindsConfig.Settings.AllowStories && folk.Count >= MinFolk && culprit != null && !culprit.Protected &&
+                   folk.FindAll(o => o != culprit && o != victim && o.Status != "dead" && o.Occupation != "child" && !o.Protected).Count >= 4;
+        }
+
         /// <summary>Rarely, a feud ends in a killing nobody saw clearly.</summary>
         public static void MaybeMurder(TownState t, List<NpcProfile> folk, int day, System.Random rng)
         {

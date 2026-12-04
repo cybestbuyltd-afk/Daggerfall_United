@@ -50,6 +50,8 @@ namespace DaggerfallWorkshop.Game.Utility
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
             Debug.Log("Living Night Crimes in town: where=" + where + " " + LivingNightCrimes.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living Night Crimes people: " + NpcMinds.NpcNightCrime.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }

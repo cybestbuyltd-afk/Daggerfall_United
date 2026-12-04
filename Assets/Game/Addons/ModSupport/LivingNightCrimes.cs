@@ -1,5 +1,6 @@
-// Living World - crime records. The watch can remember a job. It does not send a robber, an assassin,
-// or a rumour into town.
+// Living World - night crimes. The pack's own robbers and assassins are not sent into town. Its measures (the
+// night hours, how often a crime is tried, how many are killings) are read here, and the town's own people
+// commit the crimes and keep the watch (NpcMinds.NpcNightCrime).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -15,6 +16,15 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         };
 
         static bool logged;
+
+        /// <summary>One of the pack's measures (startHour, endHour, hourlyChance, assassinShare), or the fallback.</summary>
+        public static int Number(string name, int fallback)
+        {
+            Type type = Find("WaysideNightCrimesMod.WaysideNightCrimes");
+            object mod = Instance(type);
+            object value = mod != null ? Field(type, name, mod) : null;
+            return value is int ? (int)value : fallback;
+        }
 
         /// <summary>Called after every mod has started.</summary>
         public static void TakeOver()
@@ -36,7 +46,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Night Crimes: records only. No robber is sent out. " + Status());
+            Debug.Log("Living Night Crimes: the town's own people break in, kill for hire and keep the watch. The pack sends no robber out. " + Status());
         }
 
         /// <summary>Whether a crime can start, and how many are live.</summary>

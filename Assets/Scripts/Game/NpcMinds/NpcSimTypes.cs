@@ -232,6 +232,11 @@ namespace NpcMinds
         public string CustomName = "";
         // Reason: T6.03 - threat bands "id|name|members|gold|camp|born|status|defeatDay".
         public List<string> Threats = new List<string>();
+        // Reason: Living World parties - the town's own adventuring company and its guild contract.
+        public List<Company> Companies = new List<Company>();
+        // Reason: Living World night crimes - goods taken in a break-in and not yet sold, and the last night run.
+        public List<Haul> Hauls = new List<Haul>();
+        public int NightCrimeDay = -1;
         // Reason: T6.08 - neighbour standing "otherTown|standing|pact|disputeDay" (-50..50).
         public List<string> Relations = new List<string>();
         // Reason: T6.09 - replacements still owed after the watch takes losses.

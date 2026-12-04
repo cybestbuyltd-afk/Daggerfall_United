@@ -162,6 +162,7 @@ namespace NpcMinds
                 // Reason: the day by its name, and the part this person really takes in it.
                 NpcHoliday.Describe(sb, p);
             }
+            NpcLivingDay.Describe(sb, p);
 
             var absent = new List<string>();
             foreach (NpcProfile o in NpcProfileStore.AllInTown(p.Region, p.Town))
