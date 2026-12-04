@@ -234,6 +234,8 @@ namespace NpcMinds
             PlayerEntity pe = GameManager.Instance.PlayerEntity;
             sb.Append("Player: ").Append(pe.Name).Append(", level ").Append(pe.Level).Append(' ').Append(pe.Career != null ? pe.Career.Name : "adventurer").Append(".\n");
             sb.Append("Story: ").Append(s.Title).Append(". How it began: ").Append(s.Premise).Append('\n');
+            // Reason: Living World Main Quest - the pack's campaign writer gives the stories one greater tale to lean toward.
+            sb.Append(NpcCampaign.Backdrop(s.Chapter));
             sb.Append("Chapters so far:\n");
             for (int i = Mathf.Max(0, s.Chapters.Count - 8); i < s.Chapters.Count; i++)
             {
@@ -398,6 +400,7 @@ namespace NpcMinds
             s.Chapters.Add(NpcWorldStore.Today() + "|The End|" + NpcProfileStore.Clip(words, 400));
             NpcWorldStore.Record(NpcWorldStore.Town(s.Region, s.Town), "The story of " + s.Title + " has ended.");
             NpcWorldStore.AddDeed("saw the story of " + s.Title + " through to its end");
+            NpcCampaign.Ended(s);
             NpcHud.Say("The story of " + s.Title + " has ended.", 6f);
             NpcWorldStore.MarkDirty();
         }

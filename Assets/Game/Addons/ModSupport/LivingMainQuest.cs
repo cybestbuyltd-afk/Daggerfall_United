@@ -1,5 +1,8 @@
-// Living World - main-quest records. The classic main quest stays the one that starts. This book does not post another.
+// Living World - the campaign writer. The classic main quest stays the one that starts, and the pack posts no quest.
+// Its writer is asked for one campaign for this character (Campaign); NPC Minds' story director uses it as the
+// backdrop of the player's own stories with the townsfolk (NpcMinds.NpcCampaign).
 using System;
+using DaggerfallWorkshop;
 using System.Reflection;
 using UnityEngine;
 
@@ -7,7 +10,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
 {
     public static class LivingMainQuest
     {
-        static readonly string[] closed = { "Enabled", "AutoGenerateGeneratedWorld", "AutoGenerateClassicWorld", "UseLandscape", "PublishRouteHints", "ChoicePopups", "HudNotices", "DetailedJournal" };
+        static readonly string[] closed = { "Enabled", "AutoGenerateGeneratedWorld", "AutoGenerateClassicWorld", "UseLandscape", "PublishRouteHints", "ChoicePopups", "HudNotices", "DetailedJournal", "UseRealms" };
 
         static bool logged;
 
@@ -36,7 +39,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Main Quest: main-quest records only. The classic main quest is left alone. " + Status());
+            Debug.Log("Living Main Quest: the campaign writer serves our story director. The classic main quest is left alone. " + Status());
         }
 
         /// <summary>Whether a generated campaign can start, and how many the book holds.</summary>
@@ -51,6 +54,74 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             return "posting=" + Bool(cfg, "Enabled")
                 + " classic=" + Bool(cfg, "AutoGenerateClassicWorld")
                 + " campaigns=" + Count(state, "Campaigns");
+        }
+
+        /// <summary>A campaign as the writer drew it up: nothing of it is posted, saved or started.</summary>
+        public class CampaignNow
+        {
+            public string Title = "", Subtitle = "", Premise = "", Stakes = "", Mystery = "", Threat = "", Faction = "", Rival = "", Culture = "";
+            public System.Collections.Generic.List<string> Steps = new System.Collections.Generic.List<string>();
+        }
+
+        static CampaignNow cached;
+        static int cachedSeed;
+
+        /// <summary>The campaign the writer draws for this seed, on the classic Iliac Bay. Null when the writer is not there.</summary>
+        public static CampaignNow Campaign(int seed)
+        {
+            if (cached != null && cachedSeed == seed)
+                return cached;
+            try
+            {
+                Type type = Find("WaysideLifeMainQuestMod.WaysideLifeMainQuest");
+                Type writer = Find("WaysideLifeMainQuestMod.MainQuestGenerator");
+                object mod = Instance(type);
+                if (mod == null || writer == null)
+                    return null;
+                object cfg = Field(type, "cfg", mod), bridge = Field(type, "bridge", mod);
+                BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
+                MethodInfo classic = bridge != null ? bridge.GetType().GetMethod("ClassicWorld", any) : null;
+                MethodInfo generate = writer.GetMethod("Generate", any);
+                if (cfg == null || classic == null || generate == null)
+                    return null;
+                object world = classic.Invoke(classic.IsStatic ? null : bridge, null);
+                ulong now = DaggerfallUnity.Instance.WorldTime.DaggerfallDateTime.ToSeconds();
+                object c = generate.Invoke(null, new object[] { mod, world, cfg, 0, seed, now });
+                if (c == null)
+                    return null;
+                var made = new CampaignNow();
+                made.Title = Text(c, "Title");
+                made.Subtitle = Text(c, "Subtitle");
+                made.Premise = Text(c, "Premise");
+                made.Stakes = Text(c, "Stakes");
+                made.Mystery = Text(c, "CentralMystery");
+                made.Threat = Text(c, "FinalThreat");
+                made.Faction = Text(c, "PrimaryFaction");
+                made.Rival = Text(c, "RivalFaction");
+                made.Culture = Text(c, "Culture");
+                System.Collections.IEnumerable steps = Field(c.GetType(), "Steps", c) as System.Collections.IEnumerable;
+                if (steps != null)
+                    foreach (object s in steps)
+                    {
+                        string place = Text(s, "DestinationName"), region = Text(s, "RegionName");
+                        made.Steps.Add("Act " + Field(s.GetType(), "Act", s) + ", " + Field(s.GetType(), "Kind", s) + ": " + Text(s, "Title") +
+                                       (place.Length > 0 ? " at " + place + (region.Length > 0 ? " (" + region + ")" : "") : ""));
+                    }
+                cached = made;
+                cachedSeed = seed;
+                return made;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Living Main Quest: the writer could not draw a campaign: " + (e.InnerException != null ? e.InnerException.Message : e.Message));
+                return null;
+            }
+        }
+
+        static string Text(object owner, string name)
+        {
+            object value = owner != null ? Field(owner.GetType(), name, owner) : null;
+            return value != null ? Convert.ToString(value) : "";
         }
 
         static int Count(object owner, string name)

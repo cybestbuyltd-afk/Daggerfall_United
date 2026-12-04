@@ -48,7 +48,8 @@ namespace DaggerfallWorkshop.Game.Utility
             string where = "nowhere";
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
-            Debug.Log("Living Main Quest in town: where=" + where + " " + LivingMainQuest.Status());
+            Debug.Log("Living Main Quest in town: where=" + where + " " + LivingMainQuest.Status());
+            Debug.Log("Living Main Quest people: " + NpcMinds.NpcCampaign.Test() + " | after: " + LivingMainQuest.Status());
             Application.Quit();
         }
     }
