@@ -1098,6 +1098,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingNpcFoundry.TakeOver();
                 LivingActorAi.TakeOver();
                 LivingProfessions.TakeOver();
+                LivingLife.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();

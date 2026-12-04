@@ -23,7 +23,7 @@ namespace DaggerfallWorkshop.Game.Utility
         static readonly string[] switches =
         {
             "-npcskills", "-npcsoak", "-npclife", "-npcchord", "-npctalk", "-npcnature", "-npcnewgame", "-npcproof1", "-npcproof2", "-npcproof3",
-            "-npcjournal", "-npcjournalsmall", "-uishot", "-hotkeyshot", "-packcheck", "-worldshot", "-walkershot", "-talkshot", "-talkseries", "-tavernshot", "-guildshot", "-sceneryshot", "-structuresshot", "-settlementsshot", "-housesshot", "-npcfoundryshot", "-actoraishot", "-professionshot",
+            "-npcjournal", "-npcjournalsmall", "-uishot", "-hotkeyshot", "-packcheck", "-worldshot", "-walkershot", "-talkshot", "-talkseries", "-tavernshot", "-guildshot", "-sceneryshot", "-structuresshot", "-settlementsshot", "-housesshot", "-npcfoundryshot", "-actoraishot", "-professionshot", "-journeyshot",
         };
 
         static readonly List<string> own = new List<string>();
