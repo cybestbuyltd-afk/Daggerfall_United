@@ -50,6 +50,8 @@ namespace DaggerfallWorkshop.Game.Utility
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
             Debug.Log("Living Heroes in town: where=" + where + " " + LivingHeroes.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living Heroes people: " + NpcMinds.NpcHeroVisit.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }
