@@ -1111,6 +1111,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingInvestigations.TakeOver();
                 LivingLifeQuest.TakeOver();
                 LivingMainQuest.TakeOver();
+                LivingWorldBuilder.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
