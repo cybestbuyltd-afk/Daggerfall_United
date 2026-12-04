@@ -1,5 +1,6 @@
-// Living World - the festival calendar. A holiday can be named. The pack does not add its own crowd
-// on top of the people already in town.
+// Living World - the festival calendar. The book names the day, its kind and what is done on it; the lights,
+// the props and the notice stay. The pack's own celebrants are not placed: the people of the town keep the
+// day themselves (NpcMinds.NpcHoliday reads the book through Profile).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -24,17 +25,65 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 }
                 return;
             }
-            // Reason: the director places celebrants only while intensity is above zero.
-            SetInt(type, "festivalIntensity", mod, 0);
+            // Reason: the people who keep the day are the town's own (NpcHoliday). With no crowd asked for, the
+            // pack still names the day on screen and hangs its lights and tables where the player stands.
             SetInt(type, "crowdSize", mod, 0);
             SetInt(type, "festivalEncounters", mod, 0);
             SetInt(type, "musicians", mod, 0);
-            SetInt(type, "merchants", mod, 0);
             Set(type, "celebrantWandering", mod, false);
+            FillBook();
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Festivals: the calendar stays. No extra crowd is added. " + Status());
+            Debug.Log("Living Festivals: the town's own people keep the day. No extra crowd is added. " + Status());
+        }
+
+        /// <summary>What the pack's book says of a holiday: its name, its kind, what is done on it, and its note.</summary>
+        public static bool Profile(int id, out string name, out string kind, out string[] parts, out string note)
+        {
+            name = "";
+            kind = "";
+            parts = new string[0];
+            note = "";
+            Type type = Find("WaysideFestivalsMod.FestivalCalendar");
+            if (type == null || id <= 0)
+                return false;
+            MethodInfo method = type.GetMethod("GetProfile", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            if (method == null)
+                return false;
+            object profile;
+            try
+            {
+                profile = method.Invoke(null, new object[] { id });
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            if (profile == null)
+                return false;
+            name = Text(profile, "DisplayName");
+            kind = Text(profile, "Archetype");
+            note = Text(profile, "LoreNote");
+            FieldInfo field = profile.GetType().GetField("Activities");
+            string[] list = field != null ? field.GetValue(profile) as string[] : null;
+            if (list != null)
+                parts = list;
+            return name.Length > 0;
+        }
+
+        /// <summary>True when the book has this holiday.</summary>
+        public static bool Known(int id)
+        {
+            string name, kind, note; string[] parts;
+            return Profile(id, out name, out kind, out parts, out note);
+        }
+
+        static string Text(object target, string name)
+        {
+            FieldInfo field = target.GetType().GetField(name);
+            object value = field != null ? field.GetValue(target) : null;
+            return value != null ? value.ToString() : "";
         }
 
         /// <summary>How many festival days are known, and whether today is one of them.</summary>
@@ -48,6 +97,61 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             int holiday = Holiday();
             string text = Call(type, "AdaptationText", mod);
             return "known=" + known + " today=" + holiday + " intensity=" + Int(type, "festivalIntensity", mod) + " note=" + text + " clock=" + Clock() + " soon=" + Soon();
+        }
+
+        [Serializable]
+        class Day
+        {
+            public int HolidayId = 0;
+            public string EnumName = "", DisplayName = "", Archetype = "", LoreNote = "";
+            public bool Regional = false;
+            public string[] Activities = new string[0], Sources = new string[0];
+        }
+
+        [Serializable]
+        class Book
+        {
+            public Day[] Festivals = new Day[0];
+        }
+
+        // Reason: the pack reads its book into types Unity will not fill from text, so its book comes up empty.
+        // The same book, kept with the game, is read here and written into the pack day by day. Its notice and
+        // the town's people then name the same day.
+        static void FillBook()
+        {
+            if (ProfileCount() != 0)
+                return;
+            Type calendar = Find("WaysideFestivalsMod.FestivalCalendar");
+            Type profile = Find("WaysideFestivalsMod.FestivalProfile");
+            TextAsset text = Resources.Load<TextAsset>("LivingWorld/FestivalProfiles");
+            if (calendar == null || profile == null || text == null)
+            {
+                Debug.LogWarning("Living Festivals: the festival book is missing (calendar=" + (calendar != null) + " profile=" + (profile != null) + " text=" + (text != null) + ").");
+                return;
+            }
+            try
+            {
+                FieldInfo field = calendar.GetField("profiles", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                System.Collections.IDictionary known = field != null ? field.GetValue(null) as System.Collections.IDictionary : null;
+                Book book = JsonUtility.FromJson<Book>(text.text);
+                if (known == null || book == null || book.Festivals == null)
+                    return;
+                foreach (Day day in book.Festivals)
+                {
+                    object copy = Activator.CreateInstance(profile);
+                    foreach (FieldInfo from in typeof(Day).GetFields())
+                    {
+                        FieldInfo to = profile.GetField(from.Name);
+                        if (to != null && to.FieldType == from.FieldType)
+                            to.SetValue(copy, from.GetValue(day));
+                    }
+                    known[day.HolidayId] = copy;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Living Festivals: the festival book could not be read: " + e.Message);
+            }
         }
 
         static int ProfileCount()

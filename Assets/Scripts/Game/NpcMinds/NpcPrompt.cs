@@ -157,7 +157,11 @@ namespace NpcMinds
             sb.Append("Now: ").Append(GameKnowledge.Clock()).Append(NpcPerception.Sky()).Append("\n"); // Reason: the sky only as seen or heard from where they stand.
             string holiday = NpcLife.HolidayLine();
             if (holiday.Length > 0)
+            {
                 sb.Append(holiday).Append('\n');
+                // Reason: the day by its name, and the part this person really takes in it.
+                NpcHoliday.Describe(sb, p);
+            }
 
             var absent = new List<string>();
             foreach (NpcProfile o in NpcProfileStore.AllInTown(p.Region, p.Town))

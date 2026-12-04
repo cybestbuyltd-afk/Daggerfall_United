@@ -1,0 +1,1053 @@
+{
+  "Festivals": [
+    {
+      "HolidayId": 1,
+      "EnumName": "New_Life",
+      "DisplayName": "New Life",
+      "Archetype": "Public Celebration",
+      "Regional": false,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 2,
+      "EnumName": "Scour_Day",
+      "DisplayName": "Scour Day",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 3,
+      "EnumName": "Ovanka",
+      "DisplayName": "Ovanka",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 4,
+      "EnumName": "South_Winds_Prayer",
+      "DisplayName": "South Wind's Prayer",
+      "Archetype": "Religious/Temple",
+      "Regional": false,
+      "Activities": [
+        "temple crowds",
+        "priests",
+        "charity",
+        "processions",
+        "quiet observance"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 5,
+      "EnumName": "Day_of_Lights",
+      "DisplayName": "Day of Lights",
+      "Archetype": "Religious/Temple",
+      "Regional": true,
+      "Activities": [
+        "temple crowds",
+        "priests",
+        "charity",
+        "processions",
+        "quiet observance"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 6,
+      "EnumName": "Waking_Day",
+      "DisplayName": "Waking Day",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Yeorth Burrowland, 18 Morning Star: waking the spirits of nature after winter.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 7,
+      "EnumName": "Mad_Pelagius",
+      "DisplayName": "Mad Pelagius",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Breton mock celebration of Emperor Pelagius, once a prince of Wayrest.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 8,
+      "EnumName": "Othroktide",
+      "DisplayName": "Othroktide",
+      "Archetype": "Warrior/Veteran",
+      "Regional": true,
+      "Activities": [
+        "veterans",
+        "knights",
+        "boastful stories",
+        "weapon merchants",
+        "public contests"
+      ],
+      "LoreNote": "Dwynnen, 5 Sun’s Dawn: honors the first illustrious Baron of Dwynnen.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 9,
+      "EnumName": "Day_of_Release",
+      "DisplayName": "Day of Release",
+      "Archetype": "Religious/Temple",
+      "Regional": true,
+      "Activities": [
+        "temple crowds",
+        "priests",
+        "charity",
+        "processions",
+        "quiet observance"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 10,
+      "EnumName": "Hearts_Day",
+      "DisplayName": "Heart's Day",
+      "Archetype": "Public Celebration",
+      "Regional": false,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 11,
+      "EnumName": "Perserverance_Day",
+      "DisplayName": "Perserverance Day",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 12,
+      "EnumName": "Aduros_Nau",
+      "DisplayName": "Aduros Nau",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Banthan jungle, 28 Sun’s Dawn: seasonal celebration.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 13,
+      "EnumName": "First_Harvest",
+      "DisplayName": "First Planting",
+      "Archetype": "Merchant/Market",
+      "Regional": false,
+      "Activities": [
+        "market crowds",
+        "travelling merchants",
+        "bargaining",
+        "busy taverns"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 14,
+      "EnumName": "Day_of_Waiting",
+      "DisplayName": "Day of Waiting",
+      "Archetype": "Religious/Temple",
+      "Regional": true,
+      "Activities": [
+        "temple crowds",
+        "priests",
+        "charity",
+        "processions",
+        "quiet observance"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 15,
+      "EnumName": "Flower_Day",
+      "DisplayName": "Flower Day",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Smaller High Rock villages, 25 First Seed: survival of an old flower cult.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 16,
+      "EnumName": "Festival_of_Blades",
+      "DisplayName": "Festival of Blades",
+      "Archetype": "Warrior/Veteran",
+      "Regional": true,
+      "Activities": [
+        "veterans",
+        "knights",
+        "boastful stories",
+        "weapon merchants",
+        "public contests"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 17,
+      "EnumName": "Gardtide",
+      "DisplayName": "Gardtide",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Tamarilyn Point, 1 Rain’s Hand: survival of an old flower cult.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 18,
+      "EnumName": "Day_of_the_Dead",
+      "DisplayName": "Day of the Dead",
+      "Archetype": "Religious/Temple",
+      "Regional": true,
+      "Activities": [
+        "temple crowds",
+        "priests",
+        "charity",
+        "processions",
+        "quiet observance"
+      ],
+      "LoreNote": "Daggerfall, 13 Rain’s Hand: associated with old Breton ancestor worship.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 19,
+      "EnumName": "Day_of_Shame",
+      "DisplayName": "Day of Shame",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 20,
+      "EnumName": "Jesters_Day",
+      "DisplayName": "Jester's Day",
+      "Archetype": "Public Celebration",
+      "Regional": false,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 21,
+      "EnumName": "Second_Harvest",
+      "DisplayName": "Second Planting",
+      "Archetype": "Merchant/Market",
+      "Regional": false,
+      "Activities": [
+        "market crowds",
+        "travelling merchants",
+        "bargaining",
+        "busy taverns"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 22,
+      "EnumName": "Marukhs_Day",
+      "DisplayName": "Marukhs Day",
+      "Archetype": "Religious/Temple",
+      "Regional": true,
+      "Activities": [
+        "temple crowds",
+        "priests",
+        "charity",
+        "processions",
+        "quiet observance"
+      ],
+      "LoreNote": "9 Second Seed: solemn remembrance of the prophet Marukh.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 23,
+      "EnumName": "Fire_Festival",
+      "DisplayName": "Fire Festival",
+      "Archetype": "Tales/Superstition",
+      "Regional": true,
+      "Activities": [
+        "storytelling",
+        "superstitious behaviour",
+        "late tavern gatherings",
+        "nervous night streets"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 24,
+      "EnumName": "Fishing_Day",
+      "DisplayName": "Fishing Day",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 25,
+      "EnumName": "Drigh_RZimb",
+      "DisplayName": "Drigh RZimb",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Abibon-Gora, 1 Mid Year: sun celebration.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 26,
+      "EnumName": "Mid_Year",
+      "DisplayName": "Mid Year",
+      "Archetype": "Public Celebration",
+      "Regional": false,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 27,
+      "EnumName": "Dancing_Day",
+      "DisplayName": "Dancing Day",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 28,
+      "EnumName": "Tibedetha",
+      "DisplayName": "Tibedetha",
+      "Archetype": "Warrior/Veteran",
+      "Regional": true,
+      "Activities": [
+        "veterans",
+        "knights",
+        "boastful stories",
+        "weapon merchants",
+        "public contests"
+      ],
+      "LoreNote": "Alcaire, 24 Mid Year: Tiber Septim celebration.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 29,
+      "EnumName": "Merchants_Festival",
+      "DisplayName": "Merchants Festival",
+      "Archetype": "Merchant/Market",
+      "Regional": false,
+      "Activities": [
+        "market crowds",
+        "travelling merchants",
+        "bargaining",
+        "busy taverns"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 30,
+      "EnumName": "Divad_Etept",
+      "DisplayName": "Divad Etept",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 31,
+      "EnumName": "Suns_Rest",
+      "DisplayName": "Sun's Rest",
+      "Archetype": "Public Celebration",
+      "Regional": false,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 32,
+      "EnumName": "Fiery_Night",
+      "DisplayName": "Fiery Night",
+      "Archetype": "Tales/Superstition",
+      "Regional": true,
+      "Activities": [
+        "storytelling",
+        "superstitious behaviour",
+        "late tavern gatherings",
+        "nervous night streets"
+      ],
+      "LoreNote": "Redguard festival, 29 Sun’s Height.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 33,
+      "EnumName": "Maiden_Katrica",
+      "DisplayName": "Maiden Katrica",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 34,
+      "EnumName": "Koomu_Alazeri",
+      "DisplayName": "Koomu Alazeri",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Sentinel, 11 Last Seed: harvest thanksgiving with older seasonal roots.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 35,
+      "EnumName": "Feast_of_the_Tiger",
+      "DisplayName": "Feast of the Tiger",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "Bantha, 14 Last Seed: thanksgiving adapted from an older religious observance.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 36,
+      "EnumName": "Appreciation_Day",
+      "DisplayName": "Appreciation Day",
+      "Archetype": "Merchant/Market",
+      "Regional": true,
+      "Activities": [
+        "market crowds",
+        "travelling merchants",
+        "bargaining",
+        "busy taverns"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 37,
+      "EnumName": "Harvest_End",
+      "DisplayName": "Harvest's End",
+      "Archetype": "Merchant/Market",
+      "Regional": false,
+      "Activities": [
+        "market crowds",
+        "travelling merchants",
+        "bargaining",
+        "busy taverns"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 38,
+      "EnumName": "Tales_and_Tallow",
+      "DisplayName": "Tales and Tallows",
+      "Archetype": "Tales/Superstition",
+      "Regional": false,
+      "Activities": [
+        "storytelling",
+        "superstitious behaviour",
+        "late tavern gatherings",
+        "nervous night streets"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 39,
+      "EnumName": "Khurat",
+      "DisplayName": "Khurat",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 40,
+      "EnumName": "Riglametha",
+      "DisplayName": "Riglametha",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 41,
+      "EnumName": "Childrens_Day",
+      "DisplayName": "Childrens Day",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 42,
+      "EnumName": "Dirij_Tereur",
+      "DisplayName": "Dirij Tereur",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 43,
+      "EnumName": "Witches_Festival",
+      "DisplayName": "Witches Festival",
+      "Archetype": "Tales/Superstition",
+      "Regional": false,
+      "Activities": [
+        "storytelling",
+        "superstitious behaviour",
+        "late tavern gatherings",
+        "nervous night streets"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 44,
+      "EnumName": "Broken_Diamonds",
+      "DisplayName": "Broken Diamonds",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 45,
+      "EnumName": "Emperors_Birthday",
+      "DisplayName": "Emperor's Birthday",
+      "Archetype": "Public Celebration",
+      "Regional": false,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 46,
+      "EnumName": "Serpents_Dance",
+      "DisplayName": "Serpents Dance",
+      "Archetype": "Tales/Superstition",
+      "Regional": true,
+      "Activities": [
+        "storytelling",
+        "superstitious behaviour",
+        "late tavern gatherings",
+        "nervous night streets"
+      ],
+      "LoreNote": "Satakalaam, 3 Sun’s Dusk: old Serpent God tradition.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 47,
+      "EnumName": "Moon_Festival",
+      "DisplayName": "Moon Festival",
+      "Archetype": "Tales/Superstition",
+      "Regional": true,
+      "Activities": [
+        "storytelling",
+        "superstitious behaviour",
+        "late tavern gatherings",
+        "nervous night streets"
+      ],
+      "LoreNote": "Glenumbra Moors, 8 Sun’s Dusk: remembrance of Secunda.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 48,
+      "EnumName": "Hel_Anseilak",
+      "DisplayName": "Hel Anseilak",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 49,
+      "EnumName": "Warriors_Festival",
+      "DisplayName": "Warriors Festival",
+      "Archetype": "Warrior/Veteran",
+      "Regional": false,
+      "Activities": [
+        "veterans",
+        "knights",
+        "boastful stories",
+        "weapon merchants",
+        "public contests"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 50,
+      "EnumName": "North_Winds_Festival",
+      "DisplayName": "North Wind's Prayer",
+      "Archetype": "Public Celebration",
+      "Regional": false,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a Iliac Bay-wide holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 51,
+      "EnumName": "Baranth_Do",
+      "DisplayName": "Baranth Do",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "18 Evening Star: Redguard New Year festival.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 52,
+      "EnumName": "Chila",
+      "DisplayName": "Chila",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "24 Evening Star: Redguard New Year festival.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    },
+    {
+      "HolidayId": 53,
+      "EnumName": "Saturalia",
+      "DisplayName": "Saturalia",
+      "Archetype": "Public Celebration",
+      "Regional": true,
+      "Activities": [
+        "street crowds",
+        "tavern gatherings",
+        "musicians",
+        "travellers",
+        "family gatherings"
+      ],
+      "LoreNote": "DFU marks this as a regional holiday on its native calendar.",
+      "Sources": [
+        "DFU 1.1.1: DFLocation.Holidays",
+        "DFU 1.1.1: FormulaHelper.GetHolidayId",
+        "Daggerfall: Holidays of the Iliac Bay (BOK00033)"
+      ]
+    }
+  ]
+}

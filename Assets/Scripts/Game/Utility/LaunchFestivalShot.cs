@@ -50,6 +50,8 @@ namespace DaggerfallWorkshop.Game.Utility
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
             Debug.Log("Living Festivals in town: where=" + where + " " + LivingFestivals.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living Festivals people: " + NpcMinds.NpcHoliday.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }

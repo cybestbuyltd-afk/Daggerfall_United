@@ -343,18 +343,23 @@ namespace NpcMinds
 
         static string HolidayOn(int day, string regionName)
         {
+            int id = HolidayId(day, regionName);
+            return id <= 0 ? null : ((DFLocation.Holidays)id).ToString().Replace('_', ' ');
+        }
+
+        /// <summary>The number of the holiday kept on this day in the region (Daggerfall's own calendar), or 0.</summary>
+        public static int HolidayId(int day, string regionName)
+        {
             try
             {
                 PlayerGPS gps = GameManager.Instance.PlayerGPS;
                 int region = gps != null && gps.CurrentRegionName == regionName ? gps.CurrentRegionIndex : -1;
                 int id = DaggerfallWorkshop.Game.Formulas.FormulaHelper.GetHolidayId((uint)day * 1440u + 720u, region);
-                if (id <= 0)
-                    return null;
-                return ((DFLocation.Holidays)id).ToString().Replace('_', ' ');
+                return id > 0 ? id : 0;
             }
             catch (System.Exception)
             {
-                return null;
+                return 0;
             }
         }
 

@@ -58,8 +58,12 @@ namespace NpcMinds
                 case NpcRoutine.Festival:
                 {
                     string stall = NpcTownFair.StallOf(p);
+                    // Reason: on a holiday of the calendar each person has a part of their own in it (NpcHoliday).
+                    string part = fair == null && fest == null ? NpcHoliday.Doing(p) : "";
                     if (stall.Length > 0)
                         NpcEconomy.Doing(l, "selling their wares at " + stall, "the council opened the square to sellers");
+                    else if (part.Length > 0)
+                        NpcEconomy.Doing(l, part, "it is " + NpcHoliday.Name(p));
                     else
                         NpcEconomy.Doing(l, "out celebrating " + (fair != null ? fair : fest != null ? fest.Name : "the holiday"),
                             fest != null ? fest.Why : "the town is gathered for it");
