@@ -340,8 +340,8 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         {
             if (!LivingWorldWanted())
                 return "Living World: off";
-            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, ruins and camps, settlement catalog, house designs, npc looks, realms, directions, dungeons, rivers and roads, legends, diagnostics). "
-                + "Realms open only when you enter one; the Iliac Bay stays NPC Minds. Held back: life, parties, heroes, professions, denizens (its own crowd; our people keep the knowing), actor AI, night crimes, nightstalkers, vampire society, witches, investigations, quests, "
+            return "Living World: loaded " + loaded + " modules (asset forge, weather, festivals, atlas, wilderness sites, ruins and camps, settlement catalog, house designs, npc looks, actor plans, realms, directions, dungeons, rivers and roads, legends, diagnostics). "
+                + "Realms open only when you enter one; the Iliac Bay stays NPC Minds. Held back: life, parties, heroes, professions, denizens (its own crowd; our people keep the knowing), night crimes, nightstalkers, vampire society, witches, investigations, quests, "
                 + "main quest, politics, factions, world builder (it takes F8 and F9).";
         }
 
@@ -399,7 +399,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             "waysidelifeeffects",
             "waysidefestivals",
             "waysidecartography",
-            "waysidescenery", "waysidelifestructures", "waysidesettlements", "waysidehouses", "waysidelifenpcfoundry", "waysidedungeons", "waysidedirections", "waysidediagnostics", "waysidelandscape", "waysidelegends"
+            "waysidescenery", "waysidelifestructures", "waysidesettlements", "waysidehouses", "waysidelifenpcfoundry", "waysidelivingactorai", "waysidedungeons", "waysidedirections", "waysidediagnostics", "waysidelandscape", "waysidelegends"
         };
 
         static void AddLivingWorld(List<string> wanted)
