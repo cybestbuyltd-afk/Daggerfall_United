@@ -123,7 +123,7 @@ namespace NpcMinds
         }
 
         // Reason: the coin is real - it leaves the member and reaches the hungriest poor person, or nothing is given.
-        static int Give(NpcProfile m, List<NpcProfile> folk, Doing d)
+        internal static int Give(NpcProfile m, List<NpcProfile> folk, Doing d)
         {
             if (m.Gold < Alms * 3)
                 return 0;

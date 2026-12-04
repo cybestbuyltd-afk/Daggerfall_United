@@ -88,7 +88,7 @@ namespace NpcMinds
         }
 
         // The dead leave the company; new people fill the gaps. False when the company cannot go out.
-        static bool Muster(TownState t, TownSim ts, Company c, List<NpcProfile> folk)
+        internal static bool Muster(TownState t, TownSim ts, Company c, List<NpcProfile> folk)
         {
             for (int i = c.Members.Count - 1; i >= 0; i--)
             {
@@ -110,7 +110,7 @@ namespace NpcMinds
             {
                 foreach (NpcProfile p in People(c))
                     NpcProfileStore.AddMemory(p, c.Name + " broke up; there were too few of us left.");
-                NpcWorldStore.AddEvent(t, c.Name + " broke up after " + c.Won + " contracts kept and " + c.Lost + " lost.");
+                NpcWorldStore.AddEvent(t, Title(c.Name) + " broke up after " + c.Won + (c.Won == 1 ? " contract" : " contracts") + " kept and " + c.Lost + " lost.");
                 ts.Companies.Remove(c);
                 NpcSimStore.MarkDirty();
                 return false;
@@ -157,7 +157,7 @@ namespace NpcMinds
         }
 
         // Every member's own trip has been settled by the expedition rules; the contract follows from how they came home.
-        static void Settle(TownState t, Company c, List<NpcProfile> folk, int day)
+        internal static void Settle(TownState t, Company c, List<NpcProfile> folk, int day)
         {
             List<NpcProfile> who = People(c);
             if (day < c.BackDay || who.Exists(p => p.Status == "away"))

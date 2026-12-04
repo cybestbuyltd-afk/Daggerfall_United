@@ -13,7 +13,7 @@ namespace DaggerfallWorkshop.Game.Utility
     public class LaunchLivingDayShot : MonoBehaviour
     {
         public const string Switch = "-livingdayshot";
-        const int Days = 45;
+        const int Days = 6;
 
         bool loaded;
 
@@ -84,6 +84,8 @@ namespace DaggerfallWorkshop.Game.Utility
                 if (p.Status == "dead")
                     dead++;
             }
+            foreach (string line in NpcLivingProof.Run(t, ts, folk, today + Days + 1))
+                Debug.Log("Living Proof: " + line);
             Debug.Log("Living Day end: gold " + gold + " -> " + after + ", dead " + dead + " | " + NpcCompany.Test(region, town));
             Debug.Log("Living Day end: " + NpcNightCrime.Test(region, town));
             Debug.Log("Living Day end: " + NpcHeroVisit.Test(region, town));

@@ -64,6 +64,17 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             }
         }
 
+        /// <summary>Test only: moves the agent's place on the map, as their road would.</summary>
+        public static void TestMove(int dx)
+        {
+            Type type = Find("WaysideHeroesMod.WaysideHeroes");
+            object mod = Instance(type);
+            object state = mod != null ? Field(type, "state", mod) : null;
+            FieldInfo x = state != null ? state.GetType().GetField("StrategicMapX") : null;
+            if (x != null)
+                x.SetValue(state, (int)x.GetValue(state) + dx);
+        }
+
         /// <summary>Takes coin out of the agent's purse. Returns what was really taken.</summary>
         public static int Spend(int gold)
         {

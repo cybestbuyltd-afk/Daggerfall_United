@@ -14,7 +14,8 @@ namespace NpcMinds
     public class Haul
     {
         public string ThiefKey = "", Kind = "";
-        public int Count, Day = -1;
+        public List<string> Items = new List<string>();     // the very goods taken, as they lie in the thief's pack
+        public int Day = -1;
     }
 
     public static class NpcNightCrime
@@ -85,9 +86,14 @@ namespace NpcMinds
                 UnityEngine.Debug.Log("NPC Minds night: " + thief.Name + " found nobody worth robbing.");
                 return;
             }
-            string house = victim.Name + "'s " + (victim.HasShop ? "shop" : "house");
             List<NpcProfile> watch = Watch(folk);
-            bool caught = watch.Count > 0 && rng.NextDouble() < CatchOdds(t, watch);
+            Rob(t, ts, folk, day, rng, thief, victim, watch, watch.Count > 0 && rng.NextDouble() < CatchOdds(t, watch));
+        }
+
+        // The break-in itself, once it is settled who, whose house, and whether the watch is at the door.
+        internal static void Rob(TownState t, TownSim ts, List<NpcProfile> folk, int day, System.Random rng, NpcProfile thief, NpcProfile victim, List<NpcProfile> watch, bool caught)
+        {
+            string house = victim.Name + "'s " + (victim.HasShop ? "shop" : "house");
             string text;
             if (caught)
             {
@@ -109,11 +115,21 @@ namespace NpcMinds
                 int gold = Math.Min(victim.Gold, 20 + rng.Next(0, 60));
                 victim.Gold -= gold;
                 thief.Gold += gold;
-                string kind = NpcInventory.FirstKind(victim);
-                int pieces = kind.Length > 0 ? NpcInventory.Add(thief, kind, NpcInventory.Take(victim, kind, 1 + rng.Next(0, 2))) : 0;
+                // Reason: the very goods change hands, and only as many as the thief can carry - nothing is lost
+                // on the way (a full pack used to swallow what was taken).
+                var haul = new Haul { ThiefKey = thief.Key, Kind = NpcGoods.NameOf(NpcInventory.FirstKind(victim)), Day = day };
+                int want = 1 + rng.Next(0, 2);
+                while (haul.Items.Count < want && victim.Goods.Count > 0 && thief.Goods.Count < NpcInventory.MaxUnits)
+                {
+                    string item = victim.Goods[victim.Goods.Count - 1];
+                    victim.Goods.RemoveAt(victim.Goods.Count - 1);
+                    thief.Goods.Add(item);
+                    haul.Items.Add(item);
+                }
+                int pieces = haul.Items.Count;
                 if (pieces > 0)
-                    ts.Hauls.Add(new Haul { ThiefKey = thief.Key, Kind = kind, Count = pieces, Day = day });
-                string took = gold + " gold" + (pieces > 0 ? " and " + pieces + " " + kind : "");
+                    ts.Hauls.Add(haul);
+                string took = gold + " gold" + (pieces > 0 ? " and " + pieces + " of their goods" + (haul.Kind.Length > 0 ? " (" + haul.Kind + ")" : "") : "");
                 text = house + " was broken into in the night and " + took + (pieces > 0 ? " were" : " was") + " taken. Nobody knows who.";
                 text = char.ToUpperInvariant(text[0]) + text.Substring(1);
                 NpcProfileStore.AddMemory(thief, "In the night I broke into " + house + " and took " + took + ". Nobody saw me.");
@@ -138,7 +154,7 @@ namespace NpcMinds
             int low = 45;
             foreach (NpcProfile p in folk)
             {
-                if (p == null || p == thief || !SocietySim.CanAct(p) || p.Gold < cost || !(p.HasShop || p.Occupation == "merchant" || p.Occupation == "pawnbroker"))
+                if (p == null || p == thief || !SocietySim.CanAct(p) || p.Gold < cost || p.Goods.Count >= NpcInventory.MaxUnits || !(p.HasShop || p.Occupation == "merchant" || p.Occupation == "pawnbroker"))
                     continue;
                 int honesty = NpcSimStore.Life(p).Honesty;
                 if (honesty < low)
@@ -151,27 +167,38 @@ namespace NpcMinds
         }
 
         // Reason: stolen goods are worth nothing until someone buys them; an honest town gives a thief no buyer.
-        static void Fence(TownSim ts, List<NpcProfile> folk, int day)
+        internal static void Fence(TownSim ts, List<NpcProfile> folk, int day)
         {
             for (int i = ts.Hauls.Count - 1; i >= 0; i--)
             {
                 Haul h = ts.Hauls[i];
                 NpcProfile thief = NpcProfileStore.FindByKey(h.ThiefKey);
-                if (thief == null || thief.Status == "dead" || day - h.Day > 10 || NpcInventory.Count(thief, h.Kind) < h.Count)
+                // Reason: what the thief no longer holds (sold to the player, given away) cannot be fenced.
+                h.Items.RemoveAll(x => thief == null || !thief.Goods.Contains(x));
+                if (thief == null || thief.Status == "dead" || day - h.Day > 10 || h.Items.Count == 0)
                 {
                     ts.Hauls.RemoveAt(i);
                     continue;
                 }
                 if (h.Day >= day || !SocietySim.CanAct(thief))
                     continue;
-                int price = h.Count * PiecePrice;
-                NpcProfile fence = FenceFor(thief, folk, price);
+                NpcProfile fence = FenceFor(thief, folk, h.Items.Count * PiecePrice);
                 if (fence == null)
                     continue;
-                int moved = NpcInventory.Add(fence, h.Kind, NpcInventory.Take(thief, h.Kind, h.Count));
+                int moved = 0;
+                foreach (string item in h.Items)
+                {
+                    if (fence.Goods.Count >= NpcInventory.MaxUnits || !thief.Goods.Remove(item))
+                        continue;
+                    fence.Goods.Add(item);
+                    moved++;
+                }
+                if (moved == 0)
+                    continue;
+                string what = moved + " stolen goods" + (h.Kind.Length > 0 ? " (" + h.Kind + ")" : "");
                 NpcLedger.Transfer(fence, thief, moved * PiecePrice, "goods bought with no questions asked");
-                NpcProfileStore.AddMemory(fence, "I bought " + moved + " " + h.Kind + " from " + thief.Name + " cheaply and asked no questions.");
-                NpcProfileStore.AddMemory(thief, "I sold the " + h.Kind + " I took to " + fence.Name + " for " + moved * PiecePrice + " gold. " + fence.Name + " asked nothing.");
+                NpcProfileStore.AddMemory(fence, "I bought " + what + " from " + thief.Name + " cheaply and asked no questions.");
+                NpcProfileStore.AddMemory(thief, "I sold the " + what + " I took to " + fence.Name + " for " + moved * PiecePrice + " gold. " + fence.Name + " asked nothing.");
                 NpcSkills.Did(fence, "trade", "Quiet dealing", "buying what was stolen", NpcSkills.DayPoints, true);
                 ts.Hauls.RemoveAt(i);
                 NpcProfileStore.MarkDirty();
@@ -207,7 +234,7 @@ namespace NpcMinds
             return null;
         }
 
-        static bool Killing(TownState t, TownSim ts, List<NpcProfile> folk, int day, System.Random rng)
+        internal static bool Killing(TownState t, TownSim ts, List<NpcProfile> folk, int day, System.Random rng)
         {
             NpcProfile[] c = Contract(folk, rng);
             if (c == null)
@@ -219,6 +246,7 @@ namespace NpcMinds
             NpcProfileStore.AddMemory(client, "I paid " + killer.Name + " " + Fee + " gold to kill " + target.Name + ". Nobody must know.");
             List<NpcProfile> watch = Watch(folk);
             int roll = killer.Skill + rng.Next(0, 60) - target.Skill / 2 - watch.Count * 5;
+            UnityEngine.Debug.Log("NPC Minds night: a hired killing in " + t.Town + " (roll " + roll + ", a death can become a case: " + mayDie + ").");
             string text;
             if (roll >= 60 && mayDie)
             {

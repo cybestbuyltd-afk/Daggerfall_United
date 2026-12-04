@@ -88,6 +88,28 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             }
         }
 
+        /// <summary>Test only: ends every war this province is in. Returns how many were ended.</summary>
+        public static int TestEnd(string region)
+        {
+            Type type = Find("WaysidePoliticsMod.WaysidePolitics");
+            object mod = Instance(type);
+            object state = mod != null ? Field(type, "state", mod) : null;
+            System.Collections.IList wars = state != null ? Member(state, "Wars") as System.Collections.IList : null;
+            int ended = 0;
+            if (wars == null)
+                return 0;
+            foreach (object w in wars)
+            {
+                string a = Convert.ToString(Member(w, "NameA")), b = Convert.ToString(Member(w, "NameB"));
+                FieldInfo st = w.GetType().GetField("State");
+                if (st == null || (a.IndexOf(region, StringComparison.OrdinalIgnoreCase) < 0 && b.IndexOf(region, StringComparison.OrdinalIgnoreCase) < 0))
+                    continue;
+                st.SetValue(w, "Peace");
+                ended++;
+            }
+            return ended;
+        }
+
         /// <summary>Called after every mod has started.</summary>
         public static void TakeOver()
         {
