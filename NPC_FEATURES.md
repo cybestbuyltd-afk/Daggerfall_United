@@ -581,6 +581,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - Guards keep a day watch and a night watch.
 - On each named holiday every townsperson takes a part that suits their trade and nature (tavern, market, temple, alms, contests, tales, home), paying real coin, giving real alms, practising at the contests, remembering it, and the town records the day.
 - The news a town sends down the road is also written into the Bay's history book, and once a day a townsperson who meets travellers hears a piece of the wider world's news or an old tale, remembers it as hearsay, and the town notes that word came.
+- At work each person goes through the steps of their trade (forge, anvil, bar, table, shelves), and when you are in the room you see them walk from one work place to the next, tavern guests included; a crafter who is truly skilled now and then finishes a masterwork that the town records and sends out as news.
 - Goals of people move forward each day.
 - People make friends, become rivals, fight and steal.
 - Every town you know lives each day, also while you are away.

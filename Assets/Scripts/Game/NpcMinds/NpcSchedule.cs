@@ -46,7 +46,11 @@ namespace NpcMinds
             switch (where)
             {
                 case NpcRoutine.Work:
-                    NpcEconomy.Doing(l, WorkWords(p, ts), "it is their working hours");
+                {
+                    // Reason: the profession book gives the trade its steps; the step of the hour is what they are at.
+                    string step = NpcTradeWork.Verb(p, hour);
+                    NpcEconomy.Doing(l, WorkWords(p, ts) + (step.Length > 0 ? ", " + step : ""), "it is their working hours");
+                }
                     break;
                 case NpcRoutine.Tavern:
                     NpcEconomy.Doing(l, p.Occupation == "innkeeper" || p.Occupation == "cook" ? "serving at the tavern" : "drinking at the tavern",

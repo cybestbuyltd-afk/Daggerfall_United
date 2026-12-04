@@ -12,6 +12,8 @@ namespace NpcMinds
             NpcHoliday.Day(t, ts, folk, day);
             // Legends: word of the wider world reaches the town.
             NpcLegends.Day(t, folk, day);
+            // Professions: a crafter who is good enough may finish a masterwork.
+            NpcTradeWork.Day(t, folk, day);
         }
     }
 }

@@ -71,6 +71,8 @@ namespace NpcMinds
         static string Kind(string text)
         {
             string s = text.ToLowerInvariant();
+            if (s.Contains("masterwork"))
+                return "masterwork";
             if (s.Contains("murder") || s.Contains("killed") || s.Contains("slain") || s.Contains("stabbed"))
                 return "murder";
             if (s.Contains("stole") || s.Contains("robbed") || s.Contains("theft") || s.Contains("thief"))
