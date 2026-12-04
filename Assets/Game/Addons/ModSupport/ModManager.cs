@@ -1087,6 +1087,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 // Reason: Asset Forge stays the mesh pack. Our code takes its spawn command so a building is not dropped into a town.
                 LivingForge.TakeOver();
                 LivingFoundryWorlds.TakeOver();
+                LivingFoundryAtmospheres.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
