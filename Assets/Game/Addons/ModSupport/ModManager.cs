@@ -1095,6 +1095,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingStructures.TakeOver();
                 LivingSettlements.TakeOver();
                 LivingHouses.TakeOver();
+                LivingNpcFoundry.TakeOver();
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
