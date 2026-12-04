@@ -149,7 +149,9 @@ namespace NpcMinds
             int after = 0;
             foreach (NpcProfile m in members)
                 after += m.Gold;
-            log.Add("COMPANY 1 lost: ok=" + (c.Lost == 1 && c.BackDay < 0 && after == gold) + " lost=" + c.Lost + " pay " + (after - gold) + " | board: " + Line(LivingParties.BoardNow(), job) + " | member: " + Last(members[members.Count - 1]));
+            log.Add("COMPANY 1 lost: ok=" + (c.Lost == 1 && c.BackDay < 0 && after == gold) + " lost=" + c.Lost + " pay " + (after - gold) + " | board: " + Line(LivingParties.BoardNow(), job) + " | member: " + Last(members[members.Count - 1]));
+            NpcProfile lead = members.Find(x => NpcWorldLeads.Carries(x));
+            log.Add("LEAD from the lost contract: ok=" + (lead != null) + " | " + (lead != null ? lead.Name + ": " + lead.OwnNews : "nobody carries one") + " | " + NpcWorldLeads.Test(t.Region, t.Town));
             foreach (NpcProfile m in members)
                 if (m.Status == "injured")
                     m.Status = "home";

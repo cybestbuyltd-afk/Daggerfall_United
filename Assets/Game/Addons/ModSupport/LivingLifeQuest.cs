@@ -1,4 +1,5 @@
-// Living World - quest leads. The book can remember a lead. It does not post a quest, write a journal line, or start talk.
+// Living World - quest leads. The pack posts no quest of its own (ours is the one quest and journal system).
+// Its idea lives in NPC Minds: what the world did becomes a lead carried by the town's own people (NpcMinds.NpcWorldLeads).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -39,7 +40,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Life Quest: quest leads only. No quest is posted. " + Status());
+            Debug.Log("Living Life Quest: leads are carried by the town's own people; the pack posts no quest. " + Status());
         }
 
         /// <summary>Whether a lead can become a quest, and how many leads the book holds.</summary>

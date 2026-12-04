@@ -190,6 +190,8 @@ namespace NpcMinds
                     NpcProfileStore.AddMemory(p, "We of " + c.Name + " failed our contract at " + c.Place + " and were not paid.");
                 }
                 text = Title(c.Name) + " came back from " + c.Place + " beaten; the contract of the " + c.Guild + " was not kept.";
+                // Reason: Living World Life Quest - the survivors know first-hand what holds that place; told, it is a real lead.
+                NpcWorldLeads.Beaten(c.Name, c.Guild, c.Place, who, day);
             }
             NpcWorldStore.AddEvent(t, text);
             // #region agent log
