@@ -239,6 +239,8 @@ namespace NpcMinds
         public int NightCrimeDay = -1;
         public int CarryDay = -1;
         // Reason: Living World vampires and witches - the one of the blood (key), the last feeding, sightings; the last coven night.
+        // Reason: Living World builder - the pieces of the player's building this town has already taken note of.
+        public List<string> BuiltIds = new List<string>();
         public string VampireKey = "";
         public int VampireFedDay = -1, VampireSeen, CovenDay = -1;               // the last day the porters and couriers were hired (NpcCarry)
         // Reason: T6.08 - neighbour standing "otherTown|standing|pact|disputeDay" (-50..50).

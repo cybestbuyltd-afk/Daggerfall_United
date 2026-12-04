@@ -24,6 +24,7 @@ namespace NpcMinds
             Flush(t, ref from, log);
             Occult(t, ts, folk, day, log);
             Court(t, ts, folk, day, log);
+            Built(t, ts, folk, day, log);
             Flush(t, ref from, log);
             log.Add("CARRIERS after the days: " + NpcCarry.Test(t.Region, t.Town));
             Errand(t, folk, log);
@@ -192,6 +193,18 @@ namespace NpcMinds
             int had = giver.Gold;
             int given = NpcFactionDay.Give(giver, folk, d);
             log.Add("ALMS: ok=" + (given > 0 && giver.Gold == had - given && poor.Gold == given) + " " + giver.Name + " gold " + had + " -> " + giver.Gold + ", " + poor.Name + " gold 0 -> " + poor.Gold + " | poor: " + Last(poor));
+        }
+
+        static void Built(TownState t, TownSim ts, List<NpcProfile> folk, int day, List<string> log)
+        {
+            DaggerfallWorkshop.Game.GameManager game = DaggerfallWorkshop.Game.GameManager.Instance;
+            int before = LivingWorldBuilder.Placed().Count;
+            NpcBuilt.Day(t, ts, folk, day);   // what already stands is taken in first
+            UnityEngine.Vector3 at = game.PlayerObject.transform.position + game.PlayerObject.transform.forward * 4f;
+            string answer = LivingWorldBuilder.TestPlace(at, "test block");
+            int after = LivingWorldBuilder.Placed().Count;
+            int noted = NpcBuilt.Day(t, ts, folk, day);
+            log.Add("BUILT: ok=" + (after == before + 1 && noted == 1) + " the builder answered: " + answer + " | pieces here " + before + " -> " + after + " | the town noted " + noted + " | " + NpcBuilt.Test(t.Region, t.Town));
         }
 
         static void Court(TownState t, TownSim ts, List<NpcProfile> folk, int day, List<string> log)

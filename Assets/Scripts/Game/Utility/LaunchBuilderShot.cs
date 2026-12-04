@@ -48,7 +48,17 @@ namespace DaggerfallWorkshop.Game.Utility
             string where = "nowhere";
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
-            Debug.Log("Living World Builder in town: where=" + where + " " + LivingWorldBuilder.Status());
+            Debug.Log("Living World Builder in town: where=" + where + " " + LivingWorldBuilder.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+            {
+                Debug.Log("Living World Builder people: " + NpcMinds.NpcBuilt.Test(game.PlayerGPS.CurrentRegionName, where));
+                LivingWorldBuilder.Show(true);
+                yield return new WaitForSecondsRealtime(4f);
+                Debug.Log("Living World Builder opened: " + LivingWorldBuilder.Status());
+                LivingWorldBuilder.Show(false);
+                yield return new WaitForSecondsRealtime(3f);
+                Debug.Log("Living World Builder closed: " + LivingWorldBuilder.Status());
+            }
             Application.Quit();
         }
     }

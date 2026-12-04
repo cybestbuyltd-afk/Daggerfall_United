@@ -38,6 +38,8 @@ namespace NpcMinds
             NpcBloodline.Day(t, ts, folk, day);
             // Witches: the region's covens gather; those of the town who are drawn go out to them.
             NpcCoven.Day(t, ts, folk, day);
+            // World Builder: what the player built in town with the builder is noted by the town.
+            NpcBuilt.Day(t, ts, folk, day);
         }
     }
 }

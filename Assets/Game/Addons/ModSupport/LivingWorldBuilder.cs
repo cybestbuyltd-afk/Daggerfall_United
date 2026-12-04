@@ -1,4 +1,6 @@
-// Living World - builder catalog. The catalog stays in memory. F8 and F9 stay ours, and nothing is placed in town.
+// Living World - the builder. It is the player's own tool and follows its own Enabled setting (Living World page,
+// Configure). Its keys are moved off F8 (picture) and F9 (quick save) to Scroll Lock and Pause. What the player
+// builds in a town is read here (Placed) and the townsfolk take note of it (NpcMinds.NpcBuilt).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -23,20 +25,19 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 }
                 return;
             }
-            // Reason: Update reads the toggle key only while Enabled is true. None is not F8 or F9.
-            SetBool(type, "Enabled", mod, false);
+            // Reason: F8 is the picture key and F9 the quick save. A key the player chose in the editor is left alone.
             object prefs = Property(type, "Preferences", mod);
             if (prefs != null)
             {
-                SetKey(prefs, "ToggleBuilderKey");
-                SetKey(prefs, "TestModeKey");
+                MoveKey(prefs, "ToggleBuilderKey", KeyCode.ScrollLock);
+                MoveKey(prefs, "TestModeKey", KeyCode.Pause);
             }
-            Shut(Property(type, "BuilderUI", mod));
-            Shut(Property(type, "Construction", mod));
+            Open(Property(type, "BuilderUI", mod));
+            Open(Property(type, "Construction", mod));
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living World Builder: catalog only. F8 and F9 stay ours. " + Status());
+            Debug.Log("Living World Builder: the player's tool, on Scroll Lock and Pause; F8 and F9 stay the game's. " + Status());
         }
 
         /// <summary>Whether the builder can open, which keys it watches, and how many objects it has placed.</summary>
@@ -80,18 +81,113 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             }
         }
 
-        static void Shut(object behaviour)
+        static void Open(object behaviour)
         {
             Behaviour part = behaviour as Behaviour;
-            if (part != null)
-                part.enabled = false;
+            if (part != null && !part.enabled)
+                part.enabled = true;
         }
 
-        static void SetKey(object prefs, string name)
+        static void MoveKey(object prefs, string name, KeyCode to)
         {
             FieldInfo field = prefs.GetType().GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (field == null)
+                return;
+            object now = field.GetValue(prefs);
+            if (now is KeyCode && ((KeyCode)now == KeyCode.F8 || (KeyCode)now == KeyCode.F9 || (KeyCode)now == KeyCode.None))
+                field.SetValue(prefs, to);
+        }
+
+        /// <summary>What stands in the place the player is in that was built with the builder: id and name of each piece.</summary>
+        public static System.Collections.Generic.List<string[]> Placed()
+        {
+            var found = new System.Collections.Generic.List<string[]>();
+            try
+            {
+                Type type = Find("WaysideWorldBuilderMod.WaysideWorldBuilder");
+                object mod = Instance(type);
+                object construction = mod != null ? Property(type, "Construction", mod) : null;
+                MethodInfo method = construction != null ? construction.GetType().GetMethod("GetCurrentLocationObjects", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null) : null;
+                System.Collections.IEnumerable list = method != null ? method.Invoke(construction, null) as System.Collections.IEnumerable : null;
+                if (list == null)
+                    return found;
+                foreach (object o in list)
+                {
+                    object data = o != null ? Property(o.GetType(), "Data", o) : null;
+                    if (data == null)
+                        continue;
+                    object generated = Member(data, "Generated");
+                    // Reason: pieces a pack laid down by itself are not the player's work.
+                    if (generated is bool && (bool)generated)
+                        continue;
+                    object asset = Member(data, "Asset");
+                    string name = asset != null ? Convert.ToString(Member(asset, "DisplayName")) : "";
+                    found.Add(new[] { Convert.ToString(Member(data, "Id")), name.Length > 0 ? name : "a piece of building" });
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return found;
+        }
+
+        /// <summary>Opens or closes the builder as its key would. Returns whether it is open afterwards (it changes on the next frame).</summary>
+        public static bool Show(bool open)
+        {
+            Type type = Find("WaysideWorldBuilderMod.WaysideWorldBuilder");
+            object mod = Instance(type);
+            object ui = mod != null ? Property(type, "BuilderUI", mod) : null;
+            if (ui == null)
+                return false;
+            MethodInfo method = ui.GetType().GetMethod(open ? "Open" : "Close", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null);
+            if (method != null)
+                method.Invoke(ui, null);
+            return Bool(ui.GetType(), "IsOpen", ui);
+        }
+
+        /// <summary>Test help: builds one plain block at a spot through the builder's own door, as the player would place a piece. Returns what the builder answered.</summary>
+        public static string TestPlace(Vector3 at, string name)
+        {
+            try
+            {
+                Type type = Find("WaysideWorldBuilderMod.WaysideWorldBuilder");
+                object mod = Instance(type);
+                MethodInfo commit = type != null ? type.GetMethod("CommitVisualFromBridge", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance) : null;
+                if (mod == null || commit == null)
+                    return "the builder is not there";
+                GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                block.name = name;
+                block.transform.position = at;
+                var request = new System.Collections.Generic.Dictionary<string, object>();
+                request["requestId"] = "npcminds-test";
+                request["sourceObject"] = block;
+                request["persistent"] = false;
+                request["position"] = at;
+                request["displayName"] = name;
+                string answer = "no answer";
+                DFModMessageCallback back = (message, data) =>
+                {
+                    var d = data as System.Collections.IDictionary;
+                    answer = d != null && d.Contains("success") && d["success"] is bool && (bool)d["success"] ? "placed" : "refused: " + (d != null && d.Contains("error") ? d["error"] : data);
+                };
+                commit.Invoke(mod, new object[] { "worldbuilder.commitvisual", request, back });
+                UnityEngine.Object.Destroy(block);
+                return answer;
+            }
+            catch (Exception e)
+            {
+                return "failed: " + (e.InnerException != null ? e.InnerException.Message : e.Message);
+            }
+        }
+
+        static object Member(object owner, string name)
+        {
+            if (owner == null)
+                return null;
+            FieldInfo field = owner.GetType().GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             if (field != null)
-                field.SetValue(prefs, KeyCode.None);
+                return field.GetValue(owner);
+            return Property(owner.GetType(), name, owner);
         }
 
         static string Key(object prefs, string name)
