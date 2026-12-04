@@ -50,6 +50,14 @@ namespace DaggerfallWorkshop.Game.Utility
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
             Debug.Log("Living Politics in town: where=" + where + " " + LivingPolitics.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+            {
+                string region = game.PlayerGPS.CurrentRegionName;
+                Debug.Log("Living Politics people: " + NpcMinds.NpcWarTime.Test(region, where));
+                // Reason: the last thing before the game closes, so no town day runs on a war made for the test.
+                string said = LivingPolitics.TestDeclare(region);
+                Debug.Log("Living Politics test war: " + said + " | " + NpcMinds.NpcWarTime.Test(region, where) + " | " + LivingPolitics.Status());
+            }
             Application.Quit();
         }
     }
