@@ -26,7 +26,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living NPC Foundry: appearance library only. It does not place people. " + status);
+            Debug.Log("Living NPC Foundry: it places nobody. Its character sheet gives the town's own people a habit, tastes, a god and a saying. " + status);
         }
 
         /// <summary>Whether the library is up, and that no foundry person is standing in the town.</summary>
@@ -42,6 +42,42 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             MethodInfo status = type.GetMethod("Status", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
             object text = status != null ? status.Invoke(foundry, null) : null;
             return text != null ? Flatten(text.ToString()) : "missing";
+        }
+
+        const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+
+        /// <summary>One of the pack's word lists for a character sheet: "Quirks", "Likes" or "Dislikes".</summary>
+        public static string[] Pool(string name)
+        {
+            Type type = Find("WaysideLifeNPCFoundryMod.FoundryPersonality");
+            FieldInfo field = type != null ? type.GetField(name, Any) : null;
+            return field != null ? field.GetValue(null) as string[] : null;
+        }
+
+        /// <summary>The pack's sayings for one kind of person ("bold", "kindly", "steady" ...).</summary>
+        public static string[] Sayings(string kind)
+        {
+            Type type = Find("WaysideLifeNPCFoundryMod.FoundryPersonality");
+            FieldInfo field = type != null ? type.GetField("Catchphrases", Any) : null;
+            System.Collections.IDictionary all = field != null ? field.GetValue(null) as System.Collections.IDictionary : null;
+            if (all == null)
+                return null;
+            return (all.Contains(kind) ? all[kind] : all.Contains("steady") ? all["steady"] : null) as string[];
+        }
+
+        /// <summary>The gods the pack gives to people of this race ("Nord", "DarkElf"; anyone else keeps the Divines).</summary>
+        public static string[] Gods(string race)
+        {
+            Type type = Find("WaysideLifeNPCFoundryMod.FoundryPersonality");
+            MethodInfo method = type != null ? type.GetMethod("DeitiesFor", Any) : null;
+            try
+            {
+                return method != null ? method.Invoke(null, new object[] { race ?? "" }) as string[] : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         static string Flatten(string text)

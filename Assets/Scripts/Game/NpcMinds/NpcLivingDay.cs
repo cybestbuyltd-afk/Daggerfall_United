@@ -13,6 +13,7 @@ namespace NpcMinds
             NpcCompany.Describe(sb, p);
             NpcBloodline.Describe(sb, p);
             NpcRoad.Describe(sb, p);
+            NpcTastes.Describe(sb, p);
         }
 
         public static void Run(TownState t, TownSim ts, List<NpcProfile> folk, int day)

@@ -48,6 +48,8 @@ namespace DaggerfallWorkshop.Game.Utility
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
             Debug.Log("Living NPC Foundry in town: where=" + where + " " + LivingNpcFoundry.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living NPC Foundry people: " + NpcMinds.NpcTastes.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }
