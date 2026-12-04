@@ -1,4 +1,5 @@
-// Living World - coven records. The known covens stay in the book. No witch is sent into town and no rumor is invented.
+// Living World - covens. The known covens of the region are read from the book (Covens). The pack sends no witch
+// into town and invents no rumor; the town's own people go to the gatherings (NpcMinds.NpcCoven).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -10,6 +11,34 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         static readonly string[] zeros = { "activityFrequency", "roamingWitches", "ritualActivity", "visibleWitches", "rumorFrequency" };
 
         static bool logged;
+
+        /// <summary>The names of the covens of the region the player is in.</summary>
+        public static System.Collections.Generic.List<string> Covens(string region)
+        {
+            var names = new System.Collections.Generic.List<string>();
+            try
+            {
+                GameManager game = GameManager.Instance;
+                Type catalog = Find("WaysideWitchesMod.WitchCovenCatalog");
+                MethodInfo list = catalog != null ? catalog.GetMethod("CovensForRegion", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static) : null;
+                if (list == null || game == null || game.PlayerGPS == null || game.PlayerGPS.CurrentRegionName != region)
+                    return names;
+                System.Collections.IEnumerable covens = list.Invoke(null, new object[] { game.PlayerGPS.CurrentRegionIndex }) as System.Collections.IEnumerable;
+                if (covens == null)
+                    return names;
+                foreach (object c in covens)
+                {
+                    FieldInfo name = c.GetType().GetField("name");
+                    string n = name != null ? Convert.ToString(name.GetValue(c)) : "";
+                    if (n.Length > 0 && !names.Contains(n))
+                        names.Add(n);
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return names;
+        }
 
         /// <summary>Called after every mod has started.</summary>
         public static void TakeOver()
@@ -33,7 +62,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Witches: coven records only. No witch is sent out. " + Status());
+            Debug.Log("Living Witches: the covens are in the book; the town's own people go to the gatherings. No witch is sent out. " + Status());
         }
 
         /// <summary>Whether an episode can start, and how many covens the region knows.</summary>

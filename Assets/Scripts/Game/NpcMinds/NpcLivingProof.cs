@@ -22,6 +22,8 @@ namespace NpcMinds
             Flush(t, ref from, log);
             Alms(t, folk, log);
             Flush(t, ref from, log);
+            Occult(t, ts, folk, day, log);
+            Flush(t, ref from, log);
             log.Add("CARRIERS after the days: " + NpcCarry.Test(t.Region, t.Town));
             Errand(t, folk, log);
             Ends(t, folk, day, log);
@@ -187,6 +189,32 @@ namespace NpcMinds
             int had = giver.Gold;
             int given = NpcFactionDay.Give(giver, folk, d);
             log.Add("ALMS: ok=" + (given > 0 && giver.Gold == had - given && poor.Gold == given) + " " + giver.Name + " gold " + had + " -> " + giver.Gold + ", " + poor.Name + " gold 0 -> " + poor.Gold + " | poor: " + Last(poor));
+        }
+
+        static void Occult(TownState t, TownSim ts, List<NpcProfile> folk, int day, List<string> log)
+        {
+            log.Add("BLOOD: " + NpcBloodline.Test(t.Region, t.Town));
+            LivingVampireSociety.FamilyNow f = LivingVampireSociety.Family(t.Region);
+            NpcProfile v = ts.VampireKey.Length > 0 ? NpcProfileStore.FindByKey(ts.VampireKey) : NpcBloodline.Candidate(folk);
+            if (f != null && v != null)
+            {
+                if (ts.VampireKey.Length == 0)
+                    NpcBloodline.Turn(ts, v, f, day);
+                // Reason: three feedings, each seen by the watch, are what it takes for the watch to name them.
+                for (int i = 1; i <= 3 && v.Status == "home"; i++)
+                    NpcBloodline.Feed(t, ts, folk, v, f, day + i * 5, true);
+                log.Add("BLOOD after three nights seen: ok=" + (v.Status == "exiled" && ts.VampireKey.Length == 0) + " " + v.Name + " is " + v.Status + " | " + Last(v));
+            }
+            string coven = "";
+            for (int i = 0; i < 12 && coven.Length == 0; i++)
+                coven = NpcCoven.Gathers(t.Region, t.Town, day + i);
+            log.Add("COVEN: " + NpcCoven.Test(t.Region, t.Town));
+            if (coven.Length > 0)
+            {
+                List<NpcProfile> go = NpcCoven.Goers(folk, day);
+                NpcCoven.Night(t, folk, coven, day, new System.Random(3));
+                log.Add("COVEN night: went " + go.Count + (go.Count > 0 ? " | " + go[0].Name + ": " + Last(go[0]) : ""));
+            }
         }
 
         static void Errand(TownState t, List<NpcProfile> folk, List<string> log)

@@ -48,7 +48,9 @@ namespace DaggerfallWorkshop.Game.Utility
             string where = "nowhere";
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
-            Debug.Log("Living Witches in town: where=" + where + " " + LivingWitches.Status());
+            Debug.Log("Living Witches in town: where=" + where + " " + LivingWitches.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living Witches people: " + NpcMinds.NpcCoven.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }

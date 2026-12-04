@@ -49,7 +49,9 @@ namespace DaggerfallWorkshop.Game.Utility
             string where = "nowhere";
             if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
                 where = game.PlayerGPS.CurrentLocation.Name;
-            Debug.Log("Living Vampire Society in town: where=" + where + " " + LivingVampireSociety.Status());
+            Debug.Log("Living Vampire Society in town: where=" + where + " " + LivingVampireSociety.Status());
+            if (game != null && game.PlayerGPS != null && game.PlayerGPS.HasCurrentLocation)
+                Debug.Log("Living Vampire Society people: " + NpcMinds.NpcBloodline.Test(game.PlayerGPS.CurrentRegionName, where));
             Application.Quit();
         }
     }

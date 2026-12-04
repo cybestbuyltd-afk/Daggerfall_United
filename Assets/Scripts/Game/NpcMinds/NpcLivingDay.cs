@@ -11,6 +11,7 @@ namespace NpcMinds
         {
             NpcWarTime.Describe(sb, p);
             NpcCompany.Describe(sb, p);
+            NpcBloodline.Describe(sb, p);
         }
 
         public static void Run(TownState t, TownSim ts, List<NpcProfile> folk, int day)
@@ -33,6 +34,10 @@ namespace NpcMinds
             NpcCompany.Day(t, ts, folk, day);
             // Night Crimes: the town's own tempted people break in by night, the night watch may catch them.
             NpcNightCrime.Day(t, ts, folk, day);
+            // Vampires: one of the town's own may be of the region's vampire house, and feeds by night.
+            NpcBloodline.Day(t, ts, folk, day);
+            // Witches: the region's covens gather; those of the town who are drawn go out to them.
+            NpcCoven.Day(t, ts, folk, day);
         }
     }
 }

@@ -1,5 +1,5 @@
-// Living World - vampire family records. The book of bloodlines can be written for the region the player
-// is in. It does not place a vampire in the town.
+// Living World - vampire families. The book of bloodlines is written for the region the player is in and read
+// here (Family). The pack places no vampire; one of the town's own people may be of the blood (NpcMinds.NpcBloodline).
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -9,6 +9,56 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
     public static class LivingVampireSociety
     {
         static bool logged;
+
+        /// <summary>A vampire house of the region, as the book has it.</summary>
+        public class FamilyNow
+        {
+            public string Id = "", Name = "", Bloodline = "", Temperament = "", Seat = "";
+            public int Secrecy, Influence;
+        }
+
+        /// <summary>The leading vampire house of the region the player is in, or null. Writes the region's page first.</summary>
+        public static FamilyNow Family(string region)
+        {
+            try
+            {
+                Type type = Find("WaysideVampireSocietyMod.WaysideVampireSociety");
+                object mod = Instance(type);
+                GameManager game = GameManager.Instance;
+                if (mod == null || game == null || game.PlayerGPS == null || game.PlayerGPS.CurrentRegionName != region)
+                    return null;
+                MethodInfo ensure = type.GetMethod("EnsureCurrentRegion", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                if (ensure != null)
+                    ensure.Invoke(mod, null);
+                object state = Field(type, "state", mod);
+                System.Collections.IList families = state != null ? Member(state, "Families") as System.Collections.IList : null;
+                if (families == null)
+                    return null;
+                FamilyNow best = null;
+                foreach (object f in families)
+                {
+                    object index = Member(f, "RegionIndex");
+                    if (!(index is int) || (int)index != game.PlayerGPS.CurrentRegionIndex)
+                        continue;
+                    object influence = Member(f, "Influence"), secrecy = Member(f, "Secrecy");
+                    var now = new FamilyNow();
+                    now.Id = Convert.ToString(Member(f, "Id"));
+                    now.Name = Convert.ToString(Member(f, "Name"));
+                    now.Bloodline = Convert.ToString(Member(f, "BloodlineName"));
+                    now.Temperament = Convert.ToString(Member(f, "Temperament"));
+                    now.Seat = Convert.ToString(Member(f, "PrimarySeatName"));
+                    now.Influence = influence is int ? (int)influence : 0;
+                    now.Secrecy = secrecy is int ? (int)secrecy : 0;
+                    if (best == null || now.Influence > best.Influence)
+                        best = now;
+                }
+                return best;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
 
         /// <summary>Called after every mod has started.</summary>
         public static void TakeOver()
@@ -25,7 +75,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (logged)
                 return;
             logged = true;
-            Debug.Log("Living Vampire Society: family records only. No vampire is placed. " + Status());
+            Debug.Log("Living Vampire Society: the houses are in the book; one of the town's own may be of the blood. No vampire is placed. " + Status());
         }
 
         /// <summary>How many bloodlines are written down, and that placement stays off.</summary>
