@@ -59,8 +59,13 @@ namespace NpcMinds
         /// </summary>
         public static void CheckWords(NpcReply r, string playerLine, int disposition = -100)
         {
+            NpcTalkSense.StraightenWork(r);
+            NpcTalkSense.NoticeRudeness(r, playerLine);
             if (string.IsNullOrEmpty(playerLine))
+            {
+                NpcTalkSense.ShowRudeness(r, playerLine);
                 return;
+            }
             // Reason: "I won't kill you" / "I'm not here to hurt anyone" is a reassurance, not a threat.
             string said = playerLine;
             playerLine = Negated.Replace(playerLine, " ");
@@ -117,6 +122,7 @@ namespace NpcMinds
                 if (NpcReactions.IsHostile(r.Action))
                     r.Action = "none";
             }
+            NpcTalkSense.ShowRudeness(r, said);
         }
 
         /// <summary>True when the player's own words threaten the listener's life ("I'll gut you"), reassurances excluded.</summary>
@@ -132,6 +138,8 @@ namespace NpcMinds
                 return Mathf.Clamp(r.DispositionChange, -35, -25);
             if (r.Hostility == VileInsult)
                 return Mathf.Clamp(r.DispositionChange, -15, -8);
+            if (r.Hostility == 1)
+                return Mathf.Clamp(r.DispositionChange, -10, -4);
             return NpcSelfCorrect.Dispute(Mathf.Clamp(r.DispositionChange, -10, 10)); // Reason: who said what is no insult.
         }
 

@@ -65,7 +65,10 @@ namespace NpcMinds
             rows.Clear();
             rows.Add(new TalkRow("< Back", Back, ""));
             if (p != null && NpcLifeStage.IsChild(p))
+            {
                 rows.Add(new TalkRow(TalkChatPanel.Actions[TalkChatPanel.SkillsAction], TalkChatPanel.SkillsAction, ""));
+                rows.Add(new TalkRow(TalkChatPanel.Actions[TalkChatPanel.MindAction], TalkChatPanel.MindAction, ""));
+            }
             else
             {
                 TalkManager tm = TalkManager.Instance;
@@ -74,9 +77,13 @@ namespace NpcMinds
                 rows.Add(Group("Where is - People...", "Where is - People", tm.ListTopicPerson));
                 rows.Add(Group("Where is - Things...", "Where is - Things", tm.ListTopicThings));
                 rows.Add(new TalkRow("Where is - Work", Work, ""));
+                // Reason: the list of regional places stands with the other "where is" topics. It has no key of its own.
+                if (NpcTalkKeys.HasPlaces)
+                    rows.Add(new TalkRow(TalkChatPanel.Actions[TalkChatPanel.PlacesAction], TalkChatPanel.PlacesAction, ""));
                 rows.Add(new TalkRow("Tone: " + NpcTalkClassic.Tone + "   (pick to change)", Tone, ""));
                 for (int i = 0; i < TalkChatPanel.Actions.Length; i++)
-                    rows.Add(new TalkRow(TalkChatPanel.Actions[i], i == TalkChatPanel.ItemsAction ? Pack : i, ""));
+                    if (i != TalkChatPanel.PlacesAction)
+                        rows.Add(new TalkRow(TalkChatPanel.Actions[i], i == TalkChatPanel.ItemsAction ? Pack : i, ""));
             }
             rows.Add(new TalkRow("Classic talk window", OldWindow, ""));
         }

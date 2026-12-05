@@ -2,6 +2,7 @@
 // something first-hand: treasure a traveller spoke of, creatures they saw go into a real dungeon, a beast near town.
 // It becomes real only when they tell it to the player - nothing happens before the player has heard of it.
 using System.Text;
+using System.Text.RegularExpressions;
 using DaggerfallWorkshop;
 
 namespace NpcMinds
@@ -22,6 +23,162 @@ namespace NpcMinds
             sb.Append("YOUR OWN NEWS (first-hand, and true): ").Append(p.OwnNews).Append('\n');
             sb.Append("When asked for news or rumors, tell your own news first, in your own words. You may add at most one thing ")
               .Append("you heard from someone else, and then say who told you. Never only repeat what the rest of the town says.\n");
+            // Reason: she told of treasure, then said she did not know where it was (user, Dec 4). The place is already known.
+            sb.Append("You know where this is. If they ask where, name this place, what kind of place it is, and which way from town. ")
+              .Append("Never say you do not know where it is.\n");
+        }
+
+        const string Mem = "I told where: ";
+
+        static readonly Regex WhereWord = new Regex(@"\bwhere\b", RegexOptions.IgnoreCase);
+        static readonly Regex VagueWhere = new Regex(
+            @"\bwhere\b(.{0,30}\b(it|that|this|they|them|there)\b|.{0,30}\b(say|said|tell|told|mention\w*))|^\s*where\s*\??\s*$",
+            RegexOptions.IgnoreCase);
+        static readonly Regex Deny = new Regex(
+            @"\b(do not know|don't know|dont know|not sure|no idea|cannot say|can't say|never heard|have not heard|haven't heard)\b",
+            RegexOptions.IgnoreCase);
+        static readonly Regex FoeWord = new Regex(@"\b(bandits?|creatures?|orcs?|skeletons?|rats?|spiders?|giants?)\b", RegexOptions.IgnoreCase);
+
+        /// <summary>
+        /// The place this person already knows. A "where is it?" after treasure talk, or a reply that
+        /// names the treasure and then denies the place, is replaced with that place. The line is remembered.
+        /// </summary>
+        public static string Pin(NpcProfile p, string say)
+        {
+            if (p == null || string.IsNullOrEmpty(say))
+                return say;
+            string asked = Last(p, "Player: ");
+            string previous = Last(p, (p.Name ?? "") + ": ");
+            string known = Known(p, asked);
+            if (known.Length == 0)
+                return say;
+            bool follow = WhereWord.IsMatch(asked) && (About(p, asked) || About(p, previous) || VagueWhere.IsMatch(asked));
+            if ((follow || (Deny.IsMatch(say) && (About(p, say) || About(p, asked)))) && !HasPlace(known, say))
+            {
+                Remember(p, known);
+                return known;
+            }
+            // Reason: "there is treasure out there" with no place is the line they then cannot locate.
+            if (About(p, say) && !HasPlace(known, say) && !Deny.IsMatch(say))
+            {
+                Remember(p, known);
+                return say.Trim().TrimEnd('.', ' ') + ". " + known;
+            }
+            return say;
+        }
+
+        /// <summary>The picture test: a denial after treasure talk comes back as the same place, and an inn question does not.</summary>
+        public static string Check()
+        {
+            NpcProfile p = new NpcProfile();
+            p.Name = "Tester";
+            p.Town = "Gothway Garden";
+            p.OwnNewsKind = "treasure";
+            p.OwnNewsPlace = "Privateer's Hold";
+            p.OwnNews = "treasure in Privateer's Hold";
+            p.Chat = new System.Collections.Generic.List<string>();
+            p.Memories = new System.Collections.Generic.List<string>();
+            p.Chat.Add("Tester: There is treasure to be had out there.");
+            p.Chat.Add("Player: where is it?");
+            string denied = Pin(p, "I don't know where it is.");
+            string remembered = "";
+            foreach (string m in p.Memories)
+                if (m.StartsWith(Mem))
+                    remembered = m;
+            p.OwnNewsPlace = "";
+            p.OwnNewsKind = "";
+            p.Chat.Add("Player: where did you say it was?");
+            string again = Pin(p, "I cannot say anything for certain about that.");
+            p.Chat.Clear();
+            p.Chat.Add("Player: where is the inn?");
+            string inn = Pin(p, "The inn is down the street.");
+            bool ok = denied.Contains("Privateer's Hold") && again.Contains("Privateer's Hold") && inn == "The inn is down the street." && remembered.Contains("Privateer's Hold");
+            return "ok=" + ok + " denied=" + denied + " again=" + again + " inn=" + inn;
+        }
+
+        static string Known(NpcProfile p, string asked)
+        {
+            bool wantTreasure = NpcTruth.Rumour.IsMatch(asked ?? "");
+            if (p.Memories != null)
+                for (int i = p.Memories.Count - 1; i >= 0; i--)
+                    if (p.Memories[i].StartsWith(Mem))
+                    {
+                        string line = p.Memories[i].Substring(Mem.Length);
+                        if (!wantTreasure || NpcTruth.Rumour.IsMatch(line))
+                            return line;
+                    }
+            return Speak(p);
+        }
+
+        static string Speak(NpcProfile p)
+        {
+            if (string.IsNullOrEmpty(p.OwnNewsPlace))
+                return "";
+            if (p.OwnNewsKind == "sight")
+                return "I saw " + p.OwnNewsPlace + " out in the wilds beyond " + (string.IsNullOrEmpty(p.Town) ? "town" : p.Town) + ", and they are still about.";
+            NpcWorldPlaces.Place d = NpcWorldPlaces.ByName(p.OwnNewsPlace);
+            string where = p.OwnNewsPlace;
+            if (d != null)
+                where = d.Name + ", a " + d.Kind + ", " + NpcWorldPlaces.Far(d.Distance) + " " + d.Way;
+            if (p.OwnNewsKind == "foes")
+                return "I saw them going into " + where + ".";
+            return "The treasure I know of lies in " + where + ".";
+        }
+
+        static bool About(NpcProfile p, string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return false;
+            if (NpcTruth.Rumour.IsMatch(text))
+                return true;
+            if (!string.IsNullOrEmpty(p.OwnNewsPlace) && text.ToLowerInvariant().Contains(p.OwnNewsPlace.ToLowerInvariant()))
+                return true;
+            return p.OwnNewsKind == "foes" && FoeWord.IsMatch(text);
+        }
+
+        static bool HasPlace(string known, string say)
+        {
+            string place = PlaceOf(known);
+            return place.Length > 2 && say.ToLowerInvariant().Contains(place.ToLowerInvariant());
+        }
+
+        static string PlaceOf(string known)
+        {
+            int a = known.IndexOf("lies in ");
+            if (a >= 0)
+                a += 8;
+            else
+            {
+                a = known.IndexOf("going into ");
+                if (a >= 0)
+                    a += 11;
+            }
+            if (a < 0)
+                return "";
+            int b = known.IndexOf(',', a);
+            if (b < 0)
+                b = known.IndexOf('.', a);
+            return b < 0 ? "" : known.Substring(a, b - a).Trim();
+        }
+
+        static void Remember(NpcProfile p, string known)
+        {
+            string line = Mem + known;
+            if (p.Memories != null)
+                foreach (string m in p.Memories)
+                    if (m.StartsWith(Mem) && m.Contains(PlaceOf(known)))
+                        return;
+            NpcProfileStore.AddMemory(p, line);
+        }
+
+        static string Last(NpcProfile p, string prefix)
+        {
+            if (p.Chat == null || string.IsNullOrEmpty(prefix))
+                return "";
+            for (int i = p.Chat.Count - 1; i >= 0; i--)
+                if (p.Chat[i].StartsWith(prefix))
+                    return p.Chat[i].Substring(prefix.Length);
+            return "";
         }
 
         /// <summary>After a reply: if the NPC told their news, it becomes real now. Returns a line for the player, or empty.</summary>

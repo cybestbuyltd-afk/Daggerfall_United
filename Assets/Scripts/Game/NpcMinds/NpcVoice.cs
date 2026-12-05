@@ -35,15 +35,64 @@ namespace NpcMinds
             if (session == null || session.Profile == null || reply == null)
                 return;
             string say = reply.Say ?? "";
-            string early = reply.AlreadySaid;
-            if (!string.IsNullOrEmpty(early) && say.StartsWith(early))
+            string early = reply.AlreadySaid ?? "";
+            if (early.Length == 0)
             {
-                string rest = say.Substring(early.Length).Trim();
-                if (rest.Length > 0)
-                    Say(rest, session.Profile.Key, session.Profile.Gender, SourceOf(session.Target), false, false);
+                Say(session, say);
                 return;
             }
-            Say(session, say);
+            // Reason: the finished line is cleaned after the opening was already spoken. A small change used to
+            // fail the prefix check, cut the voice off, and read the whole line again from the first word.
+            string rest = Unsaid(say, early);
+            if (rest.Length > 0)
+                Say(rest, session.Profile.Key, session.Profile.Gender, SourceOf(session.Target), false, false);
+        }
+
+        /// <summary>Sentences of the finished line that were not already spoken. Empty when they were.</summary>
+        static string Unsaid(string say, string early)
+        {
+            string heard = Flat(early);
+            if (heard.Length == 0)
+                return say ?? "";
+            string[] parts = System.Text.RegularExpressions.Regex.Split(say ?? "", @"(?<=[.!?])\s+");
+            var fresh = new List<string>();
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string piece = parts[i].Trim();
+                if (piece.Length == 0)
+                    continue;
+                string flat = Flat(piece);
+                if (flat.Length > 0 && heard.IndexOf(flat) >= 0)
+                    continue;
+                fresh.Add(piece);
+            }
+            if (fresh.Count == 0)
+                return "";
+            return string.Join(" ", fresh.ToArray());
+        }
+
+        static string Flat(string s)
+        {
+            if (string.IsNullOrEmpty(s))
+                return "";
+            var sb = new System.Text.StringBuilder();
+            bool gap = false;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (char.IsWhiteSpace(c) || c == '"' || c == '\'' || c == '`')
+                {
+                    gap = sb.Length > 0;
+                    continue;
+                }
+                if (gap)
+                {
+                    sb.Append(' ');
+                    gap = false;
+                }
+                sb.Append(char.ToLowerInvariant(c));
+            }
+            return sb.ToString();
         }
 
         /// <summary>

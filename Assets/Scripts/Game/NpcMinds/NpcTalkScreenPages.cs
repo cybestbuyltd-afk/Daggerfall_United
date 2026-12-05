@@ -203,6 +203,12 @@ namespace NpcMinds
             NpcTownJournal.Open();
         }
 
+        void Mind()
+        {
+            NpcSession s = NpcSession.Current;
+            NpcMindWindow.Open(s != null ? s.Profile : null);
+        }
+
         void Leave()
         {
             // Reason: Goodbye used to pop only the top window. The covered stone window could stay, with nothing drawn,

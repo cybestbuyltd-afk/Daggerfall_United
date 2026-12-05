@@ -273,7 +273,7 @@ namespace NpcMinds
                 case KindSelf: return "(The player asks you to tell them about yourself and your life. Answer with who you are, what you do, and one concrete detail of your day or past. " +
                                       "Only if you JUST gave a full self-introduction in your previous line, add a new detail instead of repeating that same speech - never brush them off with \"I already told you\".)";
                 case KindVanilla: return playerLine;
-                case KindWork: return "(The player asks whether you have any work for them. If you offer a job, use action \"quest\".)";
+                case KindWork: return "(The player asks whether you have any work for them. If you offer a job, use action \"quest\" and do not say you have nothing for them. If you have no work, say so and do not describe a task.)";
                 case KindRumor: return "(The player asks if you have heard any rumors. Begin with YOUR OWN NEWS, not with what others told you." + (NpcMindsConfig.Settings.StrictTruth ? " Tell only what is in WHAT REALLY HAPPENED or your memories; if there is nothing, say plainly you have heard nothing new - no treasure tales." : "") + ")";
                 case KindGreet: return string.IsNullOrEmpty(playerLine) ? "(The player approaches and greets you.)" : playerLine;
                 case KindReputation: return "(The player asks what people around here say about them. Answer honestly from the gossip you know.)";

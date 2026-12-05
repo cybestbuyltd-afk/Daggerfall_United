@@ -380,6 +380,9 @@ namespace DaggerfallWorkshop.Game.UserInterface
             }                
         }
 
+        /// <summary>The face the talk window is showing, so another page can draw the same person.</summary>
+        public Texture2D CurrentPortrait { get { return texturePortrait; } }
+
         /// <summary>Show a portrait painted for this exact person (the same head their body wears).</summary>
         public virtual void UsePortrait(Texture2D portrait)
         {

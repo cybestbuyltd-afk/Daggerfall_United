@@ -130,6 +130,8 @@ namespace NpcMinds
             else
                 NpcClaims.Apply(p, r, notes);
             r.Say = Clean(p, r, r.Say, notes, true);
+            // Reason: a treasure they know, then "I don't know where", is put back to that same place.
+            r.Say = NpcOwnNews.Pin(p, r.Say);
             string news = NpcOwnNews.Told(p, r.Say);
             if (news.Length > 0 && !notes.Contains(news))
                 notes.Add(news);

@@ -460,6 +460,8 @@ namespace DaggerfallWorkshop.Utility.AssetInjection
             }
         }
         // Keeps every placed tree as its full model. Call after layout too, so a nature mod cannot put the flat distance back.
+        static HashSet<int> treeModelsReady;
+
         public static void UseTreeModels(Terrain terrain)
         {
             if (terrain == null || terrain.terrainData == null)
@@ -469,11 +471,16 @@ namespace DaggerfallWorkshop.Utility.AssetInjection
             terrain.treeBillboardDistance = 50000f;
             terrain.treeMaximumFullLODCount = 1000000;
             terrain.treeCrossFadeLength = 0f;
+            if (treeModelsReady == null)
+                treeModelsReady = new HashSet<int>();
             TreePrototype[] prototypes = terrain.terrainData.treePrototypes;
             for (int i = 0; i < prototypes.Length; i++)
             {
                 GameObject prefab = prototypes[i].prefab;
                 if (prefab == null)
+                    continue;
+                // Reason: every ground tile shares these tree models, and each load was rewriting all of them once per tile.
+                if (!treeModelsReady.Add(prefab.GetInstanceID()))
                     continue;
                 LODGroup[] groups = prefab.GetComponentsInChildren<LODGroup>(true);
                 for (int g = 0; g < groups.Length; g++)

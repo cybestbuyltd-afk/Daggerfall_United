@@ -513,6 +513,14 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
         }
 
         /// <summary>
+        /// True when this mod's code was compiled into the given assembly ("-perfshot" names the mod of a script).
+        /// </summary>
+        public bool Owns(Assembly assembly)
+        {
+            return assembly != null && assemblies.Contains(assembly);
+        }
+
+        /// <summary>
         /// Return Type from Assemblies using name of type
         /// </summary>
         /// <param name="type">name of Type</param>

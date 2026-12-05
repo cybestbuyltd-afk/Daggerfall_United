@@ -31,10 +31,12 @@ namespace NpcMinds
         {
             "About yourself", "Any work for me?", "Heard any rumors?", "What do people say?", "What's the news?",
             "Show me your goods", "Share a meal", "Tend my wounds", "Travel with me", "Give or sell an item...", "Bio & memories", "Skills", "AI settings",
-            "How to talk (help)",
+            "How to talk (help)", "Their mind", "Where is - Places nearby...",
         };
+        public const int PlacesAction = 15;
         public const int ItemsAction = 9;
         public const int SkillsAction = 11;
+        public const int MindAction = 14;
 
         // Reason: the left list doubles as the pack: pick an item, then what to do with it; the line sent names the
         // item exactly, so the game's handover and trade checks find it.
@@ -55,6 +57,12 @@ namespace NpcMinds
         static readonly List<BaseScreenComponent> vanillaParts = new List<BaseScreenComponent>();
 
         public static bool Active { get; private set; }
+
+        /// <summary>True while the player is typing a line, so letter keys are not stolen by other windows.</summary>
+        public static bool Typing
+        {
+            get { return Active && !Locked && chatBox != null && chatBox.HasFocus() && !chatBox.ReadOnly; }
+        }
 
         /// <summary>Set when the NPC ended the talk: typing stops, vanilla topics and GOODBYE still work.</summary>
         public static bool Locked { get; set; }

@@ -1,8 +1,8 @@
 // NPC Minds - the new talk screen, in the style of an old role-playing game. The person stays in view in the
 // world. Framed cards sit in the top corners (who they are to you; where and when). A framed box low on the
 // screen holds what they said, a rule, and the replies - the chosen one on a wine-red bar with an arrow. Their
-// name plate sits on the box's top edge. A bar at the bottom holds Trade, Journal, Topics, the typing line and
-// Goodbye. Topics turns the box into the list of every option of the classic window.
+// name plate sits on the box's top edge. A bar at the bottom holds Trade, Journal, Topics, Mind, the typing line
+// and Goodbye. Mind opens that person's traits, feelings and skills as bars. Topics turns the box into the list.
 // It wears the New Classic look of the game's own windows (slate and brass frames, serif lettering).
 // The frames and small pictures are in NpcTalkArt, the rows in NpcTalkRows. What a picked row does is in
 // NpcTalkScreenPages, the words shown in NpcTalkScreenShow.
@@ -108,14 +108,15 @@ namespace NpcMinds
             up = BarButton(new Rect(270, 42, 14, 10), "ArrowUp", "", () => Scroll(-4));
             down = BarButton(new Rect(286, 42, 14, 10), "ArrowDown", "", () => Scroll(4));
 
-            BarButton(new Rect(4, 188, 44, 11.5f), "VitalGold", "Trade", Trade);
-            BarButton(new Rect(50, 188, 50, 11.5f), "DoorLog", "Journal", Journal);
-            BarButton(new Rect(102, 188, 47, 11.5f), "DoorHistory", "Topics", () => { if (tall) FillMain(); else Fill(NpcTalkRows.Topics, ""); });
-            BarButton(new Rect(264, 188, 52, 11.5f), "DoorExit", "Goodbye", Leave);
-            TalkFrame line = new TalkFrame(NativePanel, new Rect(152, 188, 109, 11.5f), false);
+            BarButton(new Rect(4, 188, 40, 11.5f), "VitalGold", "Trade", Trade);
+            BarButton(new Rect(46, 188, 44, 11.5f), "DoorLog", "Journal", Journal);
+            BarButton(new Rect(92, 188, 40, 11.5f), "DoorHistory", "Topics", () => { if (tall) FillMain(); else Fill(NpcTalkRows.Topics, ""); });
+            BarButton(new Rect(134, 188, 34, 11.5f), null, "Mind", Mind);
+            BarButton(new Rect(262, 188, 54, 11.5f), "DoorExit", "Goodbye", Leave);
+            TalkFrame line = new TalkFrame(NativePanel, new Rect(170, 188, 90, 11.5f), false);
             typing = new NpcChatBox();
             typing.Position = new Vector2(3, 2.2f);
-            typing.Size = new Vector2(103, 8);
+            typing.Size = new Vector2(84, 8);
             line.Body.Components.Add(typing);
 
             FillMain();

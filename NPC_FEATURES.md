@@ -18,6 +18,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - Press G while you face a person to talk to them.
 - Clicking a person and picking the SPEAK FREELY tab also starts free talk.
 - Press Enter or click OKAY to say your line.
+- The list of regional places (Where am I, the nearest city, hamlet, village, inn, homestead or landmark) is the topic "Where is - Places nearby..." in the talk; the R key no longer opens it, so R is only a letter you type.
 - Press Escape to end the talk.
 - Press F10 in the game to open the NPC Minds settings window.
 - The F10 window opens by itself once per session when AI is on and no key is set.
@@ -58,6 +59,9 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - One-click actions do common things: Show me your goods, Share a meal, Tend my wounds, Travel with me and Give or sell an item.
 - A "Bio & memories" button opens the page about the person.
 - A Skills button in the talk lists every skill that person has learned, the level, and how they came by it.
+- Mind, on the talk screen and in the classic topic list, opens a character dossier: their portrait, name and trade, an overview, mood, purse and opinion, trait bars in two columns with a mark where each trait started, feelings, body, experience with every learned skill, and notes taken only from what they really remember, written whole; each list scrolls in its own box, and the wheel elsewhere turns to their life and ties, their skills, and then the rest of the record.
+- The dossier's "Life and ties" page writes out the person's age, town, home, workplace, post or guild and whereabouts, what they are doing now and why, spouse, family and ties to others, the cause of each strong feeling and whom they are jealous of, their bond with you, times met, promises and the trouble they want help with, health, food at home, tools, and their life story, all from the saved record.
+- Both loading screens show the bar in the game's retro frame: a brass-edged panel with a LOADING plaque, the changing line in serif letters, and a gauge that fills in blocks.
 - An "AI settings" button opens the settings from the talk window.
 - A "How to talk (help)" page in the talk window explains free talk.
 - The new talk screen keeps the person in clear view and wears the New Classic look of the game's own windows (slate panels in brass frames, serif lettering, the set's buttons and pictures): corner cards for mood, relationship, place and time, one framed box with the name plate on its edge, what they said and the replies, and a bottom bar with Trade, the town journal, Topics, the typing line and Goodbye. The typing line stays open while they are thinking; Enter sends that line when the reply arrives, the same as a spoken line. Each person is given a character from their own traits and trade, saved and shifted by what they live through; a newborn starts between the parents and coming of age writes it again.
@@ -500,6 +504,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - A failed quest is remembered.
 - A person gives up waiting for you after 20 days.
 - Jobs come from the goals of people and from town events, such as clearing a house, a dungeon bounty or getting an item back.
+- An offer of work does not also say there is nothing for you. A refusal names no task.
 - You can hold at most two jobs from townsfolk at a time.
 - Extra job offers go into your notes.
 - The reward comes from the purse of the giver first and then from the town purse.
@@ -563,7 +568,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - The marker shows the distance.
 - The marker is removed when you arrive.
 - A dungeon, graveyard or town a person tells you about is marked on the travel map with a journal note.
-- People tell you leads about real places as a fact, a rumour or a legend.
+- People tell you leads about real places as a fact, a rumour or a legend, and when you ask where that treasure or sighting is they name the same place again.
 - A dungeon lead you follow really has the loot or the creatures that were told of.
 - Towns have no guard tower, so the watch is found on patrol.
 
@@ -947,6 +952,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 
 ### Insults, threats and fair fights
 
+- A rude remark is answered in the same breath: they show they heard it, and their opinion of you drops.
 - A person you insult or threaten acts as fits them: they call the watch, bring a defender, fight back or rally a mob.
 - A mob can drive you out of town for some days.
 - A threat ends the talk.
@@ -1207,7 +1213,7 @@ Keep this file up to date: every new feature adds one bullet here in the same ch
 - Greetings are spoken aloud.
 - Street chatter is spoken by the walker who says it.
 - A chatter line waits until the line before it has finished.
-- A long line is spoken sentence by sentence so the first words come fast.
+- A long line is spoken sentence by sentence so the first words come fast, and that same reply is not read again from the start when the rest of the text arrives.
 - A new line from the person you talk to stops the line that is being spoken.
 - Voices keep playing while the game is paused in a window.
 - A line is dropped when its speaker is gone.

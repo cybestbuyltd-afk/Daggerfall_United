@@ -55,6 +55,10 @@ namespace NpcMinds
             {
                 Feel(p, 0, 20, 0, 8, 0, "the stranger insulted me vilely");
             }
+            else if (r.Hostility == 1)
+            {
+                Feel(p, 0, 12, 0, 0, 0, "the stranger was rude");
+            }
             SyncMoodWord(p);
         }
 

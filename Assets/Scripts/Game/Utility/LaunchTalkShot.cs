@@ -130,6 +130,35 @@ namespace DaggerfallWorkshop.Game.Utility
             }
             yield return new WaitForSecondsRealtime(3f);
             yield return Shot(folder, "talk-1-new", ui);
+            NpcSession mind = NpcSession.Current;
+            if (mind != null && mind.Profile != null)
+            {
+                NpcMindWindow dossier = new NpcMindWindow(ui, mind.Profile);
+                ui.PushWindow(dossier);
+                yield return new WaitForSecondsRealtime(0.8f);
+                yield return Shot(folder, "talk-mind", ui);
+                Debug.Log("Talk shot: mind page open - " + (ui.TopWindow != null ? ui.TopWindow.GetType().Name : "none") + " - " + dossier.Summary());
+                Debug.Log("Talk shot: treasure place - " + NpcOwnNews.Check());
+                for (int leaf = 1; leaf < NpcMindDossier.Pages; leaf++)
+                {
+                    dossier.ShowPage(leaf);
+                    yield return Shot(folder, "talk-mind-" + (leaf + 1), ui);
+                }
+                if (ui.TopWindow is NpcMindWindow)
+                    ui.PopWindow();
+                // Reason: this person has little written yet, so the boxes are filled with test lines to see them scroll.
+                NpcMindWindow full = new NpcMindWindow(ui, mind.Profile, FullFacts());
+                ui.PushWindow(full);
+                yield return Shot(folder, "talk-mind-full", ui);
+                full.ScrollAll(4);
+                yield return Shot(folder, "talk-mind-full-scrolled", ui);
+                full.ShowPage(NpcMindDossier.Pages - 1);
+                full.ScrollAll(6);
+                yield return Shot(folder, "talk-mind-full-record", ui);
+                Debug.Log("Talk shot: full mind page - " + full.Summary());
+                if (ui.TopWindow is NpcMindWindow)
+                    ui.PopWindow();
+            }
             // The player's tone: each of the three buttons in turn, with a picture; Blunt stays for the next line
             for (int tone = 0; tone < 3; tone++)
             {
@@ -225,6 +254,13 @@ Debug.Log("Talk shot: " + NpcOwnWordDeed.TestEnsurePromise());
             yield return new WaitForSecondsRealtime(0.5f);
             Debug.Log("Talk shot: topics - " + NpcTalkScreen.TestOpen(NpcTalkRows.Topics));
             yield return Shot(folder, "talk-2-topics", ui);
+            // The places list of Wayside Directions, picked as a topic (it has no key any more)
+            Debug.Log("Talk shot: " + NpcTalkScreen.TestPick("Where is - Places nearby"));
+            yield return Shot(folder, "talk-2a-places", ui);
+            if (!(ui.TopWindow is NpcTalkScreen))
+                ui.PopWindow();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Debug.Log("Talk shot: " + NpcTalkScreen.TestOpen(NpcTalkRows.Topics));
             // The classic window's lists, inside the screen: a group, a place asked for, and the tone
             Debug.Log("Talk shot: " + NpcTalkScreen.TestPick("Tone"));
             Debug.Log("Talk shot: " + NpcTalkScreen.TestPick("Where is - People"));
@@ -280,6 +316,40 @@ Debug.Log("Talk shot: " + NpcOwnWordDeed.TestEnsurePromise());
 
             Debug.Log("Talk shot: pictures saved to " + folder);
             Application.Quit();
+        }
+
+        /// <summary>A dossier of test lines only, longer than every box. It is shown for the picture and never saved.</summary>
+        static NpcMindFacts FullFacts()
+        {
+            NpcMindFacts f = new NpcMindFacts();
+            f.Name = "Test Person With A Very Long Name";
+            f.Line = "Test  ·  picture only";
+            f.Overview = "Test line one of the overview, test line two of the overview, and a third to fill it.";
+            f.Mood = "Mood: test";
+            f.Purse = "Purse: 0 gold";
+            f.Opinion = "Opinion of you: 0";
+            f.Goal = "a test goal long enough to need the second line of the box";
+            f.Change = "test";
+            for (int i = 0; i < 12; i++)
+            {
+                f.Trait[i] = 8 * i + 6;
+                f.Mark[i] = 0.5f;
+            }
+            for (int i = 1; i <= 12; i++)
+            {
+                f.Feelings.Add(new MindRow("Test feeling " + i, i * 8, "ProgressFill"));
+                f.Body.Add(new MindRow("Test need " + i, i * 8, "HealthFill"));
+            }
+            for (int i = 1; i <= 30; i++)
+            {
+                f.Experience.Add(new MindRow("Test skill with a long name " + i, i * 3, "ProgressFill"));
+                MindRow row = new MindRow("Test skill with a long name " + i, i * 3, "ProgressFill");
+                row.Tail = "test  ·  " + (i * 10) + " xp  ·  used " + i;
+                f.SkillRows.Add(row);
+                f.Notes.Add("Test note " + i + ": a sentence long enough that it must be wrapped over several lines and still be written to its very last word.");
+                f.More.Add("Test record " + i + ": a sentence long enough that it must be wrapped over more than one line of the wide page, and it must still be written to its very last word, which is END" + i + ".");
+            }
+            return f;
         }
 
         static IEnumerator WaitAnswer()

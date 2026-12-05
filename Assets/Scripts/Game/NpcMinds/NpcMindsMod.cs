@@ -44,6 +44,7 @@ namespace NpcMinds
             NpcSiteLabels.Hook();
             NpcEmptyHomeDoor.Hook();
             NpcFighterTalk.Hook();
+            NpcTalkKeys.Hook();
             DaggerfallWorkshop.Game.Serialization.SaveLoadManager.OnStartLoad += saveData =>
             {
                 ResetSession();
@@ -156,6 +157,7 @@ namespace NpcMinds
 
             WorldEvents.Tick();
             TalkWindowBridge.Tick(talkKey);
+            NpcTalkKeys.Hook();
             // Reason: registering once all mods have started, and again when play begins, keeps our journal on the journal key.
             bool inGame = GameManager.Instance.StateManager.CurrentState == StateManager.StateTypes.Game;
             if (journalRegistered == 0 || (journalRegistered == 1 && inGame))
@@ -204,7 +206,7 @@ namespace NpcMinds
             // Reason: one system that throws must not stop the others, nor the talk / journal / settings keys below.
             for (int i = 0; i < ticks.Length; i++)
             {
-                try { ticks[i](); }
+                try { if (NpcTickCost.On) NpcTickCost.Run(ticks, i); else ticks[i](); }
                 catch (System.Exception ex)
                 {
                     if (tickErrors.Add(i))

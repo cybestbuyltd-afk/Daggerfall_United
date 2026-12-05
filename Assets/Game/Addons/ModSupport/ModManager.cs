@@ -150,7 +150,10 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
 
             if (Directory.Exists(ModDirectory))
             {
+                // Reason: PerfLog only reads a stopwatch; "-perfshot" prints which start-up step is the long one.
+                var findWatch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
                 FindModsFromDirectory();
+                DaggerfallWorkshop.Game.Utility.PerfLog.Add("start find mods on disk", findWatch);
                 LoadModSettings();
                 SortMods();
             }
@@ -160,7 +163,10 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             }
 
             // Reason: after LoadModSettings, so a saved mod list can never disable or reorder the built-in packs
+            var packWatch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
             LoadBuiltInPacks();
+            DaggerfallWorkshop.Game.Utility.PerfLog.Add("start load built-in packs", packWatch);
+            DaggerfallWorkshop.Game.Utility.PerfLog.Stamp("mods found");
             SortMods();
             // Reason: after the sort, so the core mods (code compiled into the game) start after every installed mod
             CoreMods.Register(mods, title => GetModIndex(title) >= 0);
@@ -1041,8 +1047,11 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                     continue;
                 }
                 Debug.Log("ModManager - started loading mod: " + mod.Title);
+                var compileWatch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
                 mod.CompileSourceToAssemblies();
+                DaggerfallWorkshop.Game.Utility.PerfLog.Add("compile " + mod.Title, compileWatch);
             }
+            DaggerfallWorkshop.Game.Utility.PerfLog.Stamp("mods compiled");
             Debug.Log("ModManager - init finished.  Mod Count: " + LoadedModCount);
         }
 
@@ -1074,6 +1083,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                             continue;
                         InitParams initParams = new InitParams(options.mod, ModManager.Instance.GetModIndex(options.mod.Title), LoadedModCount);
 
+                        var loaderWatch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
                         try
                         {
                             mi.Invoke(null, new object[] { initParams });
@@ -1082,8 +1092,14 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                         {
                             Debug.LogError($"Exception has been thrown by entry point \"{mi.Name}\" of mod \"{mods[i].Title}\":\n{e.InnerException}");
                         }
+                        finally
+                        {
+                            DaggerfallWorkshop.Game.Utility.PerfLog.Add("loader " + state + " " + mods[i].Title, loaderWatch);
+                        }
                     }
                 }
+                DaggerfallWorkshop.Game.Utility.PerfLog.Stamp("mod loaders " + state + " done");
+                var takeWatch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
                 // Reason: Asset Forge stays the mesh pack. Our code takes its spawn command so a building is not dropped into a town.
                 LivingForge.TakeOver();
                 LivingFoundryWorlds.TakeOver();
@@ -1115,6 +1131,7 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
                 LivingCartography.TakeOver();
                 LivingDirections.TakeOver();
                 LivingDungeons.TakeOver();
+                DaggerfallWorkshop.Game.Utility.PerfLog.Add("start living world take-overs " + state, takeWatch);
 #if DEBUG
                 timer.Stop();
                 Debug.Log("InvokeModLoaders() finished...time: " + timer.ElapsedMilliseconds);

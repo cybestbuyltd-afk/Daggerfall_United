@@ -70,6 +70,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             // was typing elsewhere ("L", Enter) opened the Load window and loaded another save than the one asked for.
             bool loadWaiting = !continueTried && (DaggerfallWorkshop.Game.Utility.SceneControl.HasLaunchArg("-continue") ||
                                DaggerfallWorkshop.Game.Utility.SceneControl.LaunchArgValue("-loadsave") != null);
+            // Reason: while the bar is moving, a second click must not open another load.
+            if (LoadProgress.Active)
+            {
+                InputManager.Instance.CursorVisible = true;
+                return;
+            }
             if (!loadWaiting)
                 base.Update();
             InputManager.Instance.CursorVisible = true;
@@ -113,7 +119,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
             Debug.Log("Start window: " + (byFolder ? "-loadsave loads SAVE" + key + "." : "-continue loads the most recent saved game."));
             saves.Load(key);
-            DaggerfallUI.Instance.PopToHUD();
+            // Reason: this window stays, so the loading bar is on the start screen until the world is ready.
         }
 
         float timer = 0;
@@ -121,6 +127,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         public override void Draw()
         {
             base.Draw();
+            // Reason: Play on the United menu covered the screen. This menu is up, so that bar can finish.
+            LoadProgress.ReleaseOpening();
 
             // 100ms is enough time to ensure window drawn and event raised before user can click
             if (!oneTime && (timer += Time.realtimeSinceStartup) > 100)

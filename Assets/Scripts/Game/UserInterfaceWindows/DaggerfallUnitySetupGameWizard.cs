@@ -62,6 +62,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Button exitButton;
         // Reason: turning "always show this window" off is told to the player once, on the way into the game
         bool showOptionsAtStartWas;
+        bool gameOpening;
 
         Color unselectedTextColor = new Color(0.6f, 0.6f, 0.6f, 1f);
         Color selectedTextColor = new Color(0.0f, 0.8f, 0.0f, 1.0f);
@@ -496,7 +497,11 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 //    ShowSummaryPanel();
                 //    break;
                 case SetupStages.LaunchGame:
-                    SceneManager.LoadScene(DaggerfallWorkshop.Game.Utility.SceneControl.GameSceneIndex);
+                    // Reason: Play on the United menu used to change scene with no picture and no bar.
+                    if (gameOpening)
+                        break;
+                    gameOpening = true;
+                    LoadProgress.OpenGameScene(DaggerfallUI.Instance, DaggerfallWorkshop.Game.Utility.SceneControl.GameSceneIndex);
                     break;
             }
         }

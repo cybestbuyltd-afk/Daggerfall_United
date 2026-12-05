@@ -423,6 +423,7 @@ namespace DaggerfallWorkshop.Game.Serialization
 
             // Load game
             loadInProgress = true;
+            LoadProgress.Begin("Reading the save");
             GameManager.Instance.PauseGame(false);
             StartCoroutine(LoadGame(path));
 
@@ -1349,6 +1350,9 @@ namespace DaggerfallWorkshop.Game.Serialization
             PlayerEntity playerEntity = GameManager.Instance.PlayerEntity;
             playerEntity.Reset();
 
+            // Reason: one frame so the start screen paints the bar before the save is read.
+            yield return null;
+
             // Read save data from files
             string saveDataJson = saveDataJsonCache ?? ReadSaveFile(Path.Combine(path, saveDataFilename));
             string factionDataJson = ReadSaveFile(Path.Combine(path, factionDataFilename));
@@ -1379,15 +1383,27 @@ namespace DaggerfallWorkshop.Game.Serialization
                 file.Close();
             }
 
+            LoadProgress.Set(0.16f, "Reading the save");
+            yield return null;
+
             // Deserialize JSON strings
             SaveData_v1 saveData = saveDataCache ?? Deserialize(typeof(SaveData_v1), saveDataJson) as SaveData_v1;
 
             // Must have a serializable player
             if (!stateManager.SerializablePlayer)
+            {
+                LoadProgress.Hide();
                 yield break;
+            }
+
+            LoadProgress.Set(0.30f, "Restoring your character");
+            yield return null;
 
             // Call start load event
             RaiseOnStartLoadEvent(saveData);
+
+            LoadProgress.Set(0.40f, "Waking the town");
+            yield return null;
 
             // Immediately set date so world is loaded with correct season
             RestoreDateTimeData(saveData.dateAndTime);
@@ -1559,6 +1575,11 @@ namespace DaggerfallWorkshop.Game.Serialization
             // Lower load in progress flag
             loadInProgress = false;
 
+            // Reason: the start screen has been showing the bar. The world is ready, so enter it.
+            LoadProgress.Set(0.96f, "Entering");
+            DaggerfallUI.Instance.PopToHUD();
+            LoadProgress.Finish();
+
             // Fade out from black
             DaggerfallUI.Instance.FadeBehaviour.FadeHUDFromBlack(1.0f);
 
@@ -1606,8 +1627,16 @@ namespace DaggerfallWorkshop.Game.Serialization
         public static event OnStartLoadEventHandler OnStartLoad;
         protected virtual void RaiseOnStartLoadEvent(SaveData_v1 saveData)
         {
-            if (OnStartLoad != null)
-                OnStartLoad(saveData);
+            DaggerfallWorkshop.Game.Utility.PerfLog.Stamp("load began");
+            if (OnStartLoad == null)
+                return;
+            // Reason: each listener is timed (PerfLog), so "-perfshot" can name the one that makes loading slow.
+            foreach (Delegate listener in OnStartLoad.GetInvocationList())
+            {
+                var watch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
+                ((OnStartLoadEventHandler)listener)(saveData);
+                DaggerfallWorkshop.Game.Utility.PerfLog.Add("load start listener " + listener.Method.DeclaringType.FullName, watch);
+            }
         }
 
         // OnLoad
@@ -1615,8 +1644,16 @@ namespace DaggerfallWorkshop.Game.Serialization
         public static event OnLoadEventHandler OnLoad;
         protected virtual void RaiseOnLoadEvent(SaveData_v1 saveData)
         {
-            if (OnLoad != null)
-                OnLoad(saveData);
+            DaggerfallWorkshop.Game.Utility.PerfLog.Stamp("load restored");
+            if (OnLoad == null)
+                return;
+            foreach (Delegate listener in OnLoad.GetInvocationList())
+            {
+                var watch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
+                ((OnLoadEventHandler)listener)(saveData);
+                DaggerfallWorkshop.Game.Utility.PerfLog.Add("load end listener " + listener.Method.DeclaringType.FullName, watch);
+            }
+            DaggerfallWorkshop.Game.Utility.PerfLog.Stamp("load listeners done");
         }
 
         // List of conditions that could prevent saving

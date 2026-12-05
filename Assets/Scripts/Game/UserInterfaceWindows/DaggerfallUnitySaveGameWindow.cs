@@ -425,7 +425,11 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         protected virtual void LoadGame()
         {
             GameManager.Instance.SaveLoadManager.Load(currentPlayerName, saveNameTextBox.Text);
-            DaggerfallUI.Instance.PopToHUD();
+            // Reason: the start screen stays up, with the loading bar, until the town is ready.
+            if (GameManager.Instance.SaveLoadManager.LoadInProgress)
+                DaggerfallUI.Instance.ReturnToStartScreen();
+            else
+                DaggerfallUI.Instance.PopToHUD();
         }
 
         protected virtual void SetMode(Modes mode)

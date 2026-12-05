@@ -102,6 +102,12 @@ namespace DaggerfallWorkshop
 
         bool init;
         bool terrainUpdateRunning;
+        // Tiles farther than the town ring. Their trees are built after the player is in the world.
+        readonly List<int> natureLater = new List<int>();
+        int naturePass;
+        bool deferFarNature;
+        // Reason: a save load keeps the player out until the far tiles are built.
+        bool holdWorldOpen;
         bool updateLocations;
 
         DaggerfallLocation currentPlayerLocationObject;
@@ -231,6 +237,9 @@ namespace DaggerfallWorkshop
         {
             SaveLoadManager.OnStartLoad += SaveLoadManager_OnStartLoad;
             StartGameBehaviour.OnNewGame += StartGameBehaviour_OnNewGame;
+            // Reason: trees on ground the camera cannot see were most of the frame time (TerrainFoliageCull).
+            if (GetComponent<TerrainFoliageCull>() == null)
+                gameObject.AddComponent<TerrainFoliageCull>();
         }
 
         void Update()
@@ -238,6 +247,14 @@ namespace DaggerfallWorkshop
             // Cannot proceed until ready and player is set
             if (!ReadyCheck())
                 return;
+
+            // Reason: the opening build yields between tiles so the loading bar can move.
+            // init stays true until the far ground is done, and a second build must not start.
+            if (terrainUpdateRunning || holdWorldOpen)
+            {
+                updateLocations = true;
+                return;
+            }
 
             // Handle moving to new map pixel or first-time init
             DFPosition curMapPixel = LocalPlayerGPS.CurrentMapPixel;
@@ -249,19 +266,18 @@ namespace DaggerfallWorkshop
                 prevMapPixel = new DFPosition(MapPixelX, MapPixelY);
                 MapPixelX = curMapPixel.X;
                 MapPixelY = curMapPixel.Y;
+                bool opening = init;
                 UpdateWorld();
                 InitPlayerTerrain();
+                // Reason: the first build used to place the trees on all 49 tiles before the player could move (32s).
+                deferFarNature = opening;
                 StartCoroutine(UpdateTerrains());
                 updateLocations = true;
+                if (opening && init)
+                    return;
                 init = false;
-            }
-
-            // Exit if terrain data still updating
-            // Raise location update flag any time terrain updates
-            if (terrainUpdateRunning)
-            {
-                updateLocations = true;
-                return;
+                if (terrainUpdateRunning)
+                    return;
             }
 
             // Update locations when terrain data finished
@@ -646,10 +662,40 @@ namespace DaggerfallWorkshop
         {
             RaiseOnUpdateTerrainsStartEvent();
             terrainUpdateRunning = true;
+            // A newer pass takes the tiles the previous pass had not reached.
+            naturePass++;
+            int pass = naturePass;
+            for (int n = 0; n < natureLater.Count; n++)
+            {
+                int pending = natureLater[n];
+                if (pending >= 0 && pending < terrainArray.Length && terrainArray[pending].active)
+                    terrainArray[pending].updateNature = true;
+            }
+            natureLater.Clear();
+            bool later = deferFarNature;
+            deferFarNature = false;
 
 #if SHOW_LAYOUT_TIMES
             System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
 #endif
+
+            int townTiles = 0;
+            int townDone = 0;
+            // Reason: only a save load paints the bar. Travel keeps building the town ring in one pass.
+            bool pace = later && DaggerfallWorkshop.Game.LoadProgress.Active;
+            if (pace)
+            {
+                DaggerfallWorkshop.Game.LoadProgress.Set(0.42f, "Building the town");
+                for (int t = 0; t < terrainArray.Length; t++)
+                {
+                    if (!terrainArray[t].active || !terrainArray[t].updateNature)
+                        continue;
+                    bool outside = GetTerrainDist(new DFPosition(MapPixelX, MapPixelY), terrainArray[t].mapPixelX, terrainArray[t].mapPixelY) > 1;
+                    if (!outside)
+                        townTiles++;
+                }
+                yield return null;
+            }
 
             // Update terrain heights and nature billboards
             CollectTerrains();
@@ -667,9 +713,20 @@ namespace DaggerfallWorkshop
                     }
                     if (terrainArray[i].updateNature)
                     {
-                        UpdateTerrainNature(terrainArray[i]);
+                        // The town and the ring around it are ready before play. Farther tiles wait.
+                        bool far = later && GetTerrainDist(new DFPosition(MapPixelX, MapPixelY), terrainArray[i].mapPixelX, terrainArray[i].mapPixelY) > 1;
+                        if (far)
+                            natureLater.Add(i);
+                        else
+                            UpdateTerrainNature(terrainArray[i]);
                         terrainArray[i].updateNature = false;
-                        if (!init)
+                        if (pace && !far)
+                        {
+                            townDone++;
+                            DaggerfallWorkshop.Game.LoadProgress.Terrain(townDone, townTiles);
+                            yield return new WaitForEndOfFrame();
+                        }
+                        else if (!init && !far)
                             yield return new WaitForEndOfFrame();
                     }
                 }
@@ -691,8 +748,68 @@ namespace DaggerfallWorkshop
             DaggerfallUnity.LogMessage(string.Format("Time to update terrains: {0}ms", stopwatch.ElapsedMilliseconds), true);
 #endif
 
+            // Reason: during a save load, init stays set until the far tiles are done, so the player has not entered yet.
             terrainUpdateRunning = false;
             RaiseOnUpdateTerrainsEndEvent();
+            if (natureLater.Count > 0)
+            {
+                if (pace)
+                    holdWorldOpen = true;
+                else
+                    init = false;
+                StartCoroutine(NatureBehind(pass, pace));
+            }
+            else
+                init = false;
+        }
+
+        /// <summary>
+        /// The trees on the tiles past the town ring. They are the same trees as before.
+        /// A save load finishes them before the player enters. Walking on later builds them while the town can be played.
+        /// </summary>
+        IEnumerator NatureBehind(int pass, bool hold)
+        {
+            if (!hold)
+                yield return new WaitForSecondsRealtime(0.4f);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            int done = 0;
+            int count = natureLater.Count;
+            for (int n = 0; n < count; n++)
+            {
+                if (pass != naturePass)
+                {
+                    if (hold)
+                    {
+                        init = false;
+                        holdWorldOpen = false;
+                    }
+                    yield break;
+                }
+                int i = natureLater[n];
+                if (i >= 0 && i < terrainArray.Length && terrainArray[i].active)
+                {
+                    UpdateTerrainNature(terrainArray[i]);
+                    done++;
+                }
+                if (hold)
+                {
+                    DaggerfallWorkshop.Game.LoadProgress.Farther(n + 1, count);
+                    yield return new WaitForEndOfFrame();
+                }
+                else
+                {
+                    // Reason: each far tile is slow. A gap keeps the town playable when this is not a fresh load.
+                    yield return new WaitForSecondsRealtime(0.25f);
+                }
+            }
+            if (pass == naturePass)
+                natureLater.Clear();
+            if (hold)
+            {
+                init = false;
+                holdWorldOpen = false;
+            }
+            DaggerfallUnity.LogMessage(string.Format("Ground behind the player: {0} tiles, {1}ms", done, watch.ElapsedMilliseconds), true);
         }
 
         private void UpdateLocations()
@@ -1274,9 +1391,19 @@ namespace DaggerfallWorkshop
                 // A 3D tree pack owns both. DREAM keeps people, buildings and every flat that has no model.
                 if (terrainDist > 1 && TreeModelsAtEveryDistance())
                     terrainDist = 1;
+                bool measure = SceneControl.HasLaunchArg("-perfshot");
+                System.Diagnostics.Stopwatch natureWatch = measure ? DaggerfallWorkshop.Game.Utility.PerfLog.Start() : null;
                 dfUnity.TerrainNature.LayoutNature(dfTerrain, dfBillboardBatch, TerrainScale, terrainDist);
+                if (measure)
+                    DaggerfallWorkshop.Game.Utility.PerfLog.Add("nature layout", natureWatch);
                 if (TreeModelsAtEveryDistance())
+                {
+                    if (measure)
+                        natureWatch = DaggerfallWorkshop.Game.Utility.PerfLog.Start();
                     MeshReplacement.UseTreeModels(dfTerrain.GetComponent<Terrain>());
+                    if (measure)
+                        DaggerfallWorkshop.Game.Utility.PerfLog.Add("nature tree models", natureWatch);
+                }
             }
 
             // Only set active again once complete

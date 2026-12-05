@@ -189,6 +189,12 @@ namespace NpcMinds
                 ShowSkills();
                 return;
             }
+            // Reason: the mind page only reads the saved record, so a child can open it too.
+            if (index == TalkChatPanel.MindAction)
+            {
+                NpcMindWindow.Open(NpcSession.Current != null ? NpcSession.Current.Profile : null);
+                return;
+            }
             // Reason: a child's menu is only free speech. The adult actions do not run.
             if (NpcSession.Current != null && NpcLifeStage.IsChild(NpcSession.Current.Profile))
                 return;
@@ -206,6 +212,8 @@ namespace NpcMinds
                 case 10: ShowBio(); break;
                 case 12: UI.PushWindow(new NpcMindsSettingsWindow(UI)); break;
                 case 13: Help(); break;
+                // Reason: the list of regional places is a topic to pick. It has no key of its own any more.
+                case TalkChatPanel.PlacesAction: NpcTalkKeys.AskPlaces(); break;
             }
         }
 

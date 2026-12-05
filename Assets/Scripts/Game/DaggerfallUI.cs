@@ -516,6 +516,11 @@ namespace DaggerfallWorkshop.Game
                 {
                     RenderTexture.active = oldRT;
                 }
+
+                // Reason: the Play screen must be gone before a video is drawn. Paint sits on top of every window.
+                if (uiManager.TopWindow is DaggerfallVidPlayerWindow)
+                    LoadProgress.DismissOpening();
+                LoadProgress.Paint();
             }
         }
 
@@ -564,9 +569,11 @@ namespace DaggerfallWorkshop.Game
                     uiManager.PushWindow(new DaggerfallUnitySetupGameWizard(uiManager));
                     break;
                 case DaggerfallUIMessages.dfuiInitGame:
+                    LoadProgress.DismissOpening();
                     InitGame(splashVideo);
                     break;
                 case DaggerfallUIMessages.dfuiInitGameFromDeath:
+                    LoadProgress.DismissOpening();
                     InitGame(deathVideo);
                     break;
                 case DaggerfallUIMessages.dfuiStartNewGameWizard:
@@ -854,6 +861,23 @@ namespace DaggerfallWorkshop.Game
 
             while (uiManager.TopWindow != dfHUD)
                 uiManager.PopWindow();
+        }
+
+        /// <summary>
+        /// Closes the save list and stays on the start screen while a game opens.
+        /// A load started from inside a game goes back to the HUD, because the start screen is not open.
+        /// </summary>
+        public void ReturnToStartScreen()
+        {
+            if (uiManager == null)
+                return;
+
+            while (uiManager.TopWindow != null
+                && !(uiManager.TopWindow is DaggerfallStartWindow)
+                && uiManager.TopWindow != dfHUD)
+            {
+                uiManager.PopWindow();
+            }
         }
 
         /// <summary>
